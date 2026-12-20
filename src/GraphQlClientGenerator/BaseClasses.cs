@@ -32,6 +32,10 @@ public class QueryBuilderParameterConverter<T> : global::Newtonsoft.Json.JsonCon
 {
     public override object ReadJson(global::Newtonsoft.Json.JsonReader reader, global::System.Type objectType, object existingValue, global::Newtonsoft.Json.JsonSerializer serializer)
     {
+        decimal decimalValue;
+        if ((typeof(T) == typeof(decimal) || typeof(T) == typeof(decimal?)) && GraphQlQueryHelper.TryConvertToDecimal(reader.Value, out decimalValue))
+            return (QueryBuilderParameter<T>)(T)(object)decimalValue;
+
         switch (reader.TokenType)
         {
             case global::Newtonsoft.Json.JsonToken.Null:
@@ -97,7 +101,7 @@ public class GraphQlInterfaceJsonConverter : global::Newtonsoft.Json.JsonConvert
 
     private static global::Newtonsoft.Json.JsonReader CloneReader(global::Newtonsoft.Json.Linq.JToken jToken, global::Newtonsoft.Json.JsonReader reader)
     {
-        var jObjectReader = jToken.CreateReader();
+        var jObjectReader = new DecimalPreservingJTokenReader(jToken);
         jObjectReader.Culture = reader.Culture;
         jObjectReader.CloseInput = reader.CloseInput;
         jObjectReader.SupportMultipleContent = reader.SupportMultipleContent;
@@ -135,6 +139,25 @@ public class GraphQlInterfaceJsonConverter : global::Newtonsoft.Json.JsonConvert
 
     private static IList CreateCompatibleList(global::System.Type targetContainerType, global::System.Type elementType) =>
         (IList)Activator.CreateInstance(targetContainerType.IsArray || targetContainerType.IsAbstract ? typeof(List<>).MakeGenericType(elementType) : targetContainerType);
+
+    private class DecimalPreservingJTokenReader : global::Newtonsoft.Json.Linq.JTokenReader
+    {
+        public DecimalPreservingJTokenReader(global::Newtonsoft.Json.Linq.JToken token) : base(token)
+        {
+        }
+
+        public override decimal? ReadAsDecimal()
+        {
+            var value = base.ReadAsDecimal();
+            var jValue = CurrentToken as global::Newtonsoft.Json.Linq.JValue;
+            decimal decimalValue;
+            if (value == null || jValue == null || !GraphQlQueryHelper.TryConvertToDecimal(jValue.Value, out decimalValue))
+                return value;
+
+            SetToken(global::Newtonsoft.Json.JsonToken.Float, decimalValue, false);
+            return decimalValue;
+        }
+    }
 }
 #endif
 
@@ -424,6 +447,12 @@ internal static class GraphQlQueryHelper
     {
         if (identifier != null && !RegexGraphQlIdentifier.IsMatch(identifier))
             throw new ArgumentException("value must match " + RegexGraphQlIdentifier, name);
+    }
+
+    public static bool TryConvertToDecimal(object value, out decimal result)
+    {
+        result = 0;
+        return (value is double || value is float) && Decimal.TryParse(((IFormattable)value).ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out result);
     }
 
     private static string ConvertEnumToString(Enum @enum)

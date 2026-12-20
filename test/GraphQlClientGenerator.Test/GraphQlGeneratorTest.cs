@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace GraphQlClientGenerator.Test;
 
@@ -977,6 +978,31 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var jsonNode = System.Text.Json.Nodes.JsonNode.Parse(argumentJson);
         withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, jsonNode, netParameterType: typeof(object))]);
         BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
+    }
+
+    [Fact]
+    public void NewtonsoftJsonDecimalDeserialization()
+    {
+        var stringBuilder = new StringBuilder();
+        new GraphQlGenerator().Generate(CreateGenerationContext(stringBuilder, DeserializeTestSchema("TestSchemaWithUnions")));
+        stringBuilder.AppendLine("""[GraphQlObjectType("DecimalType")] public class DecimalType : IUnionType { public decimal Value { get; set; } }""");
+
+        const string assemblyName = "NewtonsoftJsonDecimalTestAssembly";
+        var assembly = CompileIntoAssembly(stringBuilder.ToString(), assemblyName);
+
+        var interfaceConverter = (JsonConverter)Activator.CreateInstance(assembly.GetType($"{assemblyName}.GraphQlInterfaceJsonConverter").ShouldNotBeNull());
+        var unionType = assembly.GetType($"{assemblyName}.IUnionType");
+        var unionValue = JsonConvert.DeserializeObject("""{ "__typename": "DecimalType", "value": 1.23 }""", unionType, interfaceConverter);
+        GetPropertyValue(unionValue, "Value").ShouldBe(1.23m);
+        unionValue = new JObject { ["__typename"] = "DecimalType", ["value"] = 1.23f }.ToObject(unionType, new JsonSerializer { Converters = { interfaceConverter } });
+        GetPropertyValue(unionValue, "Value").ShouldBe(1.23m);
+
+        var parameterConverter = (JsonConverter)Activator.CreateInstance(assembly.GetType($"{assemblyName}.QueryBuilderParameterConverter`1").ShouldNotBeNull().MakeGenericType(typeof(decimal?)));
+        var parameterType = assembly.GetType($"{assemblyName}.QueryBuilderParameter`1").ShouldNotBeNull().MakeGenericType(typeof(decimal?));
+        var parameter = JsonConvert.DeserializeObject("1.23", parameterType, parameterConverter);
+        GetPropertyValue(parameter, "Value").ShouldBe(1.23m);
+        parameter = new JValue(1.23f).ToObject(parameterType, new JsonSerializer { Converters = { parameterConverter } });
+        GetPropertyValue(parameter, "Value").ShouldBe(1.23m);
     }
 
     private static object GetPropertyValue(object @object, string propertyName) =>
