@@ -1,0 +1,37 @@
+image: Visual Studio 2026
+
+init:
+  - git config --global core.autocrlf true
+
+install:
+  - ps: |
+      $ErrorActionPreference = "Stop"
+      $ProgressPreference = "SilentlyContinue"
+
+      $metadataUrl = "https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json"
+      $sdkVersion = (Invoke-RestMethod -Uri $metadataUrl).'latest-sdk'
+
+      $installerUrl = "https://builds.dotnet.microsoft.com/dotnet/Sdk/$sdkVersion/dotnet-sdk-$sdkVersion-win-x64.exe"
+      $installerPath = Join-Path $env:TEMP "dotnet-sdk-$sdkVersion-win-x64.exe"
+
+      Write-Host "Installing .NET SDK $sdkVersion..."
+
+      Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath -UseBasicParsing
+
+      $process = Start-Process -FilePath $installerPath `
+          -ArgumentList "/install","/quiet","/norestart" `
+          -Wait -PassThru
+
+      Remove-Item $installerPath -Force
+
+      if ($process.ExitCode -notin 0, 3010) {
+          throw "Installation failed with exit code $($process.ExitCode)"
+      }
+
+      Write-Host ".NET SDK $sdkVersion installed successfully."
+
+build_script:
+  - dotnet build --configuration Release
+
+test_script:
+  - dotnet test --configuration Release --no-build
