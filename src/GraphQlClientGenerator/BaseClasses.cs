@@ -278,7 +278,7 @@ internal static class GraphQlQueryHelper
     public static string BuildArgumentValue(object value, string formatMask, GraphQlBuilderOptions options, int level)
     {
         if (value is QueryBuilderParameter parameter)
-            return BuildParameter(parameter, formatMask, options, level);
+            return parameter.Name == null ? BuildArgumentValue(parameter.Value, formatMask, options, level) : $"${parameter.Name}";
 
         var serializer = options.ArgumentBuilder ?? DefaultGraphQlArgumentBuilder.Instance;
         if (serializer.TryBuild(new GraphQlArgumentBuilderContext { Value = value, FormatMask = formatMask, Options = options, Level = level }, out var serializedValue))
@@ -323,14 +323,6 @@ internal static class GraphQlQueryHelper
 
         var argumentValue = EscapeGraphQlStringValue(Convert.ToString(value, CultureInfo.InvariantCulture));
         return $"\"{argumentValue}\"";
-    }
-
-    internal static string BuildParameter(QueryBuilderParameter parameter, string formatMask, GraphQlBuilderOptions options, int level)
-    {
-        if (parameter.Name == null)
-            return BuildArgumentValue(parameter.Value, formatMask, options, level);
-
-        return $"${parameter.Name}";
     }
 
     internal static IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments(object value, string formatMask)
@@ -425,7 +417,7 @@ internal static class GraphQlQueryHelper
             return null;
 
         var indentationSpace = options.Formatting == Formatting.Indented ? " " : null;
-        var argumentList = arguments.Select(a => $"{a.ArgumentName}:{indentationSpace}{BuildParameter(a.ArgumentValue, a.FormatMask, options, level)}");
+        var argumentList = arguments.Select(a => $"{a.ArgumentName}:{indentationSpace}{BuildArgumentValue(a.ArgumentValue, a.FormatMask, options, level)}");
         return $"({String.Join($",{indentationSpace}", argumentList)})";
     }
 
@@ -802,7 +794,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
     private readonly string _operationType;
     private readonly string _operationName;
     private Dictionary<string, GraphQlFragmentCriteria> _fragments;
-    private List<QueryBuilderArgumentInfo> _queryParameters;
+    private List<QueryBuilderParameter> _queryParameters;
 
     protected abstract string TypeName { get; }
 
@@ -850,7 +842,6 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
     protected virtual string Build(GraphQlBuilderOptions options, int level)
     {
         var isIndentedFormatting = options.Formatting == Formatting.Indented;
-        var separator = String.Empty;
         var indentationSpace = isIndentedFormatting ? " " : String.Empty;
         var builder = new StringBuilder();
 
@@ -864,8 +855,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         if (isIndentedFormatting)
             builder.AppendLine();
 
-        separator = String.Empty;
-
+        var separator = String.Empty;
         foreach (var criteria in GetFieldCriteria())
         {
             var fieldCriteria = criteria.Build(options, level);
@@ -909,7 +899,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
             var separator = String.Empty;
             var isIndentedFormatting = options.Formatting == Formatting.Indented;
 
-            foreach (var queryParameterInfo in _queryParameters)
+            foreach (var parameter in _queryParameters)
             {
                 if (isIndentedFormatting)
                 {
@@ -920,20 +910,20 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
                     builder.Append(separator);
 
                 builder.Append("$");
-                builder.Append(queryParameterInfo.ArgumentValue.Name);
+                builder.Append(parameter.Name);
                 builder.Append(":");
                 builder.Append(indentationSpace);
 
-                builder.Append(queryParameterInfo.ArgumentValue.GraphQlTypeName);
+                builder.Append(parameter.GraphQlTypeName);
 
-                if (!queryParameterInfo.ArgumentValue.GraphQlTypeName.EndsWith("!") && queryParameterInfo.ArgumentValue.Value != null)
+                if (!parameter.GraphQlTypeName.EndsWith("!") && parameter.Value != null)
                 {
                     builder.Append(indentationSpace);
                     builder.Append("=");
                     builder.Append(indentationSpace);
-                    builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, GetFormatMask(queryParameterInfo.ArgumentValue), options, 0));
+                    builder.Append(GraphQlQueryHelper.BuildArgumentValue(parameter.Value, GetFormatMask(parameter), options, 0));
                 }
-                else if (queryParameterInfo.ArgumentValue.IsRequired)
+                else if (parameter.IsRequired)
                     builder.Append("!");
 
                 if (!isIndentedFormatting)
@@ -1038,9 +1028,9 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
     protected void AddParameter<T>(GraphQlQueryParameter<T> parameter)
     {
         if (_queryParameters == null)
-            _queryParameters = new List<QueryBuilderArgumentInfo>();
+            _queryParameters = new List<QueryBuilderParameter>();
 
-        _queryParameters.Add(new QueryBuilderArgumentInfo { ArgumentValue = parameter });
+        _queryParameters.Add(parameter);
     }
 
     private string GetFormatMask(QueryBuilderParameter parameter) =>
