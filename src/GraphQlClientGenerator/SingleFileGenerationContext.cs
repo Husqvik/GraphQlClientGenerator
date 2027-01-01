@@ -132,21 +132,9 @@ public class SingleFileGenerationContext(GraphQlSchema schema, TextWriter writer
             Writer.WriteLine();
     }
 
-    public override void OnDataClassConstructorGeneration(ObjectGenerationContext context)
-    {
-    }
-
     public override void AfterDataClassGeneration(ObjectGenerationContext context) => _dataClasses++;
 
     public override void AfterDataClassesGeneration() => WriteLine("#endregion");
-
-    public override void BeforeDataPropertyGeneration(PropertyGenerationContext context)
-    {
-    }
-
-    public override void AfterDataPropertyGeneration(PropertyGenerationContext context)
-    {
-    }
 
     public override void AfterGeneration()
     {

@@ -58,10 +58,6 @@ public class MultipleFileGenerationContext : GenerationContext
         _projectFileName = projectFileName;
     }
 
-    public override void BeforeGeneration()
-    {
-    }
-
     public override void BeforeBaseClassGeneration() => InitializeNewSourceCodeFile("BaseClasses", GraphQlGenerator.RequiredNamespaces);
 
     public override void AfterBaseClassGeneration() => WriteNamespaceEnd();
@@ -70,73 +66,21 @@ public class MultipleFileGenerationContext : GenerationContext
 
     public override void AfterGraphQlTypeNameGeneration() => WriteNamespaceEnd();
 
-    public override void BeforeEnumsGeneration()
-    {
-    }
-
     public override void BeforeEnumGeneration(ObjectGenerationContext context) => InitializeNewSourceCodeFile(context.CSharpTypeName);
 
     public override void AfterEnumGeneration(ObjectGenerationContext context) => WriteNamespaceEnd();
-
-    public override void AfterEnumsGeneration()
-    {
-    }
-
-    public override void BeforeDirectivesGeneration()
-    {
-    }
 
     public override void BeforeDirectiveGeneration(ObjectGenerationContext context) => InitializeNewSourceCodeFile(context.CSharpTypeName);
 
     public override void AfterDirectiveGeneration(ObjectGenerationContext context) => WriteNamespaceEnd();
 
-    public override void AfterDirectivesGeneration()
-    {
-    }
-
-    public override void BeforeQueryBuildersGeneration()
-    {
-    }
-
     public override void BeforeQueryBuilderGeneration(ObjectGenerationContext context) => InitializeNewSourceCodeFile(context.CSharpTypeName);
 
     public override void AfterQueryBuilderGeneration(ObjectGenerationContext context) => WriteNamespaceEnd();
 
-    public override void AfterQueryBuildersGeneration()
-    {
-    }
-
-    public override void BeforeInputClassesGeneration()
-    {
-    }
-
-    public override void AfterInputClassesGeneration()
-    {
-    }
-
-    public override void BeforeDataClassesGeneration()
-    {
-    }
-
     public override void BeforeDataClassGeneration(ObjectGenerationContext context) => InitializeNewSourceCodeFile(context.CSharpTypeName);
 
-    public override void OnDataClassConstructorGeneration(ObjectGenerationContext context)
-    {
-    }
-
     public override void AfterDataClassGeneration(ObjectGenerationContext context) => WriteNamespaceEnd();
-
-    public override void AfterDataClassesGeneration()
-    {
-    }
-
-    public override void BeforeDataPropertyGeneration(PropertyGenerationContext context)
-    {
-    }
-
-    public override void AfterDataPropertyGeneration(PropertyGenerationContext context)
-    {
-    }
 
     public override void AfterGeneration()
     {

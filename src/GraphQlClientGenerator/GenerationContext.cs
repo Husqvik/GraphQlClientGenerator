@@ -71,55 +71,105 @@ public abstract class GenerationContext
     {
     }
 
-    public abstract void BeforeGeneration();
+    public virtual void BeforeGeneration()
+    {
+    }
 
-    public abstract void BeforeBaseClassGeneration();
+    public virtual void BeforeBaseClassGeneration()
+    {
+    }
 
-    public abstract void AfterBaseClassGeneration();
+    public virtual void AfterBaseClassGeneration()
+    {
+    }
 
-    public abstract void BeforeGraphQlTypeNameGeneration();
+    public virtual void BeforeGraphQlTypeNameGeneration()
+    {
+    }
 
-    public abstract void AfterGraphQlTypeNameGeneration();
+    public virtual void AfterGraphQlTypeNameGeneration()
+    {
+    }
 
-    public abstract void BeforeEnumsGeneration();
+    public virtual void BeforeEnumsGeneration()
+    {
+    }
 
-    public abstract void BeforeEnumGeneration(ObjectGenerationContext context);
+    public virtual void BeforeEnumGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterEnumGeneration(ObjectGenerationContext context);
+    public virtual void AfterEnumGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterEnumsGeneration();
+    public virtual void AfterEnumsGeneration()
+    {
+    }
 
-    public abstract void BeforeDirectivesGeneration();
+    public virtual void BeforeDirectivesGeneration()
+    {
+    }
 
-    public abstract void BeforeDirectiveGeneration(ObjectGenerationContext context);
+    public virtual void BeforeDirectiveGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterDirectiveGeneration(ObjectGenerationContext context);
+    public virtual void AfterDirectiveGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterDirectivesGeneration();
+    public virtual void AfterDirectivesGeneration()
+    {
+    }
 
-    public abstract void BeforeQueryBuildersGeneration();
+    public virtual void BeforeQueryBuildersGeneration()
+    {
+    }
 
-    public abstract void BeforeQueryBuilderGeneration(ObjectGenerationContext context);
+    public virtual void BeforeQueryBuilderGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterQueryBuilderGeneration(ObjectGenerationContext context);
+    public virtual void AfterQueryBuilderGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterQueryBuildersGeneration();
+    public virtual void AfterQueryBuildersGeneration()
+    {
+    }
 
-    public abstract void BeforeInputClassesGeneration();
+    public virtual void BeforeInputClassesGeneration()
+    {
+    }
 
-    public abstract void AfterInputClassesGeneration();
+    public virtual void AfterInputClassesGeneration()
+    {
+    }
 
-    public abstract void BeforeDataClassesGeneration();
+    public virtual void BeforeDataClassesGeneration()
+    {
+    }
 
-    public abstract void BeforeDataClassGeneration(ObjectGenerationContext context);
+    public virtual void BeforeDataClassGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void OnDataClassConstructorGeneration(ObjectGenerationContext context);
+    public virtual void OnDataClassConstructorGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterDataClassGeneration(ObjectGenerationContext context);
+    public virtual void AfterDataClassGeneration(ObjectGenerationContext context)
+    {
+    }
 
-    public abstract void AfterDataClassesGeneration();
+    public virtual void AfterDataClassesGeneration()
+    {
+    }
 
-    public abstract void BeforeDataPropertyGeneration(PropertyGenerationContext context);
+    public virtual void BeforeDataPropertyGeneration(PropertyGenerationContext context)
+    {
+    }
 
     public virtual void OnDataPropertyGeneration(PropertyGenerationContext context)
     {
@@ -163,9 +213,13 @@ public abstract class GenerationContext
         }
     }
 
-    public abstract void AfterDataPropertyGeneration(PropertyGenerationContext context);
+    public virtual void AfterDataPropertyGeneration(PropertyGenerationContext context)
+    {
+    }
 
-    public abstract void AfterGeneration();
+    public virtual void AfterGeneration()
+    {
+    }
 
     protected internal List<GraphQlField> GetFieldsToGenerate(GraphQlType type) =>
         type.Fields?.Where(FilterIfDeprecated).Where(FilterIfAllFieldsDeprecated).ToList();
