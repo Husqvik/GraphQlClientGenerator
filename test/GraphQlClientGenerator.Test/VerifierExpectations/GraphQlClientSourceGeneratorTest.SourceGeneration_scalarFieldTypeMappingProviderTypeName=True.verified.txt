@@ -979,12 +979,12 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
 
     protected void IncludeScalarField(string fieldName, string alias, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
     {
-        _fieldCriteria[alias ?? fieldName] = new GraphQlScalarFieldCriteria(fieldName, alias, args, directives);
+        _fieldCriteria[alias ?? fieldName] = new GraphQlFieldCriteria(fieldName, alias, null, args, directives);
     }
 
     protected void IncludeObjectField(string fieldName, string alias, GraphQlQueryBuilder objectFieldQueryBuilder, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
     {
-        _fieldCriteria[alias ?? fieldName] = new GraphQlObjectFieldCriteria(fieldName, alias, objectFieldQueryBuilder, args, directives);
+        _fieldCriteria[alias ?? fieldName] = new GraphQlFieldCriteria(fieldName, alias, objectFieldQueryBuilder ?? throw new ArgumentNullException(nameof(objectFieldQueryBuilder)), args, directives);
     }
 
     protected void IncludeFragment(GraphQlQueryBuilder objectFieldQueryBuilder, GraphQlDirective[] directives)
@@ -1042,7 +1042,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
                     includeFragmentMethod.Invoke(queryBuilder, includeFragmentParameters);
                 }
 
-                if (queryBuilder._fieldCriteria.Count > 0 || queryBuilder._fragments != null)
+                if (queryBuilder.HasFields)
                     IncludeObjectField(field.Name, field.DefaultAlias, queryBuilder, null, null);
             }
         }
@@ -1085,98 +1085,64 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
     private IEnumerable<GraphQlFieldCriteria> GetFieldCriteria() =>
         _fieldCriteria.Values.Concat(_fragments?.Values ?? Enumerable.Empty<GraphQlFieldCriteria>());
 
-    private abstract class GraphQlFieldCriteria
+    private bool HasFields => _fieldCriteria.Count > 0 || _fragments?.Count > 0;
+
+    private class GraphQlFieldCriteria
     {
+        private readonly string _fieldName;
+        private readonly string _alias;
+        private readonly GraphQlQueryBuilder _objectQueryBuilder;
         private readonly IList<QueryBuilderArgumentInfo> _args;
         private readonly GraphQlDirective[] _directives;
 
-        protected readonly string FieldName;
-        protected readonly string Alias;
-
-        protected static string GetIndentation(Formatting formatting, int level, byte indentationSize) =>
-            formatting == Formatting.Indented ? GraphQlQueryHelper.GetIndentation(level, indentationSize) : null;
-
-        protected GraphQlFieldCriteria(string fieldName, string alias, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
+        public GraphQlFieldCriteria(string fieldName, string alias, GraphQlQueryBuilder objectQueryBuilder, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
         {
             GraphQlQueryHelper.ValidateGraphQlIdentifier(nameof(alias), alias);
-            FieldName = fieldName;
-            Alias = alias;
+            _fieldName = fieldName;
+            _alias = alias;
+            _objectQueryBuilder = objectQueryBuilder;
             _args = args;
             _directives = directives;
         }
 
-        public abstract string Build(GraphQlBuilderOptions options, int level);
+        public string Build(GraphQlBuilderOptions options, int level)
+        {
+            if (_objectQueryBuilder?.HasFields == false)
+                return null;
 
-        public virtual IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
+            var isIndentedFormatting = options.Formatting == Formatting.Indented;
+            return
+                (isIndentedFormatting ? GraphQlQueryHelper.GetIndentation(level, options.IndentationSize) : null) +
+                BuildPrefix(isIndentedFormatting ? " " : null) +
+                _fieldName +
+                BuildArgumentClause(options, level) +
+                BuildDirectiveClause(options, level) +
+                _objectQueryBuilder?.Build(options, level + 1);
+        }
+
+        public IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
             (_args ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
             .Concat(_directives?.Where(d => d != null).SelectMany(d => d.Arguments) ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
-            .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.FormatMask));
+            .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.FormatMask))
+            .Concat(_objectQueryBuilder?.GetVariableArguments() ?? Enumerable.Empty<QueryBuilderArgumentInfo>());
 
-        protected string BuildArgumentClause(GraphQlBuilderOptions options, int level) =>
+        protected virtual string BuildPrefix(string indentationSpace) =>
+            String.IsNullOrWhiteSpace(_alias) ? null : $"{_alias}:{indentationSpace}";
+
+        private string BuildArgumentClause(GraphQlBuilderOptions options, int level) =>
             _args == null ? null : GraphQlQueryHelper.BuildArguments(_args, options, level);
 
-        protected string BuildDirectiveClause(GraphQlBuilderOptions options, int level) =>
+        private string BuildDirectiveClause(GraphQlBuilderOptions options, int level) =>
             _directives == null ? null : String.Concat(_directives.Select(d => GraphQlQueryHelper.BuildDirective(d, options, level)));
-
-        protected static string BuildAliasPrefix(string alias, Formatting formatting)
-        {
-            var separator = formatting == Formatting.Indented ? " " : String.Empty;
-            return String.IsNullOrWhiteSpace(alias) ? null : $"{alias}:{separator}";
-        }
-    }
-
-    private class GraphQlScalarFieldCriteria : GraphQlFieldCriteria
-    {
-        public GraphQlScalarFieldCriteria(string fieldName, string alias, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
-            : base(fieldName, alias, args, directives)
-        {
-        }
-
-        public override string Build(GraphQlBuilderOptions options, int level) =>
-            GetIndentation(options.Formatting, level, options.IndentationSize) +
-            BuildAliasPrefix(Alias, options.Formatting) +
-            FieldName +
-            BuildArgumentClause(options, level) +
-            BuildDirectiveClause(options, level);
-    }
-
-    private class GraphQlObjectFieldCriteria : GraphQlFieldCriteria
-    {
-        private readonly GraphQlQueryBuilder _objectQueryBuilder;
-
-        public GraphQlObjectFieldCriteria(string fieldName, string alias, GraphQlQueryBuilder objectQueryBuilder, IList<QueryBuilderArgumentInfo> args, GraphQlDirective[] directives)
-            : base(fieldName, alias, args, directives)
-        {
-            _objectQueryBuilder = objectQueryBuilder;
-        }
-
-        public override IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
-            base.GetVariableArguments().Concat(_objectQueryBuilder.GetVariableArguments());
-
-        public override string Build(GraphQlBuilderOptions options, int level) =>
-            _objectQueryBuilder._fieldCriteria.Count > 0 || _objectQueryBuilder._fragments?.Count > 0
-                ? GetIndentation(options.Formatting, level, options.IndentationSize) + BuildAliasPrefix(Alias, options.Formatting) + FieldName +
-                  BuildArgumentClause(options, level) + BuildDirectiveClause(options, level) + _objectQueryBuilder.Build(options, level + 1)
-                : null;
     }
 
     private class GraphQlFragmentCriteria : GraphQlFieldCriteria
     {
-        private readonly GraphQlQueryBuilder _objectQueryBuilder;
-
-        public GraphQlFragmentCriteria(GraphQlQueryBuilder objectQueryBuilder, GraphQlDirective[] directives) : base(objectQueryBuilder.TypeName, null, null, directives)
+        public GraphQlFragmentCriteria(GraphQlQueryBuilder objectQueryBuilder, GraphQlDirective[] directives) : base(objectQueryBuilder.TypeName, null, objectQueryBuilder, null, directives)
         {
-            _objectQueryBuilder = objectQueryBuilder;
         }
 
-        public override IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
-            base.GetVariableArguments().Concat(_objectQueryBuilder.GetVariableArguments());
-
-        public override string Build(GraphQlBuilderOptions options, int level) =>
-            _objectQueryBuilder._fieldCriteria.Count == 0
-                ? null
-                : GetIndentation(options.Formatting, level, options.IndentationSize) + "..." + (options.Formatting == Formatting.Indented ? " " : null) + "on " +
-                  FieldName + BuildArgumentClause(options, level) + BuildDirectiveClause(options, level) + _objectQueryBuilder.Build(options, level + 1);
+        protected override string BuildPrefix(string indentationSpace) => $"...{indentationSpace}on ";
     }
 }
 
