@@ -888,6 +888,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
                 public TestQueryBuilder WithTestField(QueryBuilderParameter<object> objectParameter) =>
                     WithScalarField("testField", null, null, new List<QueryBuilderArgumentInfo> { new QueryBuilderArgumentInfo { ArgumentName = "objectParameter", ArgumentValue = objectParameter } });
             }
+
+            public class TestResponse : GraphQlResponse<Query>;
             """);
 
         const string assemblyName = "SystemTextJsonTestAssembly.System";
@@ -915,7 +917,12 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             }
             """;
 
-        var query = System.Text.Json.JsonSerializer.Deserialize(responseJson, queryType, serializerOptions).ShouldNotBeNull();
+        const string errorsJson = """[{"message":"test error","locations":[{"line":1,"column":2}]}]""";
+        var responseType = Type.GetType($"{assemblyName}.TestResponse, {assemblyName}").ShouldNotBeNull();
+        var response = System.Text.Json.JsonSerializer.Deserialize($$"""{"data":{{responseJson}},"errors":{{errorsJson}}}""", responseType, serializerOptions).ShouldNotBeNull();
+        System.Text.Json.JsonSerializer.Serialize(GetPropertyValue(response, "Errors"), serializerOptions).ShouldBe(errorsJson);
+
+        var query = GetPropertyValue(response, "Data").ShouldNotBeNull();
 
         var unionItems = ((IEnumerable)GetPropertyValue(query, "Union")).ShouldNotBeNull().Cast<object>().ToArray();
         unionItems.Length.ShouldBe(3);

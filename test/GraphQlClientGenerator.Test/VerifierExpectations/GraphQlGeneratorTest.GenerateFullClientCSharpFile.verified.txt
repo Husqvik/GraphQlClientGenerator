@@ -1213,19 +1213,40 @@ namespace GraphQlGenerator.Test
     
     public abstract class GraphQlResponse<TDataContract>
     {
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("data")]
+        #endif
         public TDataContract Data { get; set; }
+    
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("errors")]
+        #endif
         public ICollection<GraphQlQueryError> Errors { get; set; }
     }
     
     public class GraphQlQueryError
     {
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("message")]
+        #endif
         public string Message { get; set; }
+    
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("locations")]
+        #endif
         public ICollection<GraphQlErrorLocation> Locations { get; set; }
     }
     
     public class GraphQlErrorLocation
     {
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("line")]
+        #endif
         public int Line { get; set; }
+    
+        #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        [global::System.Text.Json.Serialization.JsonPropertyName("column")]
+        #endif
         public int Column { get; set; }
     }
     #endregion
