@@ -123,10 +123,6 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         var outputType = OutputType.SingleFile;
         SetConfigurationEnumValue(globalOptions, nameof(OutputType), OutputType.SingleFile, v => outputType = v, reportDiagnostic);
 
-        var ignoreServiceUrlCertificateErrors =
-            globalOptions.TryGetValue(BuildPropertyKey("IgnoreServiceUrlCertificateErrors"), out var ignoreServiceUrlCertificateErrorsRaw) &&
-            !String.IsNullOrWhiteSpace(ignoreServiceUrlCertificateErrorsRaw) && Convert.ToBoolean(ignoreServiceUrlCertificateErrorsRaw);
-
         return
             new GenerationSetup
             {
@@ -134,7 +130,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
                 OutputType = outputType,
                 ServiceUrl = serviceUrl,
                 HttpHeaders = headers,
-                IgnoreServiceUrlCertificateErrors = ignoreServiceUrlCertificateErrors,
+                IgnoreServiceUrlCertificateErrors = GetConfigurationBooleanValue(globalOptions, nameof(GenerationSetup.IgnoreServiceUrlCertificateErrors), reportDiagnostic),
                 SchemaFiles = graphQlSchemaFiles
             };
     }
@@ -182,11 +178,8 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         else if (compilationSettings.LanguageVersion >= LanguageVersion.CSharp6)
             configuration.CSharpVersion = CSharpVersion.CSharp6;
 
-        globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.IncludeDeprecatedFields)), out var includeDeprecatedFieldsRaw);
-        configuration.IncludeDeprecatedFields = Boolean.TryParse(includeDeprecatedFieldsRaw, out var includeDeprecatedFields) && includeDeprecatedFields;
-
-        globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.EnableNullableReferences)), out var enableNullableReferencesRaw);
-        configuration.EnableNullableReferences = Boolean.TryParse(enableNullableReferencesRaw, out var enableNullableReferences) && enableNullableReferences;
+        configuration.IncludeDeprecatedFields = GetConfigurationBooleanValue(globalOptions, nameof(configuration.IncludeDeprecatedFields), reportDiagnostic);
+        configuration.EnableNullableReferences = GetConfigurationBooleanValue(globalOptions, nameof(configuration.EnableNullableReferences), reportDiagnostic);
 
         if (configuration.EnableNullableReferences && compilationSettings.NullableContextOptions is NullableContextOptions.Disable)
         {
@@ -255,8 +248,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         else if (regexScalarFieldTypeMappingProviderRules?.Count > 0)
             configuration.ScalarFieldTypeMappingProvider = new RegexScalarFieldTypeMappingProvider(regexScalarFieldTypeMappingProviderRules);
 
-        globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.FileScopedNamespaces)), out var fileScopedNamespacesRaw);
-        configuration.FileScopedNamespaces = !String.IsNullOrWhiteSpace(fileScopedNamespacesRaw) && Convert.ToBoolean(fileScopedNamespacesRaw);
+        configuration.FileScopedNamespaces = GetConfigurationBooleanValue(globalOptions, nameof(configuration.FileScopedNamespaces), reportDiagnostic);
 
         return configuration;
     }
@@ -332,6 +324,16 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             valueSetter(value);
         else
             reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, $"\"GraphQlClientGenerator_{parameterName}\" value \"{enumStringValue}\" is not valid; allowed values: {String.Join(", ", Enum.GetNames(typeof(TEnum)))}"));
+    }
+
+    private static bool GetConfigurationBooleanValue(AnalyzerConfigOptions globalOptions, string parameterName, Action<Diagnostic> reportDiagnostic)
+    {
+        globalOptions.TryGetValue(BuildPropertyKey(parameterName), out var booleanStringValue);
+
+        if (!Boolean.TryParse(booleanStringValue, out var value) && !String.IsNullOrWhiteSpace(booleanStringValue))
+            reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, $"\"GraphQlClientGenerator_{parameterName}\" value \"{booleanStringValue}\" is not valid; allowed values: true, false"));
+
+        return value;
     }
 
     private static string BuildPropertyKey(string parameterName) => $"{BuildPropertyKeyPrefix}{parameterName}";

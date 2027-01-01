@@ -872,6 +872,12 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         withParameterMethod.MakeGenericMethod(typeof(DateTimeOffset?[])).Invoke(builderInstance, [queryParameter4]);
         BuildQuery(builderInstance).ShouldContain("""$timestampParameter:DateTimeOffset="2027",$timestampsParameter:[DateTimeOffset]=["1970"]""");
 
+        var queryParameter5 = Activator.CreateInstance(queryParameter4.GetType().GetGenericTypeDefinition().MakeGenericType(typeof(int)), "countParameter", null).ShouldNotBeNull();
+        withParameterMethod.MakeGenericMethod(typeof(int)).Invoke(builderInstance, [queryParameter5]);
+        BuildQuery(builderInstance).ShouldContain("$countParameter:Int!)");
+        queryParameter5.GetType().GetProperty("Value").ShouldNotBeNull().SetValue(queryParameter5, 3);
+        BuildQuery(builderInstance).ShouldContain("$countParameter:Int=3)");
+
         var inputObjectJson = JsonConvert.SerializeObject(inputObject);
         inputObjectJson.ShouldBe("""{"InputObject1":{"InputObject1":null,"InputObject2":null,"TestProperty":"Nested Value","TestNullValueProperty":null,"Timestamp":null},"InputObject2":{"InputObject1":null,"InputObject2":null,"TestProperty":"Input Object Parameter Value","TestNullValueProperty":null,"Timestamp":"2019-06-30T02:27:47.1234567+02:00"},"TestProperty":"Test Value","TestNullValueProperty":null,"Timestamp":"2027-01-31T10:00:00+00:00"}""");
 
@@ -1053,6 +1059,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         GetQueryParameterGraphQlType(GetGeneratedType("UnderscoreNamedInput"), true).ShouldBe("underscore_named_input");
         GetQueryParameterGraphQlType(GetGeneratedType("UnderscoreNamedInput").MakeArrayType(), false).ShouldBe("[underscore_named_input]!");
         GetQueryParameterGraphQlType(typeof(ICollection<>).MakeGenericType(typeof(Int32?)), true).ShouldBe("[Int]");
+        GetQueryParameterGraphQlType(typeof(ICollection<>).MakeGenericType(typeof(Int32)), true).ShouldBe("[Int!]");
+        GetQueryParameterGraphQlType(typeof(Int32[]), true).ShouldBe("[Int!]");
         GetQueryParameterGraphQlType(typeof(Double?), true).ShouldBe("Float");
         GetQueryParameterGraphQlType(typeof(Decimal), false).ShouldBe("Float!");
         GetQueryParameterGraphQlType(typeof(Guid), true).ShouldBe("ID");

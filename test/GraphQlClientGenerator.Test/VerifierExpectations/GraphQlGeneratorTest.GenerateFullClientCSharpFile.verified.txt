@@ -639,6 +639,7 @@ namespace GraphQlGenerator.Test
         private string _name;
     
         internal string GraphQlTypeName { get; }
+        internal bool IsRequired { get; set; }
         internal object Value { get; set; }
         internal string FormatMask { get; set; }
     
@@ -711,6 +712,7 @@ namespace GraphQlGenerator.Test
         public GraphQlQueryParameter(string name, string graphQlTypeName = null)
             : base(name, graphQlTypeName ?? GetGraphQlTypeName(typeof(T)))
         {
+            IsRequired = graphQlTypeName == null && !IsNullable(typeof(T));
         }
     
         public GraphQlQueryParameter(string name, string graphQlTypeName, T defaultValue)
@@ -734,10 +736,13 @@ namespace GraphQlGenerator.Test
             return typeof(IFormattable).IsAssignableFrom(valueType);
         }
     
+        private static bool IsNullable(global::System.Type valueType) =>
+            !valueType.IsValueType || Nullable.GetUnderlyingType(valueType) != null;
+    
         private static string GetGraphQlTypeName(global::System.Type valueType, bool isNullable)
         {
             var graphQlTypeName = GetGraphQlTypeName(valueType);
-            if (!isNullable)
+            if (!isNullable && graphQlTypeName != null)
                 graphQlTypeName += "!";
     
             return graphQlTypeName;
@@ -749,7 +754,7 @@ namespace GraphQlGenerator.Test
     
             if (valueType.IsArray)
             {
-                var arrayItemType = GetGraphQlTypeName(valueType.GetElementType());
+                var arrayItemType = GetGraphQlTypeName(valueType.GetElementType(), IsNullable(valueType.GetElementType()));
                 return arrayItemType == null ? null : "[" + arrayItemType + "]";
             }
     
@@ -758,7 +763,7 @@ namespace GraphQlGenerator.Test
                 var genericArguments = valueType.GetGenericArguments();
                 if (genericArguments.Length == 1)
                 {
-                    var listItemType = GetGraphQlTypeName(valueType.GetGenericArguments()[0]);
+                    var listItemType = GetGraphQlTypeName(genericArguments[0], IsNullable(genericArguments[0]));
                     return listItemType == null ? null : "[" + listItemType + "]";
                 }
             }
@@ -952,6 +957,8 @@ namespace GraphQlGenerator.Test
                         builder.Append(indentationSpace);
                         builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, queryParameterInfo.ArgumentValue.FormatMask, options, 0));
                     }
+                    else if (queryParameterInfo.ArgumentValue.IsRequired)
+                        builder.Append("!");
     
                     if (!isIndentedFormatting)
                         separator = ",";
