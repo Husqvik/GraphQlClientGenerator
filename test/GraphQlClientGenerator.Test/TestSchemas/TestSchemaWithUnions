@@ -217,6 +217,11 @@
             },
             {
               "kind": "OBJECT",
+              "name": "SimpleObjectType",
+              "ofType": null
+            },
+            {
+              "kind": "OBJECT",
               "name": "TypeWithOnlyDeprecatedFields",
               "ofType": null
             }
@@ -945,8 +950,8 @@
                 "kind": "NON_NULL",
                 "name": null,
                 "ofType": {
-                  "kind": "SCALAR",
-                  "name": "String",
+                  "kind": "UNION",
+                  "name": "_UnionType",
                   "ofType": null
                 }
               },

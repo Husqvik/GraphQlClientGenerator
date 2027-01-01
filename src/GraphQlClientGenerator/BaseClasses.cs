@@ -1033,7 +1033,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
                 {
                     var includeFragmentParameterInfo = includeFragmentMethod.GetParameters();
                     var includeFragmentQueryBuilderType = includeFragmentParameterInfo[0].ParameterType;
-                    if (parentTypeLevel.TryGetValue(includeFragmentQueryBuilderType, out parentLevel))
+                    if (includeFragmentQueryBuilderType == builderType || parentTypeLevel.TryGetValue(includeFragmentQueryBuilderType, out parentLevel) && parentLevel < level)
                         continue;
 
                     var includeFragmentParameters = new object[includeFragmentParameterInfo.Length];

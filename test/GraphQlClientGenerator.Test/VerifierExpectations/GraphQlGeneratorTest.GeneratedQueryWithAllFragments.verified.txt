@@ -242,6 +242,11 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
         return WithFragment(concreteType4QueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
     }
 
+    public UnionTypeQueryBuilder WithSimpleObjectTypeFragment(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithFragment(simpleObjectTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
     public UnionTypeQueryBuilder WithTypeWithOnlyDeprecatedFieldsFragment(TypeWithOnlyDeprecatedFieldsQueryBuilder typeWithOnlyDeprecatedFieldsQueryBuilder, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         return WithFragment(typeWithOnlyDeprecatedFieldsQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
@@ -787,16 +792,16 @@ public partial class ConcreteType4QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
-            new GraphQlFieldMetadata { Name = "concreteType4Field" }
+            new GraphQlFieldMetadata { Name = "concreteType4Field", IsComplex = true, QueryBuilderType = typeof(UnionTypeQueryBuilder) }
         };
 
     protected override string TypeName { get { return "ConcreteType4"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
-    public ConcreteType4QueryBuilder WithConcreteType4Field(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public ConcreteType4QueryBuilder WithConcreteType4Field(UnionTypeQueryBuilder unionTypeQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
-        return WithScalarField("concreteType4Field", alias, new GraphQlDirective[] { include, skip, customDirective });
+        return WithObjectField("concreteType4Field", alias, unionTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
     }
 
     public ConcreteType4QueryBuilder ExceptConcreteType4Field()
@@ -1465,7 +1470,8 @@ public partial class Type
     public object Id { get; set; }
 }
 
-public partial class SimpleObjectType
+[GraphQlObjectType("SimpleObjectType")]
+public partial class SimpleObjectType : IUnionType
 {
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("id")]
@@ -1746,11 +1752,12 @@ public partial class ConcreteType4 : IUnionType
 {
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("concreteType4Field")]
+    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("concreteType4Field")]
     #endif
-    public string ConcreteType4Field { get; set; }
+    public IUnionType ConcreteType4Field { get; set; }
 }
 
 public partial class Query
