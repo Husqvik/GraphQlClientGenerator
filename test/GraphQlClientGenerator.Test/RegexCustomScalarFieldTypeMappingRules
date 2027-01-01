@@ -5,5 +5,12 @@
     "patternValueName": "^(timestamp|.*(f|F)rom|.*(t|T)o)$",
     "netTypeName": "DateTime",
     "formatMask": "O"
+  },
+  {
+    "patternBaseType": "^Price$",
+    "patternValueType": "^String$",
+    "patternValueName": ".+",
+    "netTypeName": "object",
+    "isReferenceType": true
   }
 ]

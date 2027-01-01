@@ -57,7 +57,7 @@ public class _internalDirective : GraphQlDirective
 #endregion
 
 #region builder classes
-public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
+public class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
@@ -89,7 +89,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
     }
 }
 
-public partial class ObjectWithNestedListsFieldQueryBuilder : GraphQlQueryBuilder<ObjectWithNestedListsFieldQueryBuilder>
+public class ObjectWithNestedListsFieldQueryBuilder : GraphQlQueryBuilder<ObjectWithNestedListsFieldQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
@@ -112,7 +112,7 @@ public partial class ObjectWithNestedListsFieldQueryBuilder : GraphQlQueryBuilde
     }
 }
 
-public partial class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherComplexQueryBuilder>
+public class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherComplexQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
@@ -148,17 +148,17 @@ public partial class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherCom
 #endregion
 
 #region data classes
-public partial class Query
+public class Query
 {
     public ObjectWithNestedListsField ObjectWithNestedListsField { get; set; }
 }
 
-public partial class ObjectWithNestedListsField
+public class ObjectWithNestedListsField
 {
     public ICollection<ICollection<AnotherComplex>> NestedListOfComplexObjects { get; set; }
 }
 
-public partial class AnotherComplex
+public class AnotherComplex
 {
     public ObjectWithNestedListsField Parent { get; set; }
     public string JustAString { get; set; }

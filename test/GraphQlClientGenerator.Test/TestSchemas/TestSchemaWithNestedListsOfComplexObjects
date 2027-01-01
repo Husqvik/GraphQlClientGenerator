@@ -134,6 +134,18 @@
               },
               "isDeprecated": true,
               "deprecationReason": null
+            },
+            {
+              "name": "self",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "OBJECT",
+                "name": "TypeWithOnlyDeprecatedFields",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
             }
           ],
           "inputFields": null,

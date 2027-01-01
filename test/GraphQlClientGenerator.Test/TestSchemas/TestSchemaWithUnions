@@ -1211,9 +1211,13 @@
                     "kind": "LIST",
                     "name": null,
                     "ofType": {
-                      "kind": "SCALAR",
-                      "name": "String",
-                      "ofType": null
+                      "kind": "NON_NULL",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "underscore_named_enum",
+                        "ofType": null
+                      }
                     }
                   },
                   "defaultValue": null
@@ -2982,7 +2986,10 @@
         {
           "name": "fragment_directive",
           "locations": [ "INLINE_FRAGMENT" ],
-          "args": []
+          "args": [
+            { "name": "label", "type": { "kind": "SCALAR", "name": "String", "ofType": null } },
+            { "name": "if", "type": { "kind": "NON_NULL", "name": null, "ofType": { "kind": "SCALAR", "name": "Boolean", "ofType": null } } }
+          ]
         },
         {
           "name": "custom_directive",

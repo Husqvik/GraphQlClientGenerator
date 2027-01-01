@@ -936,13 +936,17 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
                     var time = new GraphQlQueryParameter<DateTimeOffset?>("time", "DateTimeOffset", DateTimeOffset.UnixEpoch);
                     var times = new GraphQlQueryParameter<ICollection<DateTimeOffset?>>("times", "[DateTimeOffset]", [DateTimeOffset.UnixEpoch]);
 
-                    return
-                        new MutationQueryBuilder()
+                    var builder =
+                        new MutationQueryBuilder("test")
                             .WithParameter(time)
                             .WithParameter(times)
                             .WithCreateMessage(new collision_dataQueryBuilder().WithId(customDirective: new CustomDirectiveDirective(time)))
+                            .WithCreateMessage(new collision_dataQueryBuilder().WithId(), alias: "other")
                             .WithPassDynamic(new[] { new Collision4 { CollisionRecord = times } })
-                            .Build();
+                            .WithPassDynamic(UnderscoreNamedEnum.AnEnumValue1, "enum")
+                            .WithPassDynamic(new Uri("https://localhost"), "uri");
+
+                    return $"{builder.Build()}\n{builder.Build(Formatting.Indented)}";
                 }
             }
             """);
@@ -969,7 +973,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
               ],
               "interface": { "__typename": "ConcreteType2", "name": "interface name" },
               "interfaces": [ { "__typename": "ConcreteType3", "name": "name 4" } ],
-              "underscore_named_field": { "underscore_named_field_enum": "an_enum_value_2", "underscore_named_field_enum_collection": [ "an_enum_value_1", "an_enum_value_2" ] }
+              "underscore_named_field": { "underscore_named_field_enum": "AN_ENUM_VALUE_2", "underscore_named_field_enum_collection": [ "an_enum_value_1", "an_enum_value_2" ] }
             }
             """;
 
@@ -1046,8 +1050,29 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             clearMethod.Invoke(testQueryBuilderInstance, null);
         }
 
-        Type.GetType($"{assemblyName}.TestMutation, {assemblyName}").ShouldNotBeNull().GetMethod("Build").ShouldNotBeNull().Invoke(null, null)
-            .ShouldBe("""mutation($time:DateTimeOffset="1970-01-01T00:00",$times:[DateTimeOffset]=["1970-01-01T00:00"]){createMessage{id@custom_directive(directive_parameter:$time)},passDynamic(object:[{collisionRecord:$times}])}""");
+        Type.GetType($"{assemblyName}.TestMutation, {assemblyName}").ShouldNotBeNull().GetMethod("Build").ShouldNotBeNull().Invoke(null, null).ShouldBeOfType<string>()
+            .ShouldBe(
+                """
+                mutation test($time:DateTimeOffset="1970-01-01T00:00",$times:[DateTimeOffset]=["1970-01-01T00:00"]){createMessage{id@custom_directive(directive_parameter:$time)},other:createMessage{id},passDynamic(object:[{collisionRecord:$times}]),enum:passDynamic(object:an_enum_value_1),uri:passDynamic(object:"https:\/\/localhost\/")}
+                mutation test (
+                  $time: DateTimeOffset = "1970-01-01T00:00"
+                  $times: [DateTimeOffset] = [
+                  "1970-01-01T00:00"]) {
+                  createMessage {
+                    id @custom_directive(directive_parameter: $time)
+                  }
+                  other: createMessage {
+                    id
+                  }
+                  passDynamic(object: [
+                    {
+                      collisionRecord: $times
+                    }])
+                  enum: passDynamic(object: an_enum_value_1)
+                  uri: passDynamic(object: "https:\/\/localhost\/")
+                }
+                """,
+                StringCompareShould.IgnoreLineEndings);
     }
 
     [Fact]
@@ -1066,6 +1091,9 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         GetPropertyValue(unionValue, "Value").ShouldBe(1.23m);
         unionValue = new JObject { ["__typename"] = "DecimalType", ["value"] = 1.23f }.ToObject(unionType, new JsonSerializer { Converters = { interfaceConverter } });
         GetPropertyValue(unionValue, "Value").ShouldBe(1.23m);
+
+        var query = JsonConvert.DeserializeObject("""{ "union": [ { "__typename": "ConcreteType2", "name": "name 2" } ] }""", assembly.GetType($"{assemblyName}.Query").ShouldNotBeNull());
+        GetPropertyValue(((IEnumerable)GetPropertyValue(query, "Union")).Cast<object>().ShouldHaveSingleItem(), "Name").ShouldBe("name 2");
 
         var parameterConverter = (JsonConverter)Activator.CreateInstance(assembly.GetType($"{assemblyName}.QueryBuilderParameterConverter`1").ShouldNotBeNull().MakeGenericType(typeof(decimal?)));
         var parameterType = assembly.GetType($"{assemblyName}.QueryBuilderParameter`1").ShouldNotBeNull().MakeGenericType(typeof(decimal?));
@@ -1096,6 +1124,11 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         GetQueryParameterGraphQlType(typeof(Int32[]), true).ShouldBe("[Int!]");
         GetQueryParameterGraphQlType(typeof(Double?), true).ShouldBe("Float");
         GetQueryParameterGraphQlType(typeof(Decimal), false).ShouldBe("Float!");
+        GetQueryParameterGraphQlType(typeof(Single), true).ShouldBe("Float");
+        GetQueryParameterGraphQlType(typeof(Boolean[]), true).ShouldBe("[Boolean!]");
+        foreach (var integerType in new[] { typeof(SByte), typeof(Byte), typeof(Int16), typeof(UInt16), typeof(UInt32), typeof(Int64), typeof(UInt64) })
+            GetQueryParameterGraphQlType(integerType, true).ShouldBe("Int", integerType.Name);
+
         GetQueryParameterGraphQlType(typeof(Guid), true).ShouldBe("ID");
         GetQueryParameterGraphQlType(typeof(String), false).ShouldBe("String!");
         return;
@@ -1117,7 +1150,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Fact]
     public Task WithNestedListsOfComplexObjects()
     {
-        var configuration = new GraphQlGeneratorConfiguration();
+        var configuration = new GraphQlGeneratorConfiguration { GeneratePartialClasses = false, ScalarFieldTypeMappingProvider = null };
 
         var schema = DeserializeTestSchema("TestSchemaWithNestedListsOfComplexObjects");
 

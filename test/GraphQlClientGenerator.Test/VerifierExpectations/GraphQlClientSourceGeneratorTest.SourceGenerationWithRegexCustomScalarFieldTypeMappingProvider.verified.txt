@@ -4015,7 +4015,7 @@ namespace SourceGenerator.TestProject
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [global::System.Text.Json.Serialization.JsonPropertyName("startsAt")]
         #endif
-        public string? StartsAt { get; set; }
+        public object? StartsAt { get; set; }
         /// <summary>
         /// The price currency
         /// </summary>
@@ -4025,7 +4025,7 @@ namespace SourceGenerator.TestProject
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
-        public string Currency { get; set; }
+        public object Currency { get; set; }
         /// <summary>
         /// The price level compared to recent price values
         /// </summary>
