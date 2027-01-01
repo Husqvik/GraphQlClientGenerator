@@ -119,6 +119,29 @@
           "possibleTypes": null
         },
         {
+          "kind": "OBJECT",
+          "name": "TypeWithOnlyDeprecatedFields",
+          "description": null,
+          "fields": [
+            {
+              "name": "justAString",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": true,
+              "deprecationReason": null
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
           "kind": "SCALAR",
           "name": "String",
           "description": null,

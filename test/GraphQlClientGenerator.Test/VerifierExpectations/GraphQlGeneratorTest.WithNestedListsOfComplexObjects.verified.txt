@@ -7,6 +7,7 @@ public static class GraphQlTypes
     public const string AnotherComplex = "AnotherComplex";
     public const string ObjectWithNestedListsField = "ObjectWithNestedListsField";
     public const string Query = "Query";
+    public const string TypeWithOnlyDeprecatedFields = "TypeWithOnlyDeprecatedFields";
 
     public static readonly IReadOnlyDictionary<global::System.Type, string> ReverseMapping =
         new Dictionary<global::System.Type, string>
