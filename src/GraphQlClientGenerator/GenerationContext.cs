@@ -209,15 +209,18 @@ public abstract class GenerationContext
     }
 
     protected internal List<GraphQlField> GetFieldsToGenerate(GraphQlType type) =>
-        type.Fields?.Where(FilterIfDeprecated).Where(FilterIfAllFieldsDeprecated).ToList();
+        type.Fields?.Where(FilterIfDeprecated).Where(f => FilterIfAllFieldsDeprecated(f, [])).ToList();
 
     public bool FilterIfDeprecated(GraphQlEnumValue field) => !field.IsDeprecated || Configuration.IncludeDeprecatedFields;
 
-    private bool FilterIfAllFieldsDeprecated(GraphQlField field)
+    private bool FilterIfAllFieldsDeprecated(GraphQlField field, HashSet<string> visitedTypes)
     {
         var fieldType = GraphQlGenerator.UnwrapIfNotNullOrList(field.Type);
         if (!fieldType.Kind.IsComplex())
             return true;
+
+        if (!visitedTypes.Add(fieldType.Name))
+            return false;
 
         var graphQlType = _complexTypes[fieldType.Name];
         var nestedTypeFields =
@@ -225,7 +228,7 @@ public abstract class GenerationContext
                 ? graphQlType.PossibleTypes.Select(t => _complexTypes[t.Name]).SelectMany(t => t.Fields)
                 : graphQlType.Fields;
 
-        return nestedTypeFields.Any(FilterIfDeprecated);
+        return nestedTypeFields.Where(FilterIfDeprecated).Any(f => FilterIfAllFieldsDeprecated(f, visitedTypes));
     }
 
     protected internal IEnumerable<GraphQlField> GetFragments(GraphQlType type)
@@ -235,7 +238,7 @@ public abstract class GenerationContext
 
         var fragments = new Dictionary<string, GraphQlField>();
         foreach (var possibleType in type.PossibleTypes)
-            if (_complexTypes.TryGetValue(possibleType.Name, out var consistOfType) && consistOfType.Fields is not null)
+            if (_complexTypes.TryGetValue(possibleType.Name, out var consistOfType) && GetFieldsToGenerate(consistOfType)?.Count > 0)
                 fragments[possibleType.Name] =
                     new GraphQlField
                     {

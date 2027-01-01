@@ -214,6 +214,11 @@
               "kind": "OBJECT",
               "name": "ConcreteType3",
               "ofType": null
+            },
+            {
+              "kind": "OBJECT",
+              "name": "TypeWithOnlyDeprecatedFields",
+              "ofType": null
             }
           ]
         },
@@ -276,6 +281,18 @@
               },
               "isDeprecated": true,
               "deprecationReason": "do not use"
+            },
+            {
+              "name": "objectWithOnlyDeprecatedFields",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "OBJECT",
+                "name": "TypeWithOnlyDeprecatedFields",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
             }
           ],
           "inputFields": null,
@@ -1717,6 +1734,18 @@
               "type": {
                 "kind": "OBJECT",
                 "name": "CollisionData",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "interfaceWithOnlyDeprecatedFields",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "INTERFACE",
+                "name": "WithOnlyDeprecatedFields",
                 "ofType": null
               },
               "isDeprecated": false,

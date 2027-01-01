@@ -47,8 +47,11 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
                 {
                     var (((options, schemaFiles), regexScalarFieldTypeMappingProviderFiles), compilation) = state;
                     var setup = ResolveGenerationSetup(options, schemaFiles, sourceProductionContext.ReportDiagnostic);
+                    if (setup is null)
+                        return;
+
                     var configuration = ResolveGeneratorConfiguration(options, compilation, regexScalarFieldTypeMappingProviderFiles.FirstOrDefault(), sourceProductionContext.ReportDiagnostic);
-                    if (setup is null || configuration is null)
+                    if (configuration is null)
                         return;
 
                     ExecuteGeneration(setup, configuration, sourceProductionContext.AddSource, sourceProductionContext.ReportDiagnostic);

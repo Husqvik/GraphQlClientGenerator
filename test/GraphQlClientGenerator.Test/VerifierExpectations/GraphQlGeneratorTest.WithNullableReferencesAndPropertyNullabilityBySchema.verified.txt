@@ -3005,23 +3005,10 @@ public partial class AppStateMutation : IGraphQlInputObject
 
 public partial class AppStateJourneyMutation : IGraphQlInputObject
 {
-    private InputPropertyInfo _hasVisitedPairDevices;
-
-    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<bool?>))]
-    #endif
-    #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<bool?>))]
-    #endif
-    public QueryBuilderParameter<bool?>? HasVisitedPairDevices
-    {
-        get => (QueryBuilderParameter<bool?>?)_hasVisitedPairDevices.Value;
-        set => _hasVisitedPairDevices = new InputPropertyInfo { Name = "hasVisitedPairDevices", Value = value };
-    }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
     {
-        if (_hasVisitedPairDevices.Name != null) yield return _hasVisitedPairDevices;
+        yield break;
     }
 }
 

@@ -304,7 +304,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                     interfacesToImplement.Add(interfaceName);
 
                     var interfaceType = complexTypes[@interface.Name];
-                    foreach (var interfaceField in interfaceType.Fields.Where(context.FilterIfDeprecated))
+                    foreach (var interfaceField in context.GetFieldsToGenerate(interfaceType))
                     {
                         if (!IsFieldOwner(complexTypes, interfaceType, interfaceField))
                             continue;
@@ -525,6 +525,12 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write(BuildNewInputPropertyInfo(kvp.Value, propertyTypeDescription, kvp.Value.PropertyName));
                 writer.WriteLine(";");
             }
+        }
+
+        if (propertyContexts.Count == 0)
+        {
+            writer.Write(indentation);
+            writer.WriteLine("        yield break;");
         }
 
         writer.Write(indentation);

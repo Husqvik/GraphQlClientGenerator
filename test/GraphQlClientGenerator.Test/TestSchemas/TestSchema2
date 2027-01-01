@@ -6004,6 +6004,8 @@
             {
               "name": "hasVisitedPairDevices",
               "description": null,
+              "isDeprecated": true,
+              "deprecationReason": "input field deprecation test",
               "type": {
                 "kind": "SCALAR",
                 "name": "Boolean",

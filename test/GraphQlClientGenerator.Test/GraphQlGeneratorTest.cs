@@ -24,7 +24,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         new(schema, new StringWriter(builder), objectTypes) { LogMessage = logMessage };
 
     private static readonly IReadOnlyList<int> ExpectedFileSizes = [
-        367, 396, 1320, 1100, 899, 4212, 440, 490, 2724, 1863, 376, 1249, 1094, 2086, 1700, 837, 415, 1532, 419, 1359, 713, 412, 1390, 4073, 884, 683, 3624, 4904, 399, 1337, 487, 2151, 535, 2335, 1146, 6928, 368,
+        367, 396, 1320, 1100, 899, 4212, 440, 490, 2724, 1863, 376, 478, 1094, 2086, 1700, 837, 415, 1532, 419, 1359, 713, 412, 1390, 4073, 884, 683, 3624, 4904, 399, 1337, 487, 2151, 535, 2335, 1146, 6928, 368,
         1171, 492, 597, 2759, 2508, 410, 1414, 382, 1233, 553, 6016, 515, 2171, 1878, 842, 7865, 800, 1881, 414, 1440, 4689, 17276, 786, 1547, 548, 2633, 9922, 893, 5195, 1022, 473, 3253, 7165, 355, 1357, 464, 422,
         1470, 1922, 496, 2207, 452, 1747, 542, 2540, 688, 492, 1953, 502, 2124, 3576, 676, 3819, 509, 2119, 597, 458, 1781, 2890, 993, 716, 3938, 5679, 819, 4461, 441, 1714, 344, 1301, 585, 672, 3500, 2834, 371,
         1123, 561, 510, 480, 1934, 469, 1797, 2248, 480, 2175, 760, 774, 4398, 859, 451, 1770, 793, 4514, 505, 2037, 422, 1413, 410, 2615, 5030, 507, 2163, 479, 1906, 482, 1151, 3573, 1906];
@@ -643,7 +643,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         formattingType.ShouldNotBeNull();
 
         var query = BuildQuery(rootQueryBuilderInstance);
-        query.ShouldBe("query{scalarValue,simpleObject{id,stringValueNullable,stringValue,stringArrayValue,nestedList{id,stringValueNullable,stringValue,stringArrayValue}},objectWithOnlyDeprecatedFields{id},union{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on ConcreteType4{concreteType4Field}},underscore_named_field{underscore_named_field_enum,underscore_named_field_enum_collection},nestedLists,_,COLLISIONS,collisions}");
+        query.ShouldBe("query{scalarValue,simpleObject{id,stringValueNullable,stringValue,stringArrayValue,nestedList{id,stringValueNullable,stringValue,stringArrayValue}},objectWithOnlyDeprecatedFields{id},union{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on ConcreteType4{concreteType4Field},...on TypeWithOnlyDeprecatedFields{id}},underscore_named_field{underscore_named_field_enum,underscore_named_field_enum_collection},nestedLists,_,COLLISIONS,collisions}");
 
         var generatedSourceCode = StripBaseClasses(stringBuilder.ToString());
         return Verify(generatedSourceCode);

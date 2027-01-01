@@ -78,6 +78,9 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
 
         options["build_property.GraphQlClientGenerator_FileScopedNamespaces"] = "ture";
         RunGenerator(options, null, NullableContextOptions.Disable).Diagnostics.Count(d => d.Severity is DiagnosticSeverity.Error).ShouldBe(2);
+
+        options["build_property.GraphQlClientGenerator_ServiceUrl"] = "https://localhost";
+        RunGenerator(options, null, NullableContextOptions.Disable).Diagnostics.Count(d => d.Severity is DiagnosticSeverity.Error).ShouldBe(1);
     }
 
     private static Dictionary<string, string> SetupGeneratorOptions(OutputType outputType, bool useFileScopedNamespaces, string scalarFieldTypeMappingProviderTypeName)

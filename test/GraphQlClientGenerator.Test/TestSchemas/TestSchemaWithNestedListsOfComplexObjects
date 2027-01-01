@@ -955,6 +955,18 @@
           "description": null,
           "fields": [
             {
+              "name": "parent",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "OBJECT",
+                "name": "ObjectWithNestedListsField",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
               "name": "justAString",
               "description": null,
               "args": [],

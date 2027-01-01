@@ -236,6 +236,11 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
     {
         return WithFragment(concreteType4QueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
     }
+
+    public UnionTypeQueryBuilder WithTypeWithOnlyDeprecatedFieldsFragment(TypeWithOnlyDeprecatedFieldsQueryBuilder typeWithOnlyDeprecatedFieldsQueryBuilder, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithFragment(typeWithOnlyDeprecatedFieldsQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+    }
 }
 
 public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryBuilder>
@@ -286,7 +291,8 @@ public partial class WithOnlyDeprecatedFieldsQueryBuilder : GraphQlQueryBuilder<
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
-            new GraphQlFieldMetadata { Name = "deprecated_field", IsDeprecated = true }
+            new GraphQlFieldMetadata { Name = "deprecated_field", IsDeprecated = true },
+            new GraphQlFieldMetadata { Name = "objectWithOnlyDeprecatedFields", IsComplex = true, QueryBuilderType = typeof(TypeWithOnlyDeprecatedFieldsQueryBuilder) }
         };
 
     public WithOnlyDeprecatedFieldsQueryBuilder()
@@ -307,6 +313,16 @@ public partial class WithOnlyDeprecatedFieldsQueryBuilder : GraphQlQueryBuilder<
     public WithOnlyDeprecatedFieldsQueryBuilder ExceptDeprecatedField()
     {
         return ExceptField("deprecated_field");
+    }
+
+    public WithOnlyDeprecatedFieldsQueryBuilder WithObjectWithOnlyDeprecatedFields(TypeWithOnlyDeprecatedFieldsQueryBuilder typeWithOnlyDeprecatedFieldsQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithObjectField("objectWithOnlyDeprecatedFields", alias, typeWithOnlyDeprecatedFieldsQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public WithOnlyDeprecatedFieldsQueryBuilder ExceptObjectWithOnlyDeprecatedFields()
+    {
+        return ExceptField("objectWithOnlyDeprecatedFields");
     }
 
     public WithOnlyDeprecatedFieldsQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
@@ -1056,7 +1072,8 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         {
             new GraphQlFieldMetadata { Name = "createMessage", IsComplex = true, QueryBuilderType = typeof(MessageQueryBuilder) },
             new GraphQlFieldMetadata { Name = "passDynamic" },
-            new GraphQlFieldMetadata { Name = "collide", IsComplex = true, QueryBuilderType = typeof(CollisionDataQueryBuilder) }
+            new GraphQlFieldMetadata { Name = "collide", IsComplex = true, QueryBuilderType = typeof(CollisionDataQueryBuilder) },
+            new GraphQlFieldMetadata { Name = "interfaceWithOnlyDeprecatedFields", IsComplex = true, QueryBuilderType = typeof(WithOnlyDeprecatedFieldsQueryBuilder) }
         };
 
     protected override string TypeName { get { return "Mutation"; } } 
@@ -1115,6 +1132,16 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
     public MutationQueryBuilder ExceptCollide()
     {
         return ExceptField("collide");
+    }
+
+    public MutationQueryBuilder WithInterfaceWithOnlyDeprecatedFields(WithOnlyDeprecatedFieldsQueryBuilder withOnlyDeprecatedFieldsQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithObjectField("interfaceWithOnlyDeprecatedFields", alias, withOnlyDeprecatedFieldsQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public MutationQueryBuilder ExceptInterfaceWithOnlyDeprecatedFields()
+    {
+        return ExceptField("interfaceWithOnlyDeprecatedFields");
     }
 }
 
@@ -1428,7 +1455,8 @@ public partial class SimpleObjectType
     public ICollection<SimpleObjectType> NestedList { get; set; }
 }
 
-public partial class TypeWithOnlyDeprecatedFields
+[GraphQlObjectType("TypeWithOnlyDeprecatedFields")]
+public partial class TypeWithOnlyDeprecatedFields : IUnionType
 {
     [Obsolete(@"Use 'SimpleObjectType' instead")]
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -1462,6 +1490,7 @@ public partial interface IWithOnlyDeprecatedFields
 {
     [Obsolete(@"do not use")]
     string DeprecatedField { get; set; }
+    TypeWithOnlyDeprecatedFields ObjectWithOnlyDeprecatedFields { get; set; }
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -1590,6 +1619,13 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     IValueAccessor IWithValueAccessor.Accessor { get { return Accessor; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); } }
     IEnumerable<IValueAccessor> IWithValueAccessor.Accessors { get { return Accessors; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessors\" property setter"); } }
     IEnumerable<IEnumerable<IValueAccessor>> IWithValueAccessor.NestedAccessors { get { return NestedAccessors; } set { throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); } }
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonProperty("objectWithOnlyDeprecatedFields")]
+    #endif
+    #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+    [System.Text.Json.Serialization.JsonPropertyName("objectWithOnlyDeprecatedFields")]
+    #endif
+    public TypeWithOnlyDeprecatedFields ObjectWithOnlyDeprecatedFields { get; set; }
 }
 
 [GraphQlObjectType("ConcreteType2")]
@@ -1817,6 +1853,14 @@ public partial class Mutation
     [System.Text.Json.Serialization.JsonPropertyName("collide")]
     #endif
     public CollisionDataRecord Collide { get; set; }
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonProperty("interfaceWithOnlyDeprecatedFields")]
+    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+    #endif
+    #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+    [System.Text.Json.Serialization.JsonPropertyName("interfaceWithOnlyDeprecatedFields")]
+    #endif
+    public IWithOnlyDeprecatedFields InterfaceWithOnlyDeprecatedFields { get; set; }
 }
 
 public partial class Attribute

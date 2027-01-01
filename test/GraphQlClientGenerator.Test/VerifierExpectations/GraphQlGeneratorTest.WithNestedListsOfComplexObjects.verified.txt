@@ -95,12 +95,23 @@ public partial class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherCom
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
+            new GraphQlFieldMetadata { Name = "parent", IsComplex = true, QueryBuilderType = typeof(ObjectWithNestedListsFieldQueryBuilder) },
             new GraphQlFieldMetadata { Name = "justAString" }
         };
 
     protected override string TypeName { get { return "AnotherComplex"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
+
+    public AnotherComplexQueryBuilder WithParent(ObjectWithNestedListsFieldQueryBuilder objectWithNestedListsFieldQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null)
+    {
+        return WithObjectField("parent", alias, objectWithNestedListsFieldQueryBuilder, new GraphQlDirective[] { include, skip });
+    }
+
+    public AnotherComplexQueryBuilder ExceptParent()
+    {
+        return ExceptField("parent");
+    }
 
     public AnotherComplexQueryBuilder WithJustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null)
     {
@@ -127,6 +138,7 @@ public partial class ObjectWithNestedListsField
 
 public partial class AnotherComplex
 {
+    public ObjectWithNestedListsField Parent { get; set; }
     public string JustAString { get; set; }
 }
 #endregion
