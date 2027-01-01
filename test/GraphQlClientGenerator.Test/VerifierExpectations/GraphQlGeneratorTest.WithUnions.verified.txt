@@ -11,12 +11,12 @@ public static class GraphQlTypes
     public const string UnderscoreNamedEnum = "underscore_named_enum";
 
     public const string Attribute = "Attribute";
+    public const string collision_data = "collision_data";
     public const string CollisionData = "CollisionData";
     public const string ConcreteType1 = "ConcreteType1";
     public const string ConcreteType2 = "ConcreteType2";
     public const string ConcreteType3 = "ConcreteType3";
     public const string ConcreteType4 = "ConcreteType4";
-    public const string Message = "Message";
     public const string Mutation = "Mutation";
     public const string Query = "Query";
     public const string SimpleObjectType = "SimpleObjectType";
@@ -650,37 +650,37 @@ public partial class CollisionDataQueryBuilder : GraphQlQueryBuilder<CollisionDa
     public CollisionDataQueryBuilder ExceptCollisionData() => ExceptField("collisionData", "CollisionData");
 }
 
-public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuilder>
+public partial class collision_dataQueryBuilder : GraphQlQueryBuilder<collision_dataQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
         new GraphQlFieldMetadata { Name = "id", DefaultAlias = "Id" },
-        new GraphQlFieldMetadata { Name = "text_value", DefaultAlias = "TextValue" },
+        new GraphQlFieldMetadata { Name = "collision_data", DefaultAlias = "CollisionData" },
         new GraphQlFieldMetadata { Name = "createdAt", DefaultAlias = "CreatedAt" }
     };
 
-    protected override string TypeName { get; } = "Message";
+    protected override string TypeName { get; } = "collision_data";
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
 
-    public MessageQueryBuilder WithId(string? alias = "Id", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("id", alias, new GraphQlDirective?[] { include, skip, customDirective });
+    public collision_dataQueryBuilder WithId(string? alias = "Id", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("id", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public MessageQueryBuilder ExceptId() => ExceptField("id", "Id");
+    public collision_dataQueryBuilder ExceptId() => ExceptField("id", "Id");
 
-    public MessageQueryBuilder WithTextValue(string? alias = "TextValue", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("text_value", alias, new GraphQlDirective?[] { include, skip, customDirective });
+    public collision_dataQueryBuilder WithCollisionData(string? alias = "CollisionData", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("collision_data", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public MessageQueryBuilder ExceptTextValue() => ExceptField("text_value", "TextValue");
+    public collision_dataQueryBuilder ExceptCollisionData() => ExceptField("collision_data", "CollisionData");
 
-    public MessageQueryBuilder WithCreatedAt(string? alias = "CreatedAt", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("createdAt", alias, new GraphQlDirective?[] { include, skip, customDirective });
+    public collision_dataQueryBuilder WithCreatedAt(string? alias = "CreatedAt", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("createdAt", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public MessageQueryBuilder ExceptCreatedAt() => ExceptField("createdAt", "CreatedAt");
+    public collision_dataQueryBuilder ExceptCreatedAt() => ExceptField("createdAt", "CreatedAt");
 }
 
 public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
-        new GraphQlFieldMetadata { Name = "createMessage", DefaultAlias = "CreateMessage", IsComplex = true, QueryBuilderType = typeof(MessageQueryBuilder) },
+        new GraphQlFieldMetadata { Name = "createMessage", DefaultAlias = "CreateMessage", IsComplex = true, QueryBuilderType = typeof(collision_dataQueryBuilder) },
         new GraphQlFieldMetadata { Name = "passDynamic", DefaultAlias = "PassDynamic" },
         new GraphQlFieldMetadata { Name = "collide", DefaultAlias = "Collide", IsComplex = true, QueryBuilderType = typeof(CollisionDataQueryBuilder) }
     };
@@ -695,7 +695,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
 
     public MutationQueryBuilder WithParameter<T>(GraphQlQueryParameter<T> parameter) => WithParameterInternal(parameter);
 
-    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput?>? inputMessage = null, QueryBuilderParameter<TextValueInput?>? inputMessage2 = null, QueryBuilderParameter<TextValueInput?>? inputMessage22 = null, string? alias = "CreateMessage", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
+    public MutationQueryBuilder WithCreateMessage(collision_dataQueryBuilder collision_dataQueryBuilder, QueryBuilderParameter<TextValueInput?>? inputMessage = null, QueryBuilderParameter<TextValueInput?>? inputMessage2 = null, QueryBuilderParameter<TextValueInput?>? inputMessage22 = null, string? alias = "CreateMessage", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (inputMessage != null)
@@ -707,7 +707,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         if (inputMessage22 != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputMessage2", ArgumentValue = inputMessage22} );
 
-        return WithObjectField("createMessage", alias, messageQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
+        return WithObjectField("createMessage", alias, collision_dataQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
     public MutationQueryBuilder ExceptCreateMessage() => ExceptField("createMessage", "CreateMessage");
@@ -962,6 +962,11 @@ public partial class SimpleObjectType : IUnionType
     public ICollection<SimpleObjectType?>? To { get; set; }
 }
 
+[GraphQlObjectType("TypeWithOnlyDeprecatedFields")]
+public partial class TypeWithOnlyDeprecatedFields : IUnionType
+{
+}
+
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
 [global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
@@ -1133,16 +1138,16 @@ public partial class CollisionDataRecord
     public string? CollisionData { get; set; }
 }
 
-public partial class Message
+public partial class collision_data
 {
     public Guid? Id { get; set; }
-    public string? TextValue { get; set; }
+    public string? CollisionData { get; set; }
     public UnderscoreNamedEnum? CreatedAt { get; set; }
 }
 
 public partial class Mutation
 {
-    public Message? CreateMessage { get; set; }
+    public collision_data? CreateMessage { get; set; }
     public string? PassDynamic { get; set; }
     public CollisionDataRecord? Collide { get; set; }
 }

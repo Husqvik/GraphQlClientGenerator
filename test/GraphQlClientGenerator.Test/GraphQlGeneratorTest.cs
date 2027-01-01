@@ -943,7 +943,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
               "union": [
                 { "__typename": "ConcreteType1", "name": "name 1", "concreteType1Field": "value 1", "accessor": { "value": "accessor value" } },
                 { "__typename": "ConcreteType2", "name": "name 2", "concreteType2Field": "value 2" },
-                { "__typename": "ConcreteType3", "name": "name 3", "concreteType3Field": "value 3" }
+                { "__typename": "ConcreteType3", "name": "name 3", "concreteType3Field": "value 3" },
+                { "__typename": "TypeWithOnlyDeprecatedFields" }
               ],
               "interface": { "__typename": "ConcreteType2", "name": "interface name" },
               "interfaces": [ { "__typename": "ConcreteType3", "name": "name 4" } ],
@@ -959,7 +960,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var query = GetPropertyValue(response, "Data").ShouldNotBeNull();
 
         var unionItems = ((IEnumerable)GetPropertyValue(query, "Union")).ShouldNotBeNull().Cast<object>().ToArray();
-        unionItems.Length.ShouldBe(3);
+        unionItems.Length.ShouldBe(4);
         unionItems[0].GetType().FullName.ShouldBe($"{assemblyName}.ConcreteType1");
         GetPropertyValue(unionItems[0], "Name").ShouldBe("name 1");
         GetPropertyValue(unionItems[0], "ConcreteType1Field").ShouldBe("value 1");
@@ -969,6 +970,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         GetPropertyValue(unionItems[1], "ConcreteType2Field").ShouldBe("value 2");
         unionItems[2].GetType().FullName.ShouldBe($"{assemblyName}.ConcreteType3");
         GetPropertyValue(unionItems[2], "ConcreteType3Field").ShouldBe("value 3");
+        unionItems[3].GetType().FullName.ShouldBe($"{assemblyName}.TypeWithOnlyDeprecatedFields");
 
         var interfaceValue = GetPropertyValue(query, "Interface").ShouldNotBeNull();
         interfaceValue.GetType().FullName.ShouldBe($"{assemblyName}.ConcreteType2");
@@ -983,7 +985,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         ((IEnumerable)GetPropertyValue(underscoreNamedField, "UnderscoreNamedFieldEnumCollection")).Cast<object>().Select(v => v.ToString()).ShouldBe(["AnEnumValue1", "AnEnumValue2"]);
 
         var serializedQuery = System.Text.Json.JsonSerializer.Serialize(query, queryType, serializerOptions);
-        serializedQuery.ShouldBe("""{"union":[{"name":"name 1","concreteType1Field":"value 1","accessor":{"value":"accessor value"}},{"name":"name 2","concreteType2Field":"value 2"},{"name":"name 3","concreteType3Field":"value 3"}],"interface":{"name":"interface name"},"interfaces":[{"name":"name 4"}],"underscore_named_field":{"underscore_named_field_enum":"an_enum_value_2","underscore_named_field_enum_collection":["an_enum_value_1","an_enum_value_2"]}}""");
+        serializedQuery.ShouldBe("""{"union":[{"name":"name 1","concreteType1Field":"value 1","accessor":{"value":"accessor value"}},{"name":"name 2","concreteType2Field":"value 2"},{"name":"name 3","concreteType3Field":"value 3"},{}],"interface":{"name":"interface name"},"interfaces":[{"name":"name 4"}],"underscore_named_field":{"underscore_named_field_enum":"an_enum_value_2","underscore_named_field_enum_collection":["an_enum_value_1","an_enum_value_2"]}}""");
 
         var inputObjectType = Type.GetType($"{assemblyName}.UnderscoreNamedInput, {assemblyName}").ShouldNotBeNull();
         var enumType = Type.GetType($"{assemblyName}.UnderscoreNamedEnum, {assemblyName}").ShouldNotBeNull();

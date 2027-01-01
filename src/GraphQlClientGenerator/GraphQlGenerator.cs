@@ -97,7 +97,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
             writer.Write(indentation);
             writer.Write("    public const string ");
-            writer.Write(NamingHelper.ToCSharpIdentifier(inputObjectType.Name));
+            writer.Write(context.GetCSharpTypeName(inputObjectType.Name));
             writer.Write(" = \"");
             writer.Write(inputObjectType.Name);
             writer.WriteLine("\";");
@@ -337,7 +337,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             /*else if (implementsUnion)
                 fieldsToGenerate.Insert(0, TypeNameField);*/
 
-            if (isInterface || fieldsToGenerate.Any())
+            if (isInterface || fieldsToGenerate.Any() || interfacesToImplement.Any())
                 GenerateFileMember(
                     context,
                     complexType,

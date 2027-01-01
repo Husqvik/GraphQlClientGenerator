@@ -21,6 +21,7 @@ public abstract class GenerationContext
     private GraphQlGeneratorConfiguration _configuration;
     private IReadOnlyDictionary<string, GraphQlType> _complexTypes;
     private ILookup<string, string> _typeUnionMembership;
+    private ILookup<string, GraphQlType> _csharpTypeNameLookup;
 
     protected GraphQlGeneratorConfiguration Configuration => _configuration ?? throw NotInitializedException();
 
@@ -57,6 +58,7 @@ public abstract class GenerationContext
         _referencedObjectTypes.Clear();
         _typeFieldCovarianceRequired.Clear();
         _complexTypes = Schema.GetComplexTypes().ToDictionary(t => t.Name);
+        _csharpTypeNameLookup = Schema.Types.Where(t => !t.IsBuiltIn()).ToLookup(t => NamingHelper.ToCSharpIdentifier(t.Name));
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
         ResolveDirectives();
@@ -324,9 +326,16 @@ public abstract class GenerationContext
         csharpClassName =
             applyNameCollisionMapping && _nameCollisionMapping.TryGetValue(graphQlName, out csharpClassName)
                 ? csharpClassName
-                : NamingHelper.ToCSharpIdentifier(graphQlName);
+                : GetCSharpTypeName(graphQlName);
 
         return csharpClassName;
+    }
+
+    internal string GetCSharpTypeName(string graphQlName)
+    {
+        var csharpTypeName = NamingHelper.ToCSharpIdentifier(graphQlName);
+        var requiresRawName = _csharpTypeNameLookup[csharpTypeName].Count() > 1;
+        return requiresRawName ? graphQlName : csharpTypeName;
     }
 
     private bool UseCustomClassNameIfDefined(ref string typeName)
@@ -463,7 +472,7 @@ public abstract class GenerationContext
             else
                 continue;
 
-            var candidateClassName = NamingHelper.ToCSharpIdentifier(graphQlType.Name);
+            var candidateClassName = GetCSharpTypeName(graphQlType.Name);
             var finalClassName = candidateClassName;
             var collisionIteration = 1;
 

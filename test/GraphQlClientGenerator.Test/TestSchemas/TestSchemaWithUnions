@@ -1684,7 +1684,7 @@
         },
         {
           "kind": "OBJECT",
-          "name": "Message",
+          "name": "collision_data",
           "description": null,
           "fields": [
             {
@@ -1704,7 +1704,7 @@
               "deprecationReason": null
             },
             {
-              "name": "text_value",
+              "name": "collision_data",
               "description": null,
               "args": [],
               "type": {
@@ -1775,7 +1775,7 @@
               ],
               "type": {
                 "kind": "OBJECT",
-                "name": "Message",
+                "name": "collision_data",
                 "ofType": null
               },
               "isDeprecated": false,
