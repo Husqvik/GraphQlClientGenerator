@@ -271,6 +271,7 @@ internal static class GraphQlQueryHelper
 {
     private static readonly Regex RegexGraphQlIdentifier = new Regex(@"^[_A-Za-z][_0-9A-Za-z]*$", RegexOptions.Compiled);
     private static readonly Regex RegexEscapeGraphQlString = new Regex(@"[\\\""/\b\f\n\r\t]", RegexOptions.Compiled);
+    private static readonly global::System.Type HalfType = global::System.Type.GetType("System.Half");
 
     public static string GetIndentation(int level, byte indentationSize)
     {
@@ -350,7 +351,7 @@ internal static class GraphQlQueryHelper
         if (enumerable != null)
             return BuildEnumerableArgument(enumerable, formatMask, options, level, '[', ']');
 
-        if (value is short || value is ushort || value is byte || value is int || value is uint || value is long || value is ulong || value is float || value is double || value is decimal)
+        if (value is sbyte || value is byte || value is short || value is ushort || value is int || value is uint || value is long || value is ulong || value is float || value is double || value is decimal || value.GetType() == HalfType)
             return Convert.ToString(value, CultureInfo.InvariantCulture);
 
         var argumentValue = EscapeGraphQlStringValue(Convert.ToString(value, CultureInfo.InvariantCulture));
