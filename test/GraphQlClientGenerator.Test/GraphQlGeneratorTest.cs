@@ -338,11 +338,11 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             if (unwrappedType.Name == "ID")
                 return new ScalarFieldTypeDescription { NetTypeName = GenerationContext.GetNullableNetTypeName(context, nameof(Guid), false), FormatMask = "N" };
 
-            if (context.FieldName is "before" or "after" || unwrappedType.Name == "DateTimeOffset")
+            if (context.FieldName is "before" or "after" or "time" || unwrappedType.Name == "DateTimeOffset")
                 return new ScalarFieldTypeDescription
                 {
                     NetTypeName = GenerationContext.GetNullableNetTypeName(context, nameof(DateTimeOffset), false),
-                    FormatMask = "yyyy-MM-dd\"T\"HH:mm"
+                    FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"
                 };
 
             return DefaultScalarFieldTypeMappingProvider.Instance.GetCustomScalarFieldType(context);
@@ -862,6 +862,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var converter = testPropertyValue.GetType().GetMethod("op_Implicit", [testPropertyValue.GetType()]).ShouldNotBeNull();
         var testPropertyPlainValue = converter.Invoke(null, [testPropertyValue]);
         testPropertyPlainValue.ShouldBe("Test Value");
+        converter.Invoke(null, [null]).ShouldBeNull();
     }
 
     [Fact]

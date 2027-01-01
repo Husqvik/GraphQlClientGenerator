@@ -145,6 +145,8 @@ public static class CSharpHelper
     internal static bool IsFieldKeywordSupported(this CSharpVersion cSharpVersion) =>
         cSharpVersion >= CSharpVersion.CSharp12;
 
+    internal static string EscapeStringLiteral(string value) => value.Replace(@"\", @"\\").Replace("\"", "\\\"");
+
     internal static string BuildNewExpression(this CSharpVersion cSharpVersion, string typeName) =>
         cSharpVersion >= CSharpVersion.CSharp12 ? "new()" : $"new {typeName}";
 

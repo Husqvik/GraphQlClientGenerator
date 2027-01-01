@@ -336,7 +336,7 @@ public abstract class GenerationContext
         csharpClassName =
             applyNameCollisionMapping && _nameCollisionMapping.TryGetValue(graphQlName, out csharpClassName)
                 ? csharpClassName
-                : NamingHelper.ToPascalCase(graphQlName);
+                : NamingHelper.ToCSharpIdentifier(graphQlName);
 
         return csharpClassName;
     }
@@ -377,7 +377,7 @@ public abstract class GenerationContext
     internal static ScalarFieldTypeDescription GetDefaultEnumNetType(ScalarFieldTypeProviderContext context) =>
         NullableNetTypeDescription(
             context,
-            GetFullyQualifiedNetTypeName(context.Configuration, NamingHelper.ToPascalCase(context.FieldType.UnwrapIfNonNull().Name), GraphQlTypeKind.Enum));
+            GetFullyQualifiedNetTypeName(context.Configuration, NamingHelper.ToCSharpIdentifier(context.FieldType.UnwrapIfNonNull().Name), GraphQlTypeKind.Enum));
 
     private ScalarFieldTypeDescription GetStringNetType(ScalarFieldTypeProviderContext context) =>
         Configuration.ScalarFieldTypeMappingProvider is null
@@ -458,21 +458,21 @@ public abstract class GenerationContext
 
     private void ResolveNameCollisions()
     {
-        var complexTypeCSharpNames = new HashSet<string>(_complexTypes.Keys.Select(NamingHelper.ToPascalCase));
-        var inputObjectTypes = new HashSet<string>(Schema.GetInputObjectTypes().Select(t => NamingHelper.ToPascalCase(t.Name)));
+        var complexTypeCSharpNames = new HashSet<string>(_complexTypes.Keys.Select(NamingHelper.ToCSharpIdentifier));
+        var inputObjectTypes = new HashSet<string>(Schema.GetInputObjectTypes().Select(t => NamingHelper.ToCSharpIdentifier(t.Name)));
 
         foreach (var graphQlType in Schema.Types.Where(t => !t.IsBuiltIn()))
         {
             var isInputObject = graphQlType.Kind is GraphQlTypeKind.InputObject;
             var propertyNamesToGenerate = new List<string>();
             if (isInputObject)
-                propertyNamesToGenerate.AddRange(graphQlType.InputFields.Select(f => NamingHelper.ToPascalCase(f.Name)));
+                propertyNamesToGenerate.AddRange(graphQlType.InputFields.Select(f => NamingHelper.ToCSharpIdentifier(f.Name)));
             else if (graphQlType.Kind is GraphQlTypeKind.Object or GraphQlTypeKind.Interface)
-                propertyNamesToGenerate.AddRange(GetFieldsToGenerate(graphQlType).Select(f => NamingHelper.ToPascalCase(f.Name)));
+                propertyNamesToGenerate.AddRange(GetFieldsToGenerate(graphQlType).Select(f => NamingHelper.ToCSharpIdentifier(f.Name)));
             else
                 continue;
 
-            var candidateClassName = NamingHelper.ToPascalCase(graphQlType.Name);
+            var candidateClassName = NamingHelper.ToCSharpIdentifier(graphQlType.Name);
             var finalClassName = candidateClassName;
             var collisionIteration = 1;
 

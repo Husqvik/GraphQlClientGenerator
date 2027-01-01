@@ -13,7 +13,7 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
 
     public ScalarFieldTypeDescription GetCustomScalarFieldType(ScalarFieldTypeProviderContext context)
     {
-        var propertyName = NamingHelper.ToPascalCase(context.FieldName);
+        var propertyName = NamingHelper.ToCSharpIdentifier(context.FieldName);
 
         if (propertyName is "From" or "ValidFrom" or "To" or "ValidTo" or "CreatedAt" or "UpdatedAt" or "ModifiedAt" or "DeletedAt" || propertyName.EndsWith("Timestamp")) // TODO: just ad hoc, will be removed
             return ScalarFieldTypeDescription.FromNetTypeName(GenerationContext.GetNullableNetTypeName(context, nameof(DateTimeOffset), false));

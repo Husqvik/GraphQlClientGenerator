@@ -97,7 +97,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
             writer.Write(indentation);
             writer.Write("    public const string ");
-            writer.Write(NamingHelper.ToPascalCase(inputObjectType.Name));
+            writer.Write(NamingHelper.ToCSharpIdentifier(inputObjectType.Name));
             writer.Write(" = \"");
             writer.Write(inputObjectType.Name);
             writer.WriteLine("\";");
@@ -363,13 +363,13 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
     private static string GetBackingFieldName(string graphQlFieldName, bool requiresRawName) =>
         requiresRawName
             ? $"_{graphQlFieldName}"
-            : $"_{NamingHelper.LowerFirst(NamingHelper.ToPascalCase(graphQlFieldName))}";
+            : $"_{NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(graphQlFieldName))}";
 
     private void GenerateDataClassBody(ObjectGenerationContext objectContext, IReadOnlyList<FieldGenerationInfo> fieldsToGenerate, GenerationContext context, bool isInterfaceMember)
     {
         var type = objectContext.GraphQlType;
         var writer = context.Writer;
-        var csharpNameLookup = fieldsToGenerate.Where(fi => fi.OwnerType == type).ToLookup(f => NamingHelper.ToPascalCase(f.Field.Name));
+        var csharpNameLookup = fieldsToGenerate.Where(fi => fi.OwnerType == type).ToLookup(f => NamingHelper.ToCSharpIdentifier(f.Field.Name));
         var generateBackingFields =
             !isInterfaceMember &&
             _configuration.PropertyGeneration is PropertyGenerationOption.BackingField &&
@@ -384,7 +384,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 if (fieldInfo.OwnerType != type)
                     continue;
 
-                var propertyName = NamingHelper.ToPascalCase(fieldInfo.Field.Name);
+                var propertyName = NamingHelper.ToCSharpIdentifier(fieldInfo.Field.Name);
                 var backingFieldName = GetBackingFieldName(fieldInfo.Field.Name, csharpNameLookup[propertyName].Count() > 1);
 
                 writer.Write(indentation);
@@ -400,7 +400,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         foreach (var fieldInfo in fieldsToGenerate)
         {
-            var propertyName = NamingHelper.ToPascalCase(fieldInfo.Field.Name);
+            var propertyName = NamingHelper.ToCSharpIdentifier(fieldInfo.Field.Name);
             var requiresRawName = csharpNameLookup[propertyName].Count() > 1;
             if (requiresRawName)
                 propertyName = fieldInfo.Field.Name;
@@ -438,7 +438,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             while (propertyContexts.ContainsKey(fieldName))
                 fieldName = $"{originalFieldName}{++collidingNameExtendingIndex}";
 
-            var propertyName = NamingHelper.ToPascalCase(member.Name);
+            var propertyName = NamingHelper.ToCSharpIdentifier(member.Name);
             if (collidingNameExtendingIndex > 1)
                 propertyName = $"{propertyName}{collidingNameExtendingIndex}";
 
@@ -538,7 +538,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             var formatMask =
                 String.IsNullOrEmpty(fieldTypeDescription.FormatMask)
                     ? null
-                    : $", FormatMask = \"{fieldTypeDescription.FormatMask.Replace("\"", "\\\"")}\"";
+                    : $", FormatMask = \"{CSharpHelper.EscapeStringLiteral(fieldTypeDescription.FormatMask)}\"";
 
             return $$"""{{newExpression}} { Name = "{{propertyContext.Member.Name}}", Value = {{value}}{{formatMask}} }""";
         }
@@ -851,7 +851,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write(field.Name);
                 writer.Write('"');
 
-                var csharpPropertyName = NamingHelper.ToPascalCase(field.Name);
+                var csharpPropertyName = NamingHelper.ToCSharpIdentifier(field.Name);
                 if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias &&
                     !String.Equals(field.Name, csharpPropertyName, StringComparison.Ordinal))
                 {
@@ -940,7 +940,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias)
                 {
                     writer.Write('"');
-                    writer.Write(NamingHelper.ToPascalCase(NamingHelper.MetadataFieldTypeName));
+                    writer.Write(NamingHelper.ToCSharpIdentifier(NamingHelper.MetadataFieldTypeName));
                     writer.Write('"');
                 }
 
@@ -989,7 +989,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         fields ??= [];
         var firstFragmentIndex = fields.Count;
         fields.AddRange(fragments);
-        var csharpNameLookup = fields.ToLookup(f => NamingHelper.ToPascalCase(f.Name));
+        var csharpNameLookup = fields.ToLookup(f => NamingHelper.ToCSharpIdentifier(f.Name));
 
         for (var i = 0; i < fields.Count; i++)
         {
@@ -1021,7 +1021,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
             var requiresFullBody = useCompatibleSyntax || parameterDefinitions.Any();
             var returnPrefix = ReturnPrefix(requiresFullBody);
-            var csharpPropertyName = NamingHelper.ToPascalCase(field.Name);
+            var csharpPropertyName = NamingHelper.ToCSharpIdentifier(field.Name);
             var requiresRawName = csharpNameLookup[csharpPropertyName].Count() > 1;
             if (requiresRawName)
                 csharpPropertyName = field.Name;
@@ -1239,7 +1239,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         var collidingNames = new Dictionary<string, int>();
         foreach (var argument in graphQlArguments.Where(a => context.FilterIfDeprecated(a) && IsCompatibleArgument(a.Type)))
         {
-            var netParameterName = CSharpHelper.EnsureCSharpQuoting(NamingHelper.LowerFirst(NamingHelper.ToPascalCase(argument.Name)));
+            var netParameterName = CSharpHelper.EnsureCSharpQuoting(NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(argument.Name)));
             collidingNames[netParameterName] = collidingNames.TryGetValue(netParameterName, out var extendingIndex) ? extendingIndex + 1 : 1;
 
             if (extendingIndex > 0)
@@ -1318,7 +1318,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         foreach (var directive in context.Directives.Where(d => d.Locations.Contains(GraphQlDirectiveLocation.Field)))
         {
-            var csharpDirectiveName = NamingHelper.ToPascalCase(directive.Name);
+            var csharpDirectiveName = NamingHelper.ToCSharpIdentifier(directive.Name);
             var directiveClassName = $"{csharpDirectiveName}Directive";
             var directiveParameterName = NamingHelper.LowerFirst(csharpDirectiveName);
 
@@ -1439,7 +1439,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         var argumentTypeDescription =
             unwrappedType.Kind is GraphQlTypeKind.Enum
-                ? ScalarFieldTypeDescription.FromNetTypeName($"{context.GetFullyQualifiedNetTypeName(NamingHelper.ToPascalCase(unwrappedType.Name), unwrappedType.Kind)}{(isTypeNotNull ? null : "?")}")
+                ? ScalarFieldTypeDescription.FromNetTypeName($"{context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(unwrappedType.Name), unwrappedType.Kind)}{(isTypeNotNull ? null : "?")}")
                 : context.ResolveScalarNetType(scalarFieldContext);
 
         var argumentNetType = argumentTypeDescription.NetTypeName;
@@ -1527,7 +1527,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             if (!String.IsNullOrEmpty(argumentDefinition.FormatMask))
             {
                 writer.Write(", FormatMask = \"");
-                writer.Write(argumentDefinition.FormatMask.Replace("\"", "\\\""));
+                writer.Write(CSharpHelper.EscapeStringLiteral(argumentDefinition.FormatMask));
                 writer.Write("\"");
             }
 
@@ -1537,7 +1537,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private void GenerateEnum(GenerationContext context, GraphQlType graphQlType)
     {
-        var enumName = context.GetFullyQualifiedNetTypeName(NamingHelper.ToPascalCase(graphQlType.Name), graphQlType.Kind);
+        var enumName = context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(graphQlType.Name), graphQlType.Kind);
 
         var objectGenerationContext =
             new ObjectGenerationContext
@@ -1639,7 +1639,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private void GenerateDirective(GenerationContext context, GraphQlDirective directive)
     {
-        var directiveName = $"{NamingHelper.ToPascalCase(directive.Name)}Directive";
+        var directiveName = $"{NamingHelper.ToCSharpIdentifier(directive.Name)}Directive";
 
         var objectGenerationContext =
             new ObjectGenerationContext

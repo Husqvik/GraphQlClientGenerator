@@ -20,8 +20,7 @@ internal static class NamingHelper
     private static readonly Regex RegexLowerCaseNextToNumber = new("(?<=[0-9])[a-z]");
     private static readonly Regex RegexUpperCaseInside = new("(?<=[A-Z])[A-Z]+?((?=[A-Z][a-z])|(?=[0-9]))");
 
-    /// <remarks>https://stackoverflow.com/questions/18627112/how-can-i-convert-text-to-pascal-case</remarks>>
-    public static string ToPascalCase(string text)
+    public static string ToCSharpIdentifier(string text)
     {
         if (text is MetadataFieldTypeName)
             return "TypeName";
@@ -30,20 +29,21 @@ internal static class NamingHelper
         if (textWithoutWhiteSpace.All(c => c is '_'))
             return textWithoutWhiteSpace;
 
-        var pascalCase =
+        var words =
             RegexInvalidCharacters
                 // Replaces white spaces with underscore, then replace all invalid chars with an empty string.
                 .Replace(RegexNextWhiteSpace.Replace(text, "_"), String.Empty)
                 .Split(UnderscoreSeparator, StringSplitOptions.RemoveEmptyEntries)
-                .Select(w => RegexUpperCaseFirstLetter.Replace(w, m => m.Value.ToUpper()))
+                .Select(w => RegexUpperCaseFirstLetter.Replace(w, m => m.Value.ToUpperInvariant()))
                 // Replace second and all following upper case letters to lower if there is no next lower (ABC -> Abc).
-                .Select(w => RegexFirstCharFollowedByUpperCasesOnly.Replace(w, m => m.Value.ToLower()))
+                .Select(w => RegexFirstCharFollowedByUpperCasesOnly.Replace(w, m => m.Value.ToLowerInvariant()))
                 // Set upper case the first lower case following a number (Ab9cd -> Ab9Cd).
-                .Select(w => RegexLowerCaseNextToNumber.Replace(w, m => m.Value.ToUpper()))
+                .Select(w => RegexLowerCaseNextToNumber.Replace(w, m => m.Value.ToUpperInvariant()))
                 // Lower second and next upper case letters except the last if it follows by any lower (ABcDEf -> AbcDef).
-                .Select(w => RegexUpperCaseInside.Replace(w, m => m.Value.ToLower()));
+                .Select(w => RegexUpperCaseInside.Replace(w, m => m.Value.ToLowerInvariant()));
 
-        return String.Concat(pascalCase);
+        var pascalCase = String.Concat(words);
+        return Char.IsDigit(pascalCase[0]) ? $"_{pascalCase}" : pascalCase;
     }
 
     public static string ToCSharpEnumName(string name)
@@ -70,7 +70,7 @@ internal static class NamingHelper
             hasLowerLetters |= Char.IsLower(@char);
             hasUpperLetters |= Char.IsUpper(@char);
 
-            builder.Append(startNewWord ? Char.ToUpper(@char) : Char.ToLower(@char));
+            builder.Append(startNewWord ? Char.ToUpperInvariant(@char) : Char.ToLowerInvariant(@char));
 
             startNewWord = Char.IsDigit(@char);
         }

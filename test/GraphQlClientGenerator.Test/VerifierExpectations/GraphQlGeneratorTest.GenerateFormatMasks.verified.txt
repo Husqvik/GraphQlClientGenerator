@@ -466,10 +466,10 @@ public partial class HomeQueryBuilder : GraphQlQueryBuilder<HomeQueryBuilder>
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "last", ArgumentValue = last} );
 
         if (before != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         if (after != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         if (filterEmptyNodes != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "filterEmptyNodes", ArgumentValue = filterEmptyNodes} );
@@ -493,10 +493,10 @@ public partial class HomeQueryBuilder : GraphQlQueryBuilder<HomeQueryBuilder>
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "last", ArgumentValue = last} );
 
         if (before != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         if (after != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         if (filterEmptyNodes != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "filterEmptyNodes", ArgumentValue = filterEmptyNodes} );
@@ -1010,10 +1010,10 @@ public partial class PriceInfoQueryBuilder : GraphQlQueryBuilder<PriceInfoQueryB
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "last", ArgumentValue = last} );
 
         if (before != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "before", ArgumentValue = before, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         if (after != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH:mm"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "after", ArgumentValue = after, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm"} );
 
         return WithObjectField("range", alias, subscriptionPriceConnectionQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
@@ -2459,15 +2459,15 @@ public partial class MeterReadingInput : IGraphQlInputObject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<DateTimeOffset?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<DateTimeOffset?>))]
     #endif
-    public QueryBuilderParameter<string> Time
+    public QueryBuilderParameter<DateTimeOffset?> Time
     {
-        get { return (QueryBuilderParameter<string>)_time.Value; }
-        set { _time = new InputPropertyInfo { Name = "time", Value = value }; }
+        get { return (QueryBuilderParameter<DateTimeOffset?>)_time.Value; }
+        set { _time = new InputPropertyInfo { Name = "time", Value = value, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -2922,7 +2922,7 @@ public partial class RootMutation
 public partial class MeterReadingResponse
 {
     public Guid? HomeId { get; set; }
-    public string Time { get; set; }
+    public DateTimeOffset? Time { get; set; }
     public int? Reading { get; set; }
 }
 
