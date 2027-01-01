@@ -116,9 +116,14 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         var netTypeKeys = new HashSet<string>();
         string typeMappingSeparator = null;
 
-        foreach (var type in graphQlTypes.Where(t => t.Kind is GraphQlTypeKind.Object or GraphQlTypeKind.InputObject))
+        foreach (var type in graphQlTypes.Where(t => t.Kind is GraphQlTypeKind.Enum or GraphQlTypeKind.Object or GraphQlTypeKind.InputObject))
         {
-            if (type.Kind is GraphQlTypeKind.InputObject)
+            if (type.Kind is GraphQlTypeKind.Enum)
+            {
+                var netType = context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(type.Name), type.Kind);
+                WriteMappingEntry(netType, type.Name);
+            }
+            else if (type.Kind is GraphQlTypeKind.InputObject)
             {
                 var netType = context.GetFullyQualifiedNetTypeName(context.GetCSharpClassName(type.Name), type.Kind);
                 WriteMappingEntry(netType, type.Name);
