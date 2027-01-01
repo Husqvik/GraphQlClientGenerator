@@ -309,6 +309,9 @@ namespace GraphQlGenerator.Test
     
         public static string BuildArgumentValue(object value, string formatMask, GraphQlBuilderOptions options, int level)
         {
+            if (value is QueryBuilderParameter parameter)
+                return BuildParameter(parameter, formatMask, options, level);
+    
             var serializer = options.ArgumentBuilder ?? DefaultGraphQlArgumentBuilder.Instance;
             if (serializer.TryBuild(new GraphQlArgumentBuilderContext { Value = value, FormatMask = formatMask, Options = options, Level = level }, out var serializedValue))
                 return serializedValue;
@@ -404,15 +407,10 @@ namespace GraphQlGenerator.Test
             var separator = String.Empty;
             foreach (var propertyValue in inputObject.GetPropertyValues())
             {
-                var value =
-                    propertyValue.Value is QueryBuilderParameter queryBuilderParameter
-                        ? BuildParameter(queryBuilderParameter, propertyValue.FormatMask, options, level)
-                        : BuildArgumentValue(propertyValue.Value, propertyValue.FormatMask, options, level);
-    
                 builder.Append(isIndentedFormatting ? GetIndentation(level, options.IndentationSize) : separator);
                 builder.Append(propertyValue.Name);
                 builder.Append(valueSeparator);
-                builder.Append(value);
+                builder.Append(BuildArgumentValue(propertyValue.Value, propertyValue.FormatMask, options, level));
     
                 separator = ",";
     
@@ -508,7 +506,8 @@ namespace GraphQlGenerator.Test
     
         public bool TryBuild(GraphQlArgumentBuilderContext context, out string graphQlString)
         {
-            if (context.Value is IDictionary dictionary)
+            var dictionary = GetDictionary(context.Value);
+            if (dictionary != null)
             {
                 var entries = dictionary.Keys.Cast<object>().Select(key => new DictionaryEntry(key, dictionary[key]));
                 graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(entries, null, context.Options, context.Level + 1, '{', '}');
@@ -616,6 +615,20 @@ namespace GraphQlGenerator.Test
     
             graphQlString = null;
             return false;
+        }
+    
+        private static IDictionary GetDictionary(object value)
+        {
+            if (value is IDictionary dictionary)
+                return dictionary;
+    
+            if (value is IDictionary<string, object> expandoObject)
+                return new Dictionary<string, object>(expandoObject);
+    
+            if (value == null || value is IEnumerable || !value.GetType().Name.Contains("AnonymousType"))
+                return null;
+    
+            return value.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(value));
         }
     
         private static string BuildJsonPropertyArgument(string propertyName, object propertyValue, GraphQlArgumentBuilderContext context)

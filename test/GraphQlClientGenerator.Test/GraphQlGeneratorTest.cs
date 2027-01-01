@@ -573,15 +573,16 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
                     new []
                     {
                         JsonConvert.DeserializeObject("""{ "rootProperty1": "root value 1", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty1": 987, "nestedProperty2": "a \"quoted\" value\\t\\r\\n" } }"""),
-                        JsonConvert.DeserializeObject("""[{ "rootProperty1": "root value 2" }, { "rootProperty1": false }]""")
+                        JsonConvert.DeserializeObject("""[{ "rootProperty1": "root value 2" }, { "rootProperty1": false }]"""),
+                        CreateParameter(assemblyName, "Test Value", "stringParameter", "String")
                     }
                 }.Select(p => CreateParameter(assemblyName, p)).ToArray());
 
         var query = BuildQuery(builderInstance);
-        query.ShouldBe("{testField(valueInt16:1,valueUInt16:2,valueByte:3,valueInt32:4,valueUInt32:5,valueInt64:6,valueUInt64:7,valueSingle:8.123,valueDouble:9.456,valueDecimal:10.789,valueDateTime:\"19-06-30 00:27Z\",valueDateTimeOffset:\"2019-06-30T02:27:47.1234567+02:00\",valueGuid:\"00000000-0000-0000-0000-000000000000\",valueString:\"\\\"string\\\" value\"),fieldAlias:objectParameter(objectParameter:[{rootProperty1:\"root value 1\",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty1:987,nestedProperty2:\"a \\\"quoted\\\" value\\\\t\\\\r\\\\n\"}},[{rootProperty1:\"root value 2\"},{rootProperty1:false}]])@include(if:$direct)@skip(if:false)@skip}");
+        query.ShouldBe("{testField(valueInt16:1,valueUInt16:2,valueByte:3,valueInt32:4,valueUInt32:5,valueInt64:6,valueUInt64:7,valueSingle:8.123,valueDouble:9.456,valueDecimal:10.789,valueDateTime:\"19-06-30 00:27Z\",valueDateTimeOffset:\"2019-06-30T02:27:47.1234567+02:00\",valueGuid:\"00000000-0000-0000-0000-000000000000\",valueString:\"\\\"string\\\" value\"),fieldAlias:objectParameter(objectParameter:[{rootProperty1:\"root value 1\",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty1:987,nestedProperty2:\"a \\\"quoted\\\" value\\\\t\\\\r\\\\n\"}},[{rootProperty1:\"root value 2\"},{rootProperty1:false}],$stringParameter])@include(if:$direct)@skip(if:false)@skip}");
 
         query = BuildQuery(builderInstance, "Indented");
-        query.ShouldBe($"{{{Environment.NewLine}  testField(valueInt16: 1, valueUInt16: 2, valueByte: 3, valueInt32: 4, valueUInt32: 5, valueInt64: 6, valueUInt64: 7, valueSingle: 8.123, valueDouble: 9.456, valueDecimal: 10.789, valueDateTime: \"19-06-30 00:27Z\", valueDateTimeOffset: \"2019-06-30T02:27:47.1234567+02:00\", valueGuid: \"00000000-0000-0000-0000-000000000000\", valueString: \"\\\"string\\\" value\"){Environment.NewLine}  fieldAlias: objectParameter(objectParameter: [{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: \"root value 1\",{Environment.NewLine}      rootProperty2: 123.456,{Environment.NewLine}      rootProperty3: true,{Environment.NewLine}      rootProperty4: null,{Environment.NewLine}      rootProperty5: {{{Environment.NewLine}        nestedProperty1: 987,{Environment.NewLine}        nestedProperty2: \"a \\\"quoted\\\" value\\\\t\\\\r\\\\n\"}}}},{Environment.NewLine}    [{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: \"root value 2\"}},{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: false}}]]) @include(if: $direct) @skip(if: false) @skip{Environment.NewLine}}}");
+        query.ShouldBe($"{{{Environment.NewLine}  testField(valueInt16: 1, valueUInt16: 2, valueByte: 3, valueInt32: 4, valueUInt32: 5, valueInt64: 6, valueUInt64: 7, valueSingle: 8.123, valueDouble: 9.456, valueDecimal: 10.789, valueDateTime: \"19-06-30 00:27Z\", valueDateTimeOffset: \"2019-06-30T02:27:47.1234567+02:00\", valueGuid: \"00000000-0000-0000-0000-000000000000\", valueString: \"\\\"string\\\" value\"){Environment.NewLine}  fieldAlias: objectParameter(objectParameter: [{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: \"root value 1\",{Environment.NewLine}      rootProperty2: 123.456,{Environment.NewLine}      rootProperty3: true,{Environment.NewLine}      rootProperty4: null,{Environment.NewLine}      rootProperty5: {{{Environment.NewLine}        nestedProperty1: 987,{Environment.NewLine}        nestedProperty2: \"a \\\"quoted\\\" value\\\\t\\\\r\\\\n\"}}}},{Environment.NewLine}    [{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: \"root value 2\"}},{Environment.NewLine}    {{{Environment.NewLine}      rootProperty1: false}}],{Environment.NewLine}    $stringParameter]) @include(if: $direct) @skip(if: false) @skip{Environment.NewLine}}}");
 
         var rootQueryBuilderType = Type.GetType($"{assemblyName}.QueryQueryBuilder, {assemblyName}");
         rootQueryBuilderType.ShouldNotBeNull();
@@ -1000,8 +1001,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var converter = enumParameterValue.GetType().GetMethod("op_Implicit", [enumParameterValue.GetType()]).ShouldNotBeNull();
         converter.Invoke(null, [enumParameterValue]).ShouldBe(Enum.Parse(enumType, "AnEnumValue1"));
 
-        const string argumentJson = """{ "rootProperty1": "root \"quoted\" value", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty": 987 }, "rootProperty6": [ "item1", 2 ], "rootProperty7": "2027-01-31T10:00:00.123Z" }""";
-        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:987},rootProperty6:["item1",2],rootProperty7:"2027-01-31T10:00:00.123Z"})@custom_directive(directive_parameter:"1970-01-01T00:00")}""";
+        const string argumentJson = """{ "rootProperty1": "root \"quoted\" value", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty": [ { "itemProperty": 987 } ] }, "rootProperty6": [ "item1", 2 ], "rootProperty7": "2027-01-31T10:00:00.123Z" }""";
+        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:[{itemProperty:987}]},rootProperty6:["item1",2],rootProperty7:"2027-01-31T10:00:00.123Z"})@custom_directive(directive_parameter:"1970-01-01T00:00")}""";
 
         var testQueryBuilderType = Type.GetType($"{assemblyName}.TestQueryBuilder, {assemblyName}").ShouldNotBeNull();
         var withTestFieldMethod = testQueryBuilderType.GetMethod("WithTestField", BindingFlags.Instance | BindingFlags.Public).ShouldNotBeNull();
@@ -1011,7 +1012,9 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         using var jsonDocument = System.Text.Json.JsonDocument.Parse(argumentJson);
         var jsonNode = System.Text.Json.Nodes.JsonNode.Parse(argumentJson);
         var dictionary = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(argumentJson);
-        foreach (var argument in new object[] { jsonDocument, jsonNode, JObject.Parse(argumentJson), dictionary })
+        var expandoObject = JsonConvert.DeserializeObject<System.Dynamic.ExpandoObject>(argumentJson, new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+        var anonymousObject = new { rootProperty1 = "root \"quoted\" value", rootProperty2 = 123.456, rootProperty3 = true, rootProperty4 = (object)null, rootProperty5 = new { nestedProperty = new[] { new { itemProperty = 987 } } }, rootProperty6 = new object[] { "item1", 2 }, rootProperty7 = "2027-01-31T10:00:00.123Z" };
+        foreach (var argument in new object[] { jsonDocument, jsonNode, JObject.Parse(argumentJson), dictionary, expandoObject, anonymousObject })
         {
             withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, argument, netParameterType: typeof(object))]);
             BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery, argument.GetType().Name);

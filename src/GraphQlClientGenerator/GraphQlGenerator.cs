@@ -851,6 +851,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write(fieldMetadataIndentation);
             writer.WriteLine("    {");
 
+            var fieldNameLookup = fields.ToLookup(f => NamingHelper.ToCSharpIdentifier(f.Name));
+
             for (var i = 0; i < fields.Count; i++)
             {
                 var comma = i == fields.Count - 1 ? null : ",";
@@ -867,7 +869,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write('"');
 
                 var csharpPropertyName = NamingHelper.ToCSharpIdentifier(field.Name);
-                if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias &&
+                var requiresRawName = fieldNameLookup[csharpPropertyName].Count() > 1;
+                if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias && !requiresRawName &&
                     !String.Equals(field.Name, csharpPropertyName, StringComparison.Ordinal))
                 {
                     writer.Write(", DefaultAlias = \"");

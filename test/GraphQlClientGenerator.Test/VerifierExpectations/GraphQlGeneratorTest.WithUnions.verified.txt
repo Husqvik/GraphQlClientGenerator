@@ -473,8 +473,8 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         new GraphQlFieldMetadata { Name = "underscore_named_field", DefaultAlias = "UnderscoreNamedField", IsComplex = true, QueryBuilderType = typeof(UnderscoreNamedClassQueryBuilder) },
         new GraphQlFieldMetadata { Name = "nestedLists", DefaultAlias = "NestedLists", IsComplex = true },
         new GraphQlFieldMetadata { Name = "_" },
-        new GraphQlFieldMetadata { Name = "COLLISIONS", DefaultAlias = "Collisions" },
-        new GraphQlFieldMetadata { Name = "collisions", DefaultAlias = "Collisions" }
+        new GraphQlFieldMetadata { Name = "COLLISIONS" },
+        new GraphQlFieldMetadata { Name = "collisions" }
     };
 
     protected override string TypeName { get; } = "Query";
