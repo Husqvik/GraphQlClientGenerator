@@ -492,6 +492,19 @@ public class DefaultGraphQlArgumentBuilder : IGraphQlArgumentBuilder
 
     public bool TryBuild(GraphQlArgumentBuilderContext context, out string graphQlString)
     {
+        if (context.Value is IDictionary dictionary)
+        {
+            var entries = dictionary.Keys.Cast<object>().Select(key => new DictionaryEntry(key, dictionary[key]));
+            graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(entries, null, context.Options, context.Level + 1, '{', '}');
+            return true;
+        }
+
+        if (context.Value is DictionaryEntry dictionaryEntry)
+        {
+            graphQlString = BuildJsonPropertyArgument(dictionaryEntry.Key.ToString(), dictionaryEntry.Value, context);
+            return true;
+        }
+
 #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         if (context.Value is global::Newtonsoft.Json.Linq.JValue jValue)
         {
@@ -531,6 +544,12 @@ public class DefaultGraphQlArgumentBuilder : IGraphQlArgumentBuilder
 #endif
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+        if (context.Value is global::System.Text.Json.JsonDocument jsonDocument)
+        {
+            graphQlString = GraphQlQueryHelper.BuildArgumentValue(jsonDocument.RootElement, null, context.Options, context.Level);
+            return true;
+        }
+
         if (context.Value is global::System.Text.Json.Nodes.JsonNode jsonNode)
         {
             graphQlString = GraphQlQueryHelper.BuildArgumentValue(global::System.Text.Json.JsonSerializer.SerializeToElement(jsonNode), null, context.Options, context.Level);

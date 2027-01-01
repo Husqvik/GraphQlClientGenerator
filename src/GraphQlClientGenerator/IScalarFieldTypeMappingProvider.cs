@@ -11,6 +11,9 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
 
     public ScalarFieldTypeDescription GetCustomScalarFieldType(ScalarFieldTypeProviderContext context)
     {
+        if (context.FieldType.UnwrapIfNonNull().Kind is GraphQlTypeKind.Enum)
+            return GetFallbackFieldType(context);
+
         var propertyName = NamingHelper.ToCSharpIdentifier(context.FieldName);
 
         if (propertyName is "From" or "ValidFrom" or "To" or "ValidTo" or "CreatedAt" or "UpdatedAt" or "ModifiedAt" or "DeletedAt" || propertyName.EndsWith("Timestamp")) // TODO: just ad hoc, will be removed

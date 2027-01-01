@@ -193,7 +193,7 @@ public class PriceRatingEntry
 {
     public string Time { get; set; }
     public decimal? Price { get; set; }
-    public PriceLevel? Level { get; set; }
+    public PriceLevel? CreatedAt { get; set; }
     public decimal? Difference { get; set; }
 }
 

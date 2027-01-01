@@ -1002,19 +1002,14 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var testQueryBuilderInstance = Activator.CreateInstance(testQueryBuilderType);
 
         using var jsonDocument = System.Text.Json.JsonDocument.Parse(argumentJson);
-        withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, jsonDocument.RootElement, netParameterType: typeof(object))]);
-        BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
-
-        clearMethod.Invoke(testQueryBuilderInstance, null);
-
         var jsonNode = System.Text.Json.Nodes.JsonNode.Parse(argumentJson);
-        withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, jsonNode, netParameterType: typeof(object))]);
-        BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
-
-        clearMethod.Invoke(testQueryBuilderInstance, null);
-
-        withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, JObject.Parse(argumentJson), netParameterType: typeof(object))]);
-        BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
+        var dictionary = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(argumentJson);
+        foreach (var argument in new object[] { jsonDocument, jsonNode, JObject.Parse(argumentJson), dictionary })
+        {
+            withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, argument, netParameterType: typeof(object))]);
+            BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery, argument.GetType().Name);
+            clearMethod.Invoke(testQueryBuilderInstance, null);
+        }
     }
 
     [Fact]
