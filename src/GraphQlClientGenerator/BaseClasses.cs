@@ -32,18 +32,10 @@ public class QueryBuilderParameterConverter<T> : global::Newtonsoft.Json.JsonCon
 {
     public override object ReadJson(global::Newtonsoft.Json.JsonReader reader, global::System.Type objectType, object existingValue, global::Newtonsoft.Json.JsonSerializer serializer)
     {
-        decimal decimalValue;
-        if ((typeof(T) == typeof(decimal) || typeof(T) == typeof(decimal?)) && GraphQlQueryHelper.TryConvertToDecimal(reader.Value, out decimalValue))
+        if ((typeof(T) == typeof(decimal) || typeof(T) == typeof(decimal?)) && GraphQlQueryHelper.TryConvertToDecimal(reader.Value, out var decimalValue))
             return (QueryBuilderParameter<T>)(T)(object)decimalValue;
 
-        switch (reader.TokenType)
-        {
-            case global::Newtonsoft.Json.JsonToken.Null:
-                return null;
-
-            default:
-                return (QueryBuilderParameter<T>)(T)serializer.Deserialize(reader, typeof(T));
-        }
+        return reader.TokenType == global::Newtonsoft.Json.JsonToken.Null ? null : (QueryBuilderParameter<T>)(T)serializer.Deserialize(reader, typeof(T));
     }
 
     public override void WriteJson(global::Newtonsoft.Json.JsonWriter writer, object value, global::Newtonsoft.Json.JsonSerializer serializer)
@@ -150,8 +142,7 @@ public class GraphQlInterfaceJsonConverter : global::Newtonsoft.Json.JsonConvert
         {
             var value = base.ReadAsDecimal();
             var jValue = CurrentToken as global::Newtonsoft.Json.Linq.JValue;
-            decimal decimalValue;
-            if (value == null || jValue == null || !GraphQlQueryHelper.TryConvertToDecimal(jValue.Value, out decimalValue))
+            if (value == null || jValue == null || !GraphQlQueryHelper.TryConvertToDecimal(jValue.Value, out var decimalValue))
                 return value;
 
             SetToken(global::Newtonsoft.Json.JsonToken.Float, decimalValue, false);
@@ -222,8 +213,7 @@ public class StringEnumSystemTextJsonConverter : global::System.Text.Json.Serial
             foreach (var field in typeof(T).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
                 var value = (T)field.GetValue(null);
-                var enumMemberAttribute = (EnumMemberAttribute)field.GetCustomAttribute(typeof(EnumMemberAttribute));
-                var serializedValue = enumMemberAttribute?.Value ?? field.Name;
+                var serializedValue = field.GetCustomAttribute<EnumMemberAttribute>()?.Value ?? field.Name;
                 DeserializationMapping[serializedValue] = value;
                 SerializationMapping[value] = serializedValue;
             }
@@ -371,21 +361,15 @@ internal static class GraphQlQueryHelper
         builder.Append("{");
 
         var isIndentedFormatting = options.Formatting == Formatting.Indented;
-        string valueSeparator;
         if (isIndentedFormatting)
-        {
             builder.AppendLine();
-            valueSeparator = ": ";
-        }
-        else
-            valueSeparator = ":";
 
         var separator = String.Empty;
         foreach (var propertyValue in inputObject.GetPropertyValues())
         {
             builder.Append(isIndentedFormatting ? GetIndentation(level, options.IndentationSize) : separator);
             builder.Append(propertyValue.Name);
-            builder.Append(valueSeparator);
+            builder.Append(isIndentedFormatting ? ": " : ":");
             builder.Append(BuildArgumentValue(propertyValue.Value, propertyValue.FormatMask, options, level));
 
             separator = ",";
@@ -435,15 +419,8 @@ internal static class GraphQlQueryHelper
 
     private static string ConvertEnumToString(Enum @enum)
     {
-        var enumMember = @enum.GetType().GetField(@enum.ToString());
-        if (enumMember == null)
-            throw new InvalidOperationException("enum member resolution failed");
-
-        var enumMemberAttribute = (EnumMemberAttribute)enumMember.GetCustomAttribute(typeof(EnumMemberAttribute));
-
-        return enumMemberAttribute == null
-            ? @enum.ToString()
-            : enumMemberAttribute.Value;
+        var enumMember = @enum.GetType().GetField(@enum.ToString()) ?? throw new InvalidOperationException("enum member resolution failed");
+        return enumMember.GetCustomAttribute<EnumMemberAttribute>()?.Value ?? @enum.ToString();
     }
 }
 
@@ -618,8 +595,11 @@ public abstract class QueryBuilderParameter
 
     protected QueryBuilderParameter(string name, string graphQlTypeName, object value)
     {
+        if (String.IsNullOrWhiteSpace(graphQlTypeName))
+            throw new ArgumentException("value required", nameof(graphQlTypeName));
+
         Name = name?.Trim();
-        GraphQlTypeName = graphQlTypeName?.Replace(" ", null).Replace("\t", null).Replace("\n", null).Replace("\r", null);
+        GraphQlTypeName = graphQlTypeName.Replace(" ", null).Replace("\t", null).Replace("\n", null).Replace("\r", null);
         Value = value;
     }
 
@@ -636,12 +616,10 @@ public class QueryBuilderParameter<T> : QueryBuilderParameter
 
     protected QueryBuilderParameter(string name, string graphQlTypeName, T value) : base(name, graphQlTypeName, value)
     {
-        EnsureGraphQlTypeName(graphQlTypeName);
     }
 
     protected QueryBuilderParameter(string name, string graphQlTypeName) : base(name, graphQlTypeName, null)
     {
-        EnsureGraphQlTypeName(graphQlTypeName);
     }
 
     private QueryBuilderParameter(T value) : base(value)
@@ -653,12 +631,6 @@ public class QueryBuilderParameter<T> : QueryBuilderParameter
     public static implicit operator QueryBuilderParameter<T>(T value) => new QueryBuilderParameter<T>(value);
 
     public static implicit operator T(QueryBuilderParameter<T> parameter) => parameter == null ? default : parameter.Value;
-
-    private static void EnsureGraphQlTypeName(string graphQlTypeName)
-    {
-        if (String.IsNullOrWhiteSpace(graphQlTypeName))
-            throw new ArgumentException("value required", nameof(graphQlTypeName));
-    }
 }
 
 public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
