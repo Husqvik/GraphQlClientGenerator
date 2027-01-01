@@ -104,13 +104,11 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
                 { "build_property.GraphQlClientGenerator_JsonPropertyGeneration", nameof(JsonPropertyGenerationOption.Always) },
                 { "build_property.GraphQlClientGenerator_CustomClassMapping", "Query:Tibber|RootMutation:TibberMutation Consumption:ConsumptionEntry;Production:ProductionEntry" },
                 { "build_property.GraphQlClientGenerator_Headers", "Authorization:Basic XXX|X-REQUEST-ID:123456789" },
-                { "build_property.GraphQlClientGenerator_HttpMethod", "GET" },
+                { "build_property.GraphQlClientGenerator_HttpMethod", "" },
+                { "build_property.GraphQlClientGenerator_ScalarFieldTypeMappingProvider", scalarFieldTypeMappingProviderTypeName ?? "" },
                 { "build_property.GraphQlClientGenerator_EnumValueNaming", nameof(EnumValueNamingOption.CSharp) },
                 { "build_property.GraphQlClientGenerator_OutputType", outputType.ToString() }
             };
-
-        if (scalarFieldTypeMappingProviderTypeName is not null)
-            configurationOptions.Add("build_property.GraphQlClientGenerator_ScalarFieldTypeMappingProvider", scalarFieldTypeMappingProviderTypeName);
 
         if (useFileScopedNamespaces)
             configurationOptions.Add("build_property.GraphQlClientGenerator_FileScopedNamespaces", "true");

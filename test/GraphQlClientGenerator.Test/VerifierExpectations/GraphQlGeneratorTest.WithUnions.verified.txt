@@ -118,7 +118,7 @@ public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleOb
         new GraphQlFieldMetadata { Name = "stringValueNullable", DefaultAlias = "StringValueNullable" },
         new GraphQlFieldMetadata { Name = "stringValue", DefaultAlias = "StringValue" },
         new GraphQlFieldMetadata { Name = "stringArrayValue", DefaultAlias = "StringArrayValue", IsComplex = true },
-        new GraphQlFieldMetadata { Name = "nestedList", DefaultAlias = "NestedList", IsComplex = true, QueryBuilderType = typeof(SimpleObjectTypeQueryBuilder) }
+        new GraphQlFieldMetadata { Name = "to", DefaultAlias = "To", IsComplex = true, QueryBuilderType = typeof(SimpleObjectTypeQueryBuilder) }
     };
 
     protected override string TypeName { get; } = "SimpleObjectType";
@@ -141,9 +141,9 @@ public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleOb
 
     public SimpleObjectTypeQueryBuilder ExceptStringArrayValue() => ExceptField("stringArrayValue", "StringArrayValue");
 
-    public SimpleObjectTypeQueryBuilder WithNestedList(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string? alias = "NestedList", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedList", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public SimpleObjectTypeQueryBuilder WithTo(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string? alias = "To", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("to", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptNestedList() => ExceptField("nestedList", "NestedList");
+    public SimpleObjectTypeQueryBuilder ExceptTo() => ExceptField("to", "To");
 }
 
 public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryBuilder>
@@ -648,7 +648,8 @@ public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuild
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
         new GraphQlFieldMetadata { Name = "id", DefaultAlias = "Id" },
-        new GraphQlFieldMetadata { Name = "text_value", DefaultAlias = "TextValue" }
+        new GraphQlFieldMetadata { Name = "text_value", DefaultAlias = "TextValue" },
+        new GraphQlFieldMetadata { Name = "createdAt", DefaultAlias = "CreatedAt" }
     };
 
     protected override string TypeName { get; } = "Message";
@@ -662,6 +663,10 @@ public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuild
     public MessageQueryBuilder WithTextValue(string? alias = "TextValue", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("text_value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
     public MessageQueryBuilder ExceptTextValue() => ExceptField("text_value", "TextValue");
+
+    public MessageQueryBuilder WithCreatedAt(string? alias = "CreatedAt", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("createdAt", alias, new GraphQlDirective?[] { include, skip, customDirective });
+
+    public MessageQueryBuilder ExceptCreatedAt() => ExceptField("createdAt", "CreatedAt");
 }
 
 public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBuilder>
@@ -908,15 +913,15 @@ public partial class Collision4 : IGraphQlInputObject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
+    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<DateTimeOffset?>?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<DateTimeOffset?>?>))]
     #endif
-    public QueryBuilderParameter<string?>? CollisionRecord
+    public QueryBuilderParameter<ICollection<DateTimeOffset?>?>? CollisionRecord
     {
-        get => (QueryBuilderParameter<string?>?)_collisionRecord.Value;
-        set => _collisionRecord = new InputPropertyInfo { Name = "collisionRecord", Value = value };
+        get => (QueryBuilderParameter<ICollection<DateTimeOffset?>?>?)_collisionRecord.Value;
+        set => _collisionRecord = new InputPropertyInfo { Name = "collisionRecord", Value = value, FormatMask = "yyyy-MM-dd\"T\"HH\\:mm" };
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -944,7 +949,7 @@ public partial class SimpleObjectType : IUnionType
     public string? StringValueNullable { get; set; }
     public string? StringValue { get; set; }
     public ICollection<string>? StringArrayValue { get; set; }
-    public ICollection<SimpleObjectType?>? NestedList { get; set; }
+    public ICollection<SimpleObjectType?>? To { get; set; }
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -1122,6 +1127,7 @@ public partial class Message
 {
     public Guid? Id { get; set; }
     public string? TextValue { get; set; }
+    public UnderscoreNamedEnum? CreatedAt { get; set; }
 }
 
 public partial class Mutation

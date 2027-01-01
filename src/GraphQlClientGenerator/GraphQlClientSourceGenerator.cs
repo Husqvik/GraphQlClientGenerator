@@ -105,10 +105,8 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             return null;
         }
 
-        var httpMethod =
-            globalOptions.TryGetValue(BuildPropertyKey("HttpMethod"), out var httpMethodRaw)
-                ? new HttpMethod(httpMethodRaw)
-                : HttpMethod.Post;
+        globalOptions.TryGetValue(BuildPropertyKey("HttpMethod"), out var httpMethodRaw);
+        var httpMethod = String.IsNullOrWhiteSpace(httpMethodRaw) ? HttpMethod.Post : new HttpMethod(httpMethodRaw);
 
         globalOptions.TryGetValue(BuildPropertyKey("Headers"), out var headersRaw);
         if (!KeyValueParameterParser.TryGetCustomHeaders(
@@ -221,17 +219,12 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
                 ? RegexScalarFieldTypeMappingProvider.ParseRulesFromJson(regexScalarFieldTypeMappingProviderConfigurationJson)
                 : null;
 
-        if (globalOptions.TryGetValue(BuildPropertyKey("ScalarFieldTypeMappingProvider"), out var scalarFieldTypeMappingProviderName))
+        globalOptions.TryGetValue(BuildPropertyKey("ScalarFieldTypeMappingProvider"), out var scalarFieldTypeMappingProviderName);
+        if (!String.IsNullOrWhiteSpace(scalarFieldTypeMappingProviderName))
         {
             if (regexScalarFieldTypeMappingProviderRules is not null)
             {
                 reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, "\"GraphQlClientGenerator_ScalarFieldTypeMappingProvider\" and RegexScalarFieldTypeMappingProviderConfiguration are mutually exclusive"));
-                return null;
-            }
-
-            if (String.IsNullOrWhiteSpace(scalarFieldTypeMappingProviderName))
-            {
-                reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, "\"GraphQlClientGenerator_ScalarFieldTypeMappingProvider\" value missing"));
                 return null;
             }
 

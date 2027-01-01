@@ -297,20 +297,15 @@ public abstract class GenerationContext
                     };
 
                 var itemDescription =
-                    unwrappedItemType.Kind is GraphQlTypeKind.Enum
-                        ? GetEnumNetType(listItemTypeContext)
-                        : NullableNetTypeDescription(
-                            listItemTypeContext,
-                            IsUnknownObjectScalar(listItemTypeContext) ? "object" : GetFullyQualifiedNetTypeName(itemTypeName, unwrappedItemType.Kind),
-                            true);
+                    unwrappedItemType.Kind switch
+                    {
+                        GraphQlTypeKind.Enum => GetEnumNetType(listItemTypeContext),
+                        GraphQlTypeKind.Scalar => ResolveScalarNetType(listItemTypeContext),
+                        _ => NullableNetTypeDescription(listItemTypeContext, GetFullyQualifiedNetTypeName(itemTypeName, unwrappedItemType.Kind), true)
+                    };
 
-                var netItemType = itemDescription.NetTypeName;
-                var suggestedScalarNetType = ResolveScalarNetType(listItemTypeContext).NetTypeName;
-                if (!ScalarFieldTypeDescription.IsNetObject(suggestedScalarNetType))
-                    netItemType = suggestedScalarNetType;
-
-                var netCollectionType = String.Format(netCollectionOpenType, netItemType);
-                return NullableNetTypeDescription(memberTypeContext, netCollectionType, true);
+                var netCollectionType = String.Format(netCollectionOpenType, itemDescription.NetTypeName);
+                return NullableNetTypeDescription(memberTypeContext, netCollectionType, true) with { FormatMask = itemDescription.FormatMask };
 
             case GraphQlTypeKind.Scalar:
                 return ResolveScalarNetType(memberTypeContext);
@@ -318,16 +313,6 @@ public abstract class GenerationContext
             default:
                 throw new InvalidOperationException($"unexpected GraphQL type kind: {fieldType.Kind}");
         }
-    }
-
-    private bool IsUnknownObjectScalar(ScalarFieldTypeProviderContext context)
-    {
-        var fieldType = context.FieldType.UnwrapIfNonNull();
-        if (fieldType.Kind != GraphQlTypeKind.Scalar)
-            return false;
-
-        var netType = ResolveScalarNetType(context).NetTypeName;
-        return ScalarFieldTypeDescription.IsNetObject(netType);
     }
 
     internal string GetCSharpClassName(string graphQlName, bool applyNameCollisionMapping = true)
@@ -670,7 +655,4 @@ public struct ScalarFieldTypeDescription
     public string FormatMask { get; set; }
 
     public static ScalarFieldTypeDescription FromNetTypeName(string netTypeName) => new() { NetTypeName = netTypeName };
-
-    internal static bool IsNetObject(string netTypeName) =>
-        netTypeName is "object" or "object?" or "System.Object" or "System.Object?" or "global::System.Object" or "global::System.Object?";
 }

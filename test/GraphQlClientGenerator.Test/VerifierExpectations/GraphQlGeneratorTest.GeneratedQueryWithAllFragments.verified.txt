@@ -127,7 +127,7 @@ public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleOb
             new GraphQlFieldMetadata { Name = "stringValueNullable" },
             new GraphQlFieldMetadata { Name = "stringValue" },
             new GraphQlFieldMetadata { Name = "stringArrayValue", IsComplex = true },
-            new GraphQlFieldMetadata { Name = "nestedList", IsComplex = true, QueryBuilderType = typeof(SimpleObjectTypeQueryBuilder) }
+            new GraphQlFieldMetadata { Name = "to", IsComplex = true, QueryBuilderType = typeof(SimpleObjectTypeQueryBuilder) }
         };
 
     protected override string TypeName { get { return "SimpleObjectType"; } } 
@@ -174,14 +174,14 @@ public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleOb
         return ExceptField("stringArrayValue");
     }
 
-    public SimpleObjectTypeQueryBuilder WithNestedList(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public SimpleObjectTypeQueryBuilder WithTo(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
-        return WithObjectField("nestedList", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+        return WithObjectField("to", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
     }
 
-    public SimpleObjectTypeQueryBuilder ExceptNestedList()
+    public SimpleObjectTypeQueryBuilder ExceptTo()
     {
-        return ExceptField("nestedList");
+        return ExceptField("to");
     }
 }
 
@@ -1091,7 +1091,8 @@ public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuild
         new []
         {
             new GraphQlFieldMetadata { Name = "id" },
-            new GraphQlFieldMetadata { Name = "text_value" }
+            new GraphQlFieldMetadata { Name = "text_value" },
+            new GraphQlFieldMetadata { Name = "createdAt" }
         };
 
     protected override string TypeName { get { return "Message"; } } 
@@ -1116,6 +1117,16 @@ public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuild
     public MessageQueryBuilder ExceptTextValue()
     {
         return ExceptField("text_value");
+    }
+
+    public MessageQueryBuilder WithCreatedAt(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithScalarField("createdAt", alias, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public MessageQueryBuilder ExceptCreatedAt()
+    {
+        return ExceptField("createdAt");
     }
 }
 
@@ -1418,15 +1429,15 @@ public partial class Collision4 : IGraphQlInputObject
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("collisionRecord")]
-    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
+    [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<DateTimeOffset?>>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("collisionRecord")]
-    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<DateTimeOffset?>>))]
     #endif
-    public QueryBuilderParameter<string> CollisionRecord
+    public QueryBuilderParameter<ICollection<DateTimeOffset?>> CollisionRecord
     {
-        get { return (QueryBuilderParameter<string>)_collisionRecord.Value; }
+        get { return (QueryBuilderParameter<ICollection<DateTimeOffset?>>)_collisionRecord.Value; }
         set { _collisionRecord = new InputPropertyInfo { Name = "collisionRecord", Value = value }; }
     }
 
@@ -1502,12 +1513,12 @@ public partial class SimpleObjectType : IUnionType
     #endif
     public ICollection<string> StringArrayValue { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonProperty("nestedList")]
+    [global::Newtonsoft.Json.JsonProperty("to")]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [global::System.Text.Json.Serialization.JsonPropertyName("nestedList")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("to")]
     #endif
-    public ICollection<SimpleObjectType> NestedList { get; set; }
+    public ICollection<SimpleObjectType> To { get; set; }
 }
 
 [GraphQlObjectType("TypeWithOnlyDeprecatedFields")]
@@ -1899,6 +1910,13 @@ public partial class Message
     [global::System.Text.Json.Serialization.JsonPropertyName("text_value")]
     #endif
     public string TextValue { get; set; }
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonProperty("createdAt")]
+    #endif
+    #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+    [global::System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+    #endif
+    public UnderscoreNamedEnum? CreatedAt { get; set; }
 }
 
 public partial class Mutation

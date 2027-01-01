@@ -113,7 +113,7 @@
               "deprecationReason": null
             },
             {
-              "name": "nestedList",
+              "name": "to",
               "description": null,
               "args": [],
               "type": {
@@ -1632,9 +1632,13 @@
               "name": "collisionRecord",
               "description": null,
               "type": {
-                "kind": "SCALAR",
-                "name": "String",
-                "ofType": null
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "DateTimeOffset",
+                  "ofType": null
+                }
               },
               "defaultValue": null
             },
@@ -1706,6 +1710,18 @@
               "type": {
                 "kind": "SCALAR",
                 "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "createdAt",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "ENUM",
+                "name": "underscore_named_enum",
                 "ofType": null
               },
               "isDeprecated": false,
