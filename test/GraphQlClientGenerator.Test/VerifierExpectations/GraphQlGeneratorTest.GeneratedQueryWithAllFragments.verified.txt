@@ -26,7 +26,7 @@ public static class GraphQlTypes
     public const string ValueAccessorObject = "ValueAccessorObject";
 
     public const string Collision = "Collision";
-    public const string InputType = "InputType";
+    public const string TextValue = "TextValue";
     public const string UnderscoreNamedInput = "underscore_named_input";
 
     public const string UnionType = "UnionType";
@@ -46,7 +46,7 @@ public static class GraphQlTypes
             { typeof(Guid), "ID" },
             { typeof(DateTimeOffset), "DateTimeOffset" },
             { typeof(Collision4), "Collision" },
-            { typeof(InputType), "InputType" },
+            { typeof(TextValueInput), "TextValue" },
             { typeof(UnderscoreNamedInput), "underscore_named_input" }
         };
 }
@@ -1069,7 +1069,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return WithParameterInternal(parameter);
     }
 
-    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<InputType> inputMessage = null, QueryBuilderParameter<InputType> inputMessage2 = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput> inputMessage = null, QueryBuilderParameter<TextValueInput> inputMessage2 = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (inputMessage != null)
@@ -1180,7 +1180,7 @@ public partial class UnderscoreNamedInput : IGraphQlInputObject
     }
 }
 
-public partial class InputType : IGraphQlInputObject
+public partial class TextValueInput : IGraphQlInputObject
 {
     private InputPropertyInfo _textValue;
     private InputPropertyInfo _enumValue;

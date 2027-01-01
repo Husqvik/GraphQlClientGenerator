@@ -1426,7 +1426,7 @@
         },
         {
           "kind": "INPUT_OBJECT",
-          "name": "InputType",
+          "name": "TextValue",
           "description": null,
           "fields": null,
           "inputFields": [
@@ -1642,7 +1642,7 @@
                   "description": null,
                   "type": {
                     "kind": "INPUT_OBJECT",
-                    "name": "InputType",
+                    "name": "TextValue",
                     "ofType": null
                   },
                   "defaultValue": null
@@ -1652,7 +1652,7 @@
                   "description": null,
                   "type": {
                     "kind": "INPUT_OBJECT",
-                    "name": "InputType",
+                    "name": "TextValue",
                     "ofType": null
                   },
                   "defaultValue": null

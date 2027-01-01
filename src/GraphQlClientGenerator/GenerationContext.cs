@@ -503,14 +503,12 @@ public abstract class GenerationContext
                 {
                     if (isInputObject && !candidateClassName.EndsWith("Input"))
                         finalClassName = $"{candidateClassName}Input";
-                    if (isInputObject && !candidateClassName.EndsWith("InputObject"))
+                    else if (isInputObject)
                         finalClassName = $"{candidateClassName}InputObject";
                     else if (!candidateClassName.EndsWith("Data"))
                         finalClassName = $"{candidateClassName}Data";
-                    else if (!candidateClassName.EndsWith("Record"))
+                    else
                         finalClassName = $"{candidateClassName}Record";
-                    else if (!candidateClassName.EndsWith("Data") && !candidateClassName.EndsWith("DataRecord"))
-                        finalClassName = $"{candidateClassName}DataRecord";
 
                     collisionIteration++;
                 }
