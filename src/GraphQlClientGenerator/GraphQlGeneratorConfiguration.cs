@@ -122,7 +122,8 @@ public enum CSharpVersion
 {
     Compatible,
     CSharp6,
-    CSharp12
+    CSharp12,
+    CSharp14
 }
 
 public enum FloatTypeMapping

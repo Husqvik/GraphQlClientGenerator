@@ -84,219 +84,368 @@ public enum Resolution
 #region data classes
 public class Query
 {
-    public Me Me { get => field; set => field = value; }
+    private Me _me;
+
+    public Me Me { get => _me; set => _me = value; }
 }
 
 public class Me
 {
-    public string Id { get => field; set => field = value; }
-    public string FirstName { get => field; set => field = value; }
-    public string LastName { get => field; set => field = value; }
-    public string FullName { get => field; set => field = value; }
-    public string Ssn { get => field; set => field = value; }
-    public string Email { get => field; set => field = value; }
-    public string Language { get => field; set => field = value; }
-    public string Tone { get => field; set => field = value; }
-    public ICollection<Avatar> Avatars { get => field; set => field = value; }
-    public Home Home { get => field; set => field = value; }
-    public ICollection<Home> Homes { get => field; set => field = value; }
-    public Feed Feed { get => field; set => field = value; }
-    public ICollection<object> EnergyStatements { get => field; set => field = value; }
+    private string _id;
+    private string _firstName;
+    private string _lastName;
+    private string _fullName;
+    private string _ssn;
+    private string _email;
+    private string _language;
+    private string _tone;
+    private ICollection<Avatar> _avatars;
+    private Home _home;
+    private ICollection<Home> _homes;
+    private Feed _feed;
+    private ICollection<object> _energyStatements;
+
+    public string Id { get => _id; set => _id = value; }
+    public string FirstName { get => _firstName; set => _firstName = value; }
+    public string LastName { get => _lastName; set => _lastName = value; }
+    public string FullName { get => _fullName; set => _fullName = value; }
+    public string Ssn { get => _ssn; set => _ssn = value; }
+    public string Email { get => _email; set => _email = value; }
+    public string Language { get => _language; set => _language = value; }
+    public string Tone { get => _tone; set => _tone = value; }
+    public ICollection<Avatar> Avatars { get => _avatars; set => _avatars = value; }
+    public Home Home { get => _home; set => _home = value; }
+    public ICollection<Home> Homes { get => _homes; set => _homes = value; }
+    public Feed Feed { get => _feed; set => _feed = value; }
+    public ICollection<object> EnergyStatements { get => _energyStatements; set => _energyStatements = value; }
 }
 
 public class Home
 {
-    public string Id { get => field; set => field = value; }
-    public Avatar? Avatar { get => field; set => field = value; }
-    public string TimeZone { get => field; set => field = value; }
-    public Subscription Subscription { get => field; set => field = value; }
-    public ICollection<ConsumptionMonth> ConsumptionMonths { get => field; set => field = value; }
-    public Consumption Consumption { get => field; set => field = value; }
-    public PreLiveComparison PreLiveComparison { get => field; set => field = value; }
-    public ICollection<Comparison> Comparisons { get => field; set => field = value; }
+    private string _id;
+    private Avatar? _avatar;
+    private string _timeZone;
+    private Subscription _subscription;
+    private ICollection<ConsumptionMonth> _consumptionMonths;
+    private Consumption _consumption;
+    private PreLiveComparison _preLiveComparison;
+    private ICollection<Comparison> _comparisons;
+    private Comparison _comparisonCurrentMonth;
+    private object _profile;
+    private object _profileQuestions;
+    private object _thermostat;
+    private ICollection<object> _temperatures;
+    private SignupStatus _signupStatus;
+    private ICollection<Disaggregation> _disaggregation;
+    private ICollection<Device> _devices;
+    private Weather _weather;
+    private AwayMode _awayMode;
+
+    public string Id { get => _id; set => _id = value; }
+    public Avatar? Avatar { get => _avatar; set => _avatar = value; }
+    public string TimeZone { get => _timeZone; set => _timeZone = value; }
+    public Subscription Subscription { get => _subscription; set => _subscription = value; }
+    public ICollection<ConsumptionMonth> ConsumptionMonths { get => _consumptionMonths; set => _consumptionMonths = value; }
+    public Consumption Consumption { get => _consumption; set => _consumption = value; }
+    public PreLiveComparison PreLiveComparison { get => _preLiveComparison; set => _preLiveComparison = value; }
+    public ICollection<Comparison> Comparisons { get => _comparisons; set => _comparisons = value; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("comparison_current_month")]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("comparison_current_month")]
     #endif
-    public Comparison ComparisonCurrentMonth { get => field; set => field = value; }
-    public object Profile { get => field; set => field = value; }
-    public object ProfileQuestions { get => field; set => field = value; }
-    public object Thermostat { get => field; set => field = value; }
-    public ICollection<object> Temperatures { get => field; set => field = value; }
-    public SignupStatus SignupStatus { get => field; set => field = value; }
-    public ICollection<Disaggregation> Disaggregation { get => field; set => field = value; }
-    public ICollection<Device> Devices { get => field; set => field = value; }
-    public Weather Weather { get => field; set => field = value; }
-    public AwayMode AwayMode { get => field; set => field = value; }
+    public Comparison ComparisonCurrentMonth { get => _comparisonCurrentMonth; set => _comparisonCurrentMonth = value; }
+    public object Profile { get => _profile; set => _profile = value; }
+    public object ProfileQuestions { get => _profileQuestions; set => _profileQuestions = value; }
+    public object Thermostat { get => _thermostat; set => _thermostat = value; }
+    public ICollection<object> Temperatures { get => _temperatures; set => _temperatures = value; }
+    public SignupStatus SignupStatus { get => _signupStatus; set => _signupStatus = value; }
+    public ICollection<Disaggregation> Disaggregation { get => _disaggregation; set => _disaggregation = value; }
+    public ICollection<Device> Devices { get => _devices; set => _devices = value; }
+    public Weather Weather { get => _weather; set => _weather = value; }
+    public AwayMode AwayMode { get => _awayMode; set => _awayMode = value; }
 }
 
 public class Subscription
 {
-    public string Id { get => field; set => field = value; }
-    public DateTimeOffset? ValidFrom { get => field; set => field = value; }
-    public DateTimeOffset? ValidTo { get => field; set => field = value; }
-    public string Status { get => field; set => field = value; }
-    public long? BillingRegionId { get => field; set => field = value; }
-    public ICollection<object> EnergyStatements { get => field; set => field = value; }
-    public PriceRating PriceRating { get => field; set => field = value; }
+    private string _id;
+    private DateTimeOffset? _validFrom;
+    private DateTimeOffset? _validTo;
+    private string _status;
+    private long? _billingRegionId;
+    private ICollection<object> _energyStatements;
+    private PriceRating _priceRating;
+
+    public string Id { get => _id; set => _id = value; }
+    public DateTimeOffset? ValidFrom { get => _validFrom; set => _validFrom = value; }
+    public DateTimeOffset? ValidTo { get => _validTo; set => _validTo = value; }
+    public string Status { get => _status; set => _status = value; }
+    public long? BillingRegionId { get => _billingRegionId; set => _billingRegionId = value; }
+    public ICollection<object> EnergyStatements { get => _energyStatements; set => _energyStatements = value; }
+    public PriceRating PriceRating { get => _priceRating; set => _priceRating = value; }
 }
 
 public class PriceRating
 {
-    public double? MinPrice { get => field; set => field = value; }
-    public double? MaxPrice { get => field; set => field = value; }
-    public ICollection<PriceRatingEntry> Entries { get => field; set => field = value; }
+    private double? _minPrice;
+    private double? _maxPrice;
+    private ICollection<PriceRatingEntry> _entries;
+
+    public double? MinPrice { get => _minPrice; set => _minPrice = value; }
+    public double? MaxPrice { get => _maxPrice; set => _maxPrice = value; }
+    public ICollection<PriceRatingEntry> Entries { get => _entries; set => _entries = value; }
 }
 
 public class PriceRatingEntry
 {
-    public string Time { get => field; set => field = value; }
-    public double? Price { get => field; set => field = value; }
-    public PriceLevel? Level { get => field; set => field = value; }
-    public double? Difference { get => field; set => field = value; }
+    private string _time;
+    private double? _price;
+    private PriceLevel? _level;
+    private double? _difference;
+
+    public string Time { get => _time; set => _time = value; }
+    public double? Price { get => _price; set => _price = value; }
+    public PriceLevel? Level { get => _level; set => _level = value; }
+    public double? Difference { get => _difference; set => _difference = value; }
 }
 
 public class ConsumptionMonth
 {
-    public long? Year { get => field; set => field = value; }
-    public long? Month { get => field; set => field = value; }
-    public double? Kwh { get => field; set => field = value; }
-    public double? Cost { get => field; set => field = value; }
-    public bool IsComplete { get => field; set => field = value; }
-    public double? KwhEstimate { get => field; set => field = value; }
-    public double? CostEstimate { get => field; set => field = value; }
+    private long? _year;
+    private long? _month;
+    private double? _kwh;
+    private double? _cost;
+    private bool _isComplete;
+    private double? _kwhEstimate;
+    private double? _costEstimate;
+
+    public long? Year { get => _year; set => _year = value; }
+    public long? Month { get => _month; set => _month = value; }
+    public double? Kwh { get => _kwh; set => _kwh = value; }
+    public double? Cost { get => _cost; set => _cost = value; }
+    public bool IsComplete { get => _isComplete; set => _isComplete = value; }
+    public double? KwhEstimate { get => _kwhEstimate; set => _kwhEstimate = value; }
+    public double? CostEstimate { get => _costEstimate; set => _costEstimate = value; }
 }
 
 public class Consumption
 {
-    public object AnnualValues { get => field; set => field = value; }
-    public object MonthlyValues { get => field; set => field = value; }
-    public object WeeklyValues { get => field; set => field = value; }
-    public object DailyValues { get => field; set => field = value; }
-    public object HourlyValues { get => field; set => field = value; }
-    public double? TotalConsumption { get => field; set => field = value; }
-    public double? EnergyCost { get => field; set => field = value; }
-    public double? TotalCost { get => field; set => field = value; }
-    public string Currency { get => field; set => field = value; }
-    public DateTimeOffset? LatestTransactionTimestamp { get => field; set => field = value; }
-    public string TimeZone { get => field; set => field = value; }
+    private object _annualValues;
+    private object _monthlyValues;
+    private object _weeklyValues;
+    private object _dailyValues;
+    private object _hourlyValues;
+    private double? _totalConsumption;
+    private double? _energyCost;
+    private double? _totalCost;
+    private string _currency;
+    private DateTimeOffset? _latestTransactionTimestamp;
+    private string _timeZone;
+
+    public object AnnualValues { get => _annualValues; set => _annualValues = value; }
+    public object MonthlyValues { get => _monthlyValues; set => _monthlyValues = value; }
+    public object WeeklyValues { get => _weeklyValues; set => _weeklyValues = value; }
+    public object DailyValues { get => _dailyValues; set => _dailyValues = value; }
+    public object HourlyValues { get => _hourlyValues; set => _hourlyValues = value; }
+    public double? TotalConsumption { get => _totalConsumption; set => _totalConsumption = value; }
+    public double? EnergyCost { get => _energyCost; set => _energyCost = value; }
+    public double? TotalCost { get => _totalCost; set => _totalCost = value; }
+    public string Currency { get => _currency; set => _currency = value; }
+    public DateTimeOffset? LatestTransactionTimestamp { get => _latestTransactionTimestamp; set => _latestTransactionTimestamp = value; }
+    public string TimeZone { get => _timeZone; set => _timeZone = value; }
 }
 
 public class PreLiveComparison
 {
-    public string HomeId { get => field; set => field = value; }
-    public bool BasedOnActuals { get => field; set => field = value; }
-    public Comparison PreviousYear { get => field; set => field = value; }
-    public ICollection<Comparison> PreviousYearMonths { get => field; set => field = value; }
+    private string _homeId;
+    private bool _basedOnActuals;
+    private Comparison _previousYear;
+    private ICollection<Comparison> _previousYearMonths;
+
+    public string HomeId { get => _homeId; set => _homeId = value; }
+    public bool BasedOnActuals { get => _basedOnActuals; set => _basedOnActuals = value; }
+    public Comparison PreviousYear { get => _previousYear; set => _previousYear = value; }
+    public ICollection<Comparison> PreviousYearMonths { get => _previousYearMonths; set => _previousYearMonths = value; }
 }
 
 public class Comparison
 {
-    public long? Year { get => field; set => field = value; }
-    public long? Month { get => field; set => field = value; }
-    public string Resolution { get => field; set => field = value; }
-    public string HomeEfficency { get => field; set => field = value; }
-    public string HomeEfficencyDescription { get => field; set => field = value; }
-    public ComparisonData Home { get => field; set => field = value; }
-    public ComparisonData Average { get => field; set => field = value; }
-    public ComparisonData Efficient { get => field; set => field = value; }
+    private long? _year;
+    private long? _month;
+    private string _resolution;
+    private string _homeEfficency;
+    private string _homeEfficencyDescription;
+    private ComparisonData _home;
+    private ComparisonData _average;
+    private ComparisonData _efficient;
+
+    public long? Year { get => _year; set => _year = value; }
+    public long? Month { get => _month; set => _month = value; }
+    public string Resolution { get => _resolution; set => _resolution = value; }
+    public string HomeEfficency { get => _homeEfficency; set => _homeEfficency = value; }
+    public string HomeEfficencyDescription { get => _homeEfficencyDescription; set => _homeEfficencyDescription = value; }
+    public ComparisonData Home { get => _home; set => _home = value; }
+    public ComparisonData Average { get => _average; set => _average = value; }
+    public ComparisonData Efficient { get => _efficient; set => _efficient = value; }
 }
 
 public class ComparisonData
 {
-    public double? Cost { get => field; set => field = value; }
-    public double? Consumption { get => field; set => field = value; }
+    private double? _cost;
+    private double? _consumption;
+
+    public double? Cost { get => _cost; set => _cost = value; }
+    public double? Consumption { get => _consumption; set => _consumption = value; }
 }
 
 public class SignupStatus
 {
-    public ProcessStep FeedStep { get => field; set => field = value; }
-    public ProcessStep AvatarStep { get => field; set => field = value; }
-    public ICollection<ProcessStep> Steps { get => field; set => field = value; }
+    private ProcessStep _feedStep;
+    private ProcessStep _avatarStep;
+    private ICollection<ProcessStep> _steps;
+
+    public ProcessStep FeedStep { get => _feedStep; set => _feedStep = value; }
+    public ProcessStep AvatarStep { get => _avatarStep; set => _avatarStep = value; }
+    public ICollection<ProcessStep> Steps { get => _steps; set => _steps = value; }
 }
 
 public class ProcessStep
 {
-    public DateTimeOffset? Timestamp { get => field; set => field = value; }
-    public bool IsComplete { get => field; set => field = value; }
-    public string Title { get => field; set => field = value; }
-    public string Description { get => field; set => field = value; }
+    private DateTimeOffset? _timestamp;
+    private bool _isComplete;
+    private string _title;
+    private string _description;
+
+    public DateTimeOffset? Timestamp { get => _timestamp; set => _timestamp = value; }
+    public bool IsComplete { get => _isComplete; set => _isComplete = value; }
+    public string Title { get => _title; set => _title = value; }
+    public string Description { get => _description; set => _description = value; }
 }
 
 public class Disaggregation
 {
-    public long? Year { get => field; set => field = value; }
-    public long? Month { get => field; set => field = value; }
-    public double? FixedConsumptionKwh { get => field; set => field = value; }
-    public long? FixedConsumptionKwhPercent { get => field; set => field = value; }
-    public double? FixedConsumptionCost { get => field; set => field = value; }
-    public double? HeatingConsumptionKwh { get => field; set => field = value; }
-    public long? HeatingConsumptionKwhPercent { get => field; set => field = value; }
-    public double? HeatingConsumptionCost { get => field; set => field = value; }
-    public double? BehaviorConsumptionKwh { get => field; set => field = value; }
-    public long? BehaviorConsumptionKwhPercent { get => field; set => field = value; }
-    public double? BehaviorConsumptionCost { get => field; set => field = value; }
-    public string Currency { get => field; set => field = value; }
-    public bool IsValid { get => field; set => field = value; }
+    private long? _year;
+    private long? _month;
+    private double? _fixedConsumptionKwh;
+    private long? _fixedConsumptionKwhPercent;
+    private double? _fixedConsumptionCost;
+    private double? _heatingConsumptionKwh;
+    private long? _heatingConsumptionKwhPercent;
+    private double? _heatingConsumptionCost;
+    private double? _behaviorConsumptionKwh;
+    private long? _behaviorConsumptionKwhPercent;
+    private double? _behaviorConsumptionCost;
+    private string _currency;
+    private bool _isValid;
+
+    public long? Year { get => _year; set => _year = value; }
+    public long? Month { get => _month; set => _month = value; }
+    public double? FixedConsumptionKwh { get => _fixedConsumptionKwh; set => _fixedConsumptionKwh = value; }
+    public long? FixedConsumptionKwhPercent { get => _fixedConsumptionKwhPercent; set => _fixedConsumptionKwhPercent = value; }
+    public double? FixedConsumptionCost { get => _fixedConsumptionCost; set => _fixedConsumptionCost = value; }
+    public double? HeatingConsumptionKwh { get => _heatingConsumptionKwh; set => _heatingConsumptionKwh = value; }
+    public long? HeatingConsumptionKwhPercent { get => _heatingConsumptionKwhPercent; set => _heatingConsumptionKwhPercent = value; }
+    public double? HeatingConsumptionCost { get => _heatingConsumptionCost; set => _heatingConsumptionCost = value; }
+    public double? BehaviorConsumptionKwh { get => _behaviorConsumptionKwh; set => _behaviorConsumptionKwh = value; }
+    public long? BehaviorConsumptionKwhPercent { get => _behaviorConsumptionKwhPercent; set => _behaviorConsumptionKwhPercent = value; }
+    public double? BehaviorConsumptionCost { get => _behaviorConsumptionCost; set => _behaviorConsumptionCost = value; }
+    public string Currency { get => _currency; set => _currency = value; }
+    public bool IsValid { get => _isValid; set => _isValid = value; }
 }
 
 public class Device
 {
-    public string DeviceId { get => field; set => field = value; }
-    public string Type { get => field; set => field = value; }
-    public bool IsControllable { get => field; set => field = value; }
-    public string ExternalId { get => field; set => field = value; }
-    public string Name { get => field; set => field = value; }
-    public bool IsBatteryLow { get => field; set => field = value; }
-    public bool IsSignalLow { get => field; set => field = value; }
-    public bool IsAlive { get => field; set => field = value; }
-    public ICollection<string> Capabilities { get => field; set => field = value; }
-    public object Properties { get => field; set => field = value; }
+    private string _deviceId;
+    private string _type;
+    private bool _isControllable;
+    private string _externalId;
+    private string _name;
+    private bool _isBatteryLow;
+    private bool _isSignalLow;
+    private bool _isAlive;
+    private ICollection<string> _capabilities;
+    private object _properties;
+
+    public string DeviceId { get => _deviceId; set => _deviceId = value; }
+    public string Type { get => _type; set => _type = value; }
+    public bool IsControllable { get => _isControllable; set => _isControllable = value; }
+    public string ExternalId { get => _externalId; set => _externalId = value; }
+    public string Name { get => _name; set => _name = value; }
+    public bool IsBatteryLow { get => _isBatteryLow; set => _isBatteryLow = value; }
+    public bool IsSignalLow { get => _isSignalLow; set => _isSignalLow = value; }
+    public bool IsAlive { get => _isAlive; set => _isAlive = value; }
+    public ICollection<string> Capabilities { get => _capabilities; set => _capabilities = value; }
+    public object Properties { get => _properties; set => _properties = value; }
 }
 
 public class Weather
 {
-    public double? Temperature { get => field; set => field = value; }
-    public DateTimeOffset? Timestamp { get => field; set => field = value; }
-    public string Summary { get => field; set => field = value; }
-    public string Type { get => field; set => field = value; }
+    private double? _temperature;
+    private DateTimeOffset? _timestamp;
+    private string _summary;
+    private string _type;
+
+    public double? Temperature { get => _temperature; set => _temperature = value; }
+    public DateTimeOffset? Timestamp { get => _timestamp; set => _timestamp = value; }
+    public string Summary { get => _summary; set => _summary = value; }
+    public string Type { get => _type; set => _type = value; }
 }
 
 public class AwayMode
 {
-    public bool IsSupported { get => field; set => field = value; }
-    public AwayModeSettings Settings { get => field; set => field = value; }
+    private bool _isSupported;
+    private AwayModeSettings _settings;
+
+    public bool IsSupported { get => _isSupported; set => _isSupported = value; }
+    public AwayModeSettings Settings { get => _settings; set => _settings = value; }
 }
 
 public class AwayModeSettings
 {
-    public DateTimeOffset? From { get => field; set => field = value; }
-    public DateTimeOffset? To { get => field; set => field = value; }
+    private DateTimeOffset? _from;
+    private DateTimeOffset? _to;
+
+    public DateTimeOffset? From { get => _from; set => _from = value; }
+    public DateTimeOffset? To { get => _to; set => _to = value; }
 }
 
 public class Feed
 {
-    public long? NumberOfItems { get => field; set => field = value; }
-    public ICollection<FeedItem> Items { get => field; set => field = value; }
-    public ICollection<PushNotification> PushNotifications { get => field; set => field = value; }
+    private long? _numberOfItems;
+    private ICollection<FeedItem> _items;
+    private ICollection<PushNotification> _pushNotifications;
+
+    public long? NumberOfItems { get => _numberOfItems; set => _numberOfItems = value; }
+    public ICollection<FeedItem> Items { get => _items; set => _items = value; }
+    public ICollection<PushNotification> PushNotifications { get => _pushNotifications; set => _pushNotifications = value; }
 }
 
 public class FeedItem
 {
-    public long? Id { get => field; set => field = value; }
-    public string MessageTypeId { get => field; set => field = value; }
-    public string Link { get => field; set => field = value; }
-    public string Text { get => field; set => field = value; }
-    public DateTimeOffset? CreatedAt { get => field; set => field = value; }
-    public DateTimeOffset? ModifiedAt { get => field; set => field = value; }
+    private long? _id;
+    private string _messageTypeId;
+    private string _link;
+    private string _text;
+    private DateTimeOffset? _createdAt;
+    private DateTimeOffset? _modifiedAt;
+
+    public long? Id { get => _id; set => _id = value; }
+    public string MessageTypeId { get => _messageTypeId; set => _messageTypeId = value; }
+    public string Link { get => _link; set => _link = value; }
+    public string Text { get => _text; set => _text = value; }
+    public DateTimeOffset? CreatedAt { get => _createdAt; set => _createdAt = value; }
+    public DateTimeOffset? ModifiedAt { get => _modifiedAt; set => _modifiedAt = value; }
 }
 
 public class PushNotification
 {
-    public long? Id { get => field; set => field = value; }
-    public string Link { get => field; set => field = value; }
-    public string Text { get => field; set => field = value; }
+    private long? _id;
+    private string _link;
+    private string _text;
+
+    public long? Id { get => _id; set => _id = value; }
+    public string Link { get => _link; set => _link = value; }
+    public string Text { get => _text; set => _text = value; }
 }
 #endregion

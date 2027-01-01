@@ -285,6 +285,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Theory]
     [InlineData(CSharpVersion.Compatible)]
     [InlineData(CSharpVersion.CSharp12)]
+    [InlineData(CSharpVersion.CSharp14)]
     public Task GenerateDataClassesWithTypeConfiguration(CSharpVersion csharpVersion)
     {
         var configuration =

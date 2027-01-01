@@ -143,7 +143,7 @@ public static class CSharpHelper
         cSharpVersion >= CSharpVersion.CSharp12;
 
     internal static bool IsFieldKeywordSupported(this CSharpVersion cSharpVersion) =>
-        cSharpVersion >= CSharpVersion.CSharp12;
+        cSharpVersion >= CSharpVersion.CSharp14;
 
     internal static string EscapeStringLiteral(string value) => value.Replace(@"\", @"\\").Replace("\"", "\\\"");
 
