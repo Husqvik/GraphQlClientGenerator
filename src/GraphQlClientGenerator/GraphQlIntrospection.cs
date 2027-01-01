@@ -19,7 +19,7 @@ public static class GraphQlIntrospection
 
     public static string QuerySchemaMetadata(bool hasOneOfSupport, bool hasDeprecatedInputFieldSupport) =>
         $$"""
-        query FullIntrospection {
+        query IntrospectionQuery {
           __schema {
             queryType { name }
             mutationType { name }
