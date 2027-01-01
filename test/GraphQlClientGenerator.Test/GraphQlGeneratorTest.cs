@@ -874,6 +874,10 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
         mutation.ShouldBe("""mutation($stringParameter:String="Test Value",$objectParameter:[TestInput!]={testProperty:"Input Object Parameter Value",timestamp:"19-06-30 02:27 +02:00"},$timestampParameter:DateTimeOffset="27-01-31 10:00 +00:00"){testAction(objectParameter:{inputObject1:{testProperty:"Nested Value"},inputObject2:$objectParameter,testProperty:$stringParameter,testNullValueProperty:null,timestamp:$timestampParameter})}""");
 
+        var otherBuilderInstance = Activator.CreateInstance(builderType, [null]);
+        withParameterMethod.MakeGenericMethod(typeof(DateTimeOffset?)).Invoke(otherBuilderInstance, [queryParameter3]);
+        BuildQuery(otherBuilderInstance).ShouldBe("""mutation($timestampParameter:DateTimeOffset="2027-01-31T10:00:00.0000000+00:00"){}""");
+
         queryParameter3.GetType().GetProperty("FormatMask").ShouldNotBeNull().SetValue(queryParameter3, "yyyy");
         var queryParameter4 = CreateParameter(assemblyName, new DateTimeOffset?[] { DateTimeOffset.UnixEpoch }, "timestampsParameter", "[DateTimeOffset]");
         queryParameter4.GetType().GetProperty("FormatMask").ShouldNotBeNull().SetValue(queryParameter4, "yyyy");
@@ -924,6 +928,23 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             public class TestResponse : GraphQlResponse<Query>;
 
             public class DerivedType : ConcreteType1;
+
+            public static class TestMutation
+            {
+                public static string Build()
+                {
+                    var time = new GraphQlQueryParameter<DateTimeOffset?>("time", "DateTimeOffset", DateTimeOffset.UnixEpoch);
+                    var times = new GraphQlQueryParameter<ICollection<DateTimeOffset?>>("times", "[DateTimeOffset]", [DateTimeOffset.UnixEpoch]);
+
+                    return
+                        new MutationQueryBuilder()
+                            .WithParameter(time)
+                            .WithParameter(times)
+                            .WithCreateMessage(new collision_dataQueryBuilder().WithId(customDirective: new CustomDirectiveDirective(time)))
+                            .WithPassDynamic(new[] { new Collision4 { CollisionRecord = times } })
+                            .Build();
+                }
+            }
             """);
 
         const string assemblyName = "SystemTextJsonTestAssembly.System";
@@ -1024,6 +1045,9 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery, argument.GetType().Name);
             clearMethod.Invoke(testQueryBuilderInstance, null);
         }
+
+        Type.GetType($"{assemblyName}.TestMutation, {assemblyName}").ShouldNotBeNull().GetMethod("Build").ShouldNotBeNull().Invoke(null, null)
+            .ShouldBe("""mutation($time:DateTimeOffset="1970-01-01T00:00",$times:[DateTimeOffset]=["1970-01-01T00:00"]){createMessage{id@custom_directive(directive_parameter:$time)},passDynamic(object:[{collisionRecord:$times}])}""");
     }
 
     [Fact]

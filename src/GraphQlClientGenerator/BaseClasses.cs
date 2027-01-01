@@ -347,8 +347,24 @@ internal static class GraphQlQueryHelper
         if (parameter.Name == null)
             return BuildArgumentValue(parameter.Value, formatMask, options, level);
 
-        parameter.FormatMask = parameter.FormatMask ?? formatMask;
         return $"${parameter.Name}";
+    }
+
+    internal static IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments(object value, string formatMask)
+    {
+        if (value is QueryBuilderParameter parameter)
+            return
+                parameter.Name == null
+                    ? GetVariableArguments(parameter.Value, formatMask)
+                    : new[] { new QueryBuilderArgumentInfo { ArgumentValue = parameter, FormatMask = formatMask } };
+
+        if (value is IGraphQlInputObject inputObject)
+            return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, p.FormatMask));
+
+        return
+            value is IEnumerable enumerable && !(value is string)
+                ? enumerable.Cast<object>().SelectMany(v => GetVariableArguments(v, formatMask))
+                : Enumerable.Empty<QueryBuilderArgumentInfo>();
     }
 
     public static string BuildEnumerableArgument(IEnumerable enumerable, string formatMask, GraphQlBuilderOptions options, int level, char openingSymbol, char closingSymbol)
@@ -899,7 +915,6 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         var separator = String.Empty;
         var indentationSpace = isIndentedFormatting ? " " : String.Empty;
         var builder = new StringBuilder();
-        var fields = _fieldCriteria.Values.Concat(_fragments?.Values ?? Enumerable.Empty<GraphQlFieldCriteria>()).Select(c => c.Build(options, level)).ToArray();
 
         BuildOperationSignature(builder, options, indentationSpace, level);
 
@@ -913,8 +928,9 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
 
         separator = String.Empty;
 
-        foreach (var fieldCriteria in fields)
+        foreach (var criteria in GetFieldCriteria())
         {
+            var fieldCriteria = criteria.Build(options, level);
             if (isIndentedFormatting)
                 builder.AppendLine(fieldCriteria);
             else if (!String.IsNullOrEmpty(fieldCriteria))
@@ -977,7 +993,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
                     builder.Append(indentationSpace);
                     builder.Append("=");
                     builder.Append(indentationSpace);
-                    builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, queryParameterInfo.ArgumentValue.FormatMask, options, 0));
+                    builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, GetFormatMask(queryParameterInfo.ArgumentValue), options, 0));
                 }
                 else if (queryParameterInfo.ArgumentValue.IsRequired)
                     builder.Append("!");
@@ -1089,6 +1105,15 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         _queryParameters.Add(new QueryBuilderArgumentInfo { ArgumentValue = parameter });
     }
 
+    private string GetFormatMask(QueryBuilderParameter parameter) =>
+        parameter.FormatMask ?? GetVariableArguments().FirstOrDefault(a => a.ArgumentValue.Name == parameter.Name && a.FormatMask != null).FormatMask;
+
+    private IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
+        GetFieldCriteria().SelectMany(c => c.GetVariableArguments());
+
+    private IEnumerable<GraphQlFieldCriteria> GetFieldCriteria() =>
+        _fieldCriteria.Values.Concat(_fragments?.Values ?? Enumerable.Empty<GraphQlFieldCriteria>());
+
     private abstract class GraphQlFieldCriteria
     {
         private readonly IList<QueryBuilderArgumentInfo> _args;
@@ -1110,6 +1135,11 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         }
 
         public abstract string Build(GraphQlBuilderOptions options, int level);
+
+        public virtual IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
+            (_args ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
+            .Concat(_directives?.Where(d => d != null).SelectMany(d => d.Arguments) ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
+            .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.FormatMask));
 
         protected string BuildArgumentClause(GraphQlBuilderOptions options, int level)
         {
@@ -1160,6 +1190,9 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
             _objectQueryBuilder = objectQueryBuilder;
         }
 
+        public override IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
+            base.GetVariableArguments().Concat(_objectQueryBuilder.GetVariableArguments());
+
         public override string Build(GraphQlBuilderOptions options, int level) =>
             _objectQueryBuilder._fieldCriteria.Count > 0 || _objectQueryBuilder._fragments?.Count > 0
                 ? GetIndentation(options.Formatting, level, options.IndentationSize) + BuildAliasPrefix(Alias, options.Formatting) + FieldName +
@@ -1175,6 +1208,9 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         {
             _objectQueryBuilder = objectQueryBuilder;
         }
+
+        public override IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
+            base.GetVariableArguments().Concat(_objectQueryBuilder.GetVariableArguments());
 
         public override string Build(GraphQlBuilderOptions options, int level) =>
             _objectQueryBuilder._fieldCriteria.Count == 0
