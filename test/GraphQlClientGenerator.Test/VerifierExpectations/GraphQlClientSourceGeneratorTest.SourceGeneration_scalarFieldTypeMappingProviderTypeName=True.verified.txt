@@ -270,7 +270,6 @@ public class StringEnumSystemTextJsonConverter : global::System.Text.Json.Serial
 internal static class GraphQlQueryHelper
 {
     private static readonly Regex RegexGraphQlIdentifier = new Regex(@"^[_A-Za-z][_0-9A-Za-z]*$", RegexOptions.Compiled);
-    private static readonly Regex RegexEscapeGraphQlString = new Regex(@"[\\\""/\b\f\n\r\t]", RegexOptions.Compiled);
     private static readonly global::System.Type HalfType = global::System.Type.GetType("System.Half");
 
     public static string GetIndentation(int level, byte indentationSize)
@@ -280,32 +279,16 @@ internal static class GraphQlQueryHelper
 
     public static string EscapeGraphQlStringValue(string value)
     {
-        return RegexEscapeGraphQlString.Replace(value, m => $@"\{GetEscapeSequence(m.Value)}");
-    }
-
-    private static string GetEscapeSequence(string input)
-    {
-        switch (input)
-        {
-            case "\\":
-                return "\\";
-            case "\"":
-                return "\"";
-            case "/":
-                return "/";
-            case "\b":
-                return "b";
-            case "\f":
-                return "f";
-            case "\n":
-                return "n";
-            case "\r":
-                return "r";
-            case "\t":
-                return "t";
-            default:
-                throw new InvalidOperationException($"invalid character: {input}");
-        }
+        return
+            value
+                .Replace(@"\", @"\\")
+                .Replace("\"", "\\\"")
+                .Replace("/", @"\/")
+                .Replace("\b", @"\b")
+                .Replace("\f", @"\f")
+                .Replace("\n", @"\n")
+                .Replace("\r", @"\r")
+                .Replace("\t", @"\t");
     }
 
     public static string BuildArgumentValue(object value, string formatMask, GraphQlBuilderOptions options, int level)
