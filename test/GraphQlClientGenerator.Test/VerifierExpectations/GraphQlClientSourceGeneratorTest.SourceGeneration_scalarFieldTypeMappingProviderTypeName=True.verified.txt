@@ -446,34 +446,20 @@ internal static class GraphQlQueryHelper
     public static string BuildDirective(GraphQlDirective directive, GraphQlBuilderOptions options, int level)
     {
         if (directive == null)
-            return String.Empty;
+            return null;
 
-        var isIndentedFormatting = options.Formatting == Formatting.Indented;
-        var indentationSpace = isIndentedFormatting ? " " : String.Empty;
-        var builder = new StringBuilder();
-        builder.Append(indentationSpace);
-        builder.Append("@");
-        builder.Append(directive.Name);
+        var indentationSpace = options.Formatting == Formatting.Indented ? " " : null;
+        return $"{indentationSpace}@{directive.Name}{BuildArguments(directive.Arguments, options, level)}";
+    }
 
-        if (!directive.Arguments.Any())
-            return builder.ToString();
+    internal static string BuildArguments(IEnumerable<QueryBuilderArgumentInfo> arguments, GraphQlBuilderOptions options, int level)
+    {
+        if (!arguments.Any())
+            return null;
 
-        builder.Append("(");
-
-        string separator = null;
-        foreach (var argument in directive.Arguments)
-        {
-            builder.Append(separator);
-            builder.Append(argument.ArgumentName);
-            builder.Append(":");
-            builder.Append(indentationSpace);
-            builder.Append(BuildParameter(argument.ArgumentValue, argument.FormatMask, options, level));
-
-            separator = isIndentedFormatting ? ", " : ",";
-        }
-
-        builder.Append(")");
-        return builder.ToString();
+        var indentationSpace = options.Formatting == Formatting.Indented ? " " : null;
+        var argumentList = arguments.Select(a => $"{a.ArgumentName}:{indentationSpace}{BuildParameter(a.ArgumentValue, a.FormatMask, options, level)}");
+        return $"({String.Join($",{indentationSpace}", argumentList)})";
     }
 
     public static void ValidateGraphQlIdentifier(string name, string identifier)
@@ -1157,22 +1143,11 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
             .Concat(_directives?.Where(d => d != null).SelectMany(d => d.Arguments) ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
             .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.FormatMask));
 
-        protected string BuildArgumentClause(GraphQlBuilderOptions options, int level)
-        {
-            var separator = options.Formatting == Formatting.Indented ? " " : null;
-            var argumentCount = _args?.Count ?? 0;
-            if (argumentCount == 0)
-                return String.Empty;
-
-            var arguments =
-                _args.Select(
-                    a => $"{a.ArgumentName}:{separator}{GraphQlQueryHelper.BuildParameter(a.ArgumentValue, a.FormatMask, options, level)}");
-
-            return $"({String.Join($",{separator}", arguments)})";
-        }
+        protected string BuildArgumentClause(GraphQlBuilderOptions options, int level) =>
+            _args == null ? null : GraphQlQueryHelper.BuildArguments(_args, options, level);
 
         protected string BuildDirectiveClause(GraphQlBuilderOptions options, int level) =>
-            _directives == null ? null : String.Concat(_directives.Select(d => d == null ? null : GraphQlQueryHelper.BuildDirective(d, options, level)));
+            _directives == null ? null : String.Concat(_directives.Select(d => GraphQlQueryHelper.BuildDirective(d, options, level)));
 
         protected static string BuildAliasPrefix(string alias, Formatting formatting)
         {
