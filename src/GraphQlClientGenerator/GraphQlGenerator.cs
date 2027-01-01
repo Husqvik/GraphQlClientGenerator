@@ -1698,6 +1698,14 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write(definition.Argument.Name);
             writer.Write("\", ");
             writer.Write(definition.NetParameterName);
+
+            if (!String.IsNullOrEmpty(definition.FormatMask))
+            {
+                writer.Write(", \"");
+                writer.Write(CSharpHelper.EscapeStringLiteral(definition.FormatMask));
+                writer.Write("\"");
+            }
+
             writer.WriteLine(");");
         }
 

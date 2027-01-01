@@ -249,6 +249,11 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
         var generator = new GraphQlGenerator(configuration);
         var generatedSourceCode = generator.GenerateFullClientCSharpFile(TestSchema);
+
+        var syntaxTree = CSharpSyntaxTree.ParseText(generatedSourceCode, new CSharpParseOptions(LanguageVersion.CSharp7_3), cancellationToken: TestContext.Current.CancellationToken);
+        var compilation = CSharpCompilation.Create("CompatibleTestAssembly", [syntaxTree], CompilationHelper.References, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        compilation.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
+
         return Verify(generatedSourceCode);
     }
 
@@ -861,7 +866,10 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         mutation.ShouldBe("""mutation($stringParameter:String="Test Value",$objectParameter:[TestInput!]={testProperty:"Input Object Parameter Value",timestamp:"19-06-30 02:27 +02:00"},$timestampParameter:DateTimeOffset="27-01-31 10:00 +00:00"){testAction(objectParameter:{inputObject1:{testProperty:"Nested Value"},inputObject2:$objectParameter,testProperty:$stringParameter,testNullValueProperty:null,timestamp:$timestampParameter})}""");
 
         queryParameter3.GetType().GetProperty("FormatMask").ShouldNotBeNull().SetValue(queryParameter3, "yyyy");
-        BuildQuery(builderInstance).ShouldContain("$timestampParameter:DateTimeOffset=\"2027\"");
+        var queryParameter4 = CreateParameter(assemblyName, new DateTimeOffset?[] { DateTimeOffset.UnixEpoch }, "timestampsParameter", "[DateTimeOffset]");
+        queryParameter4.GetType().GetProperty("FormatMask").ShouldNotBeNull().SetValue(queryParameter4, "yyyy");
+        withParameterMethod.MakeGenericMethod(typeof(DateTimeOffset?[])).Invoke(builderInstance, [queryParameter4]);
+        BuildQuery(builderInstance).ShouldContain("""$timestampParameter:DateTimeOffset="2027",$timestampsParameter:[DateTimeOffset]=["1970"]""");
 
         var inputObjectJson = JsonConvert.SerializeObject(inputObject);
         inputObjectJson.ShouldBe("""{"InputObject1":{"InputObject1":null,"InputObject2":null,"TestProperty":"Nested Value","TestNullValueProperty":null,"Timestamp":null},"InputObject2":{"InputObject1":null,"InputObject2":null,"TestProperty":"Input Object Parameter Value","TestNullValueProperty":null,"Timestamp":"2019-06-30T02:27:47.1234567+02:00"},"TestProperty":"Test Value","TestNullValueProperty":null,"Timestamp":"2027-01-31T10:00:00+00:00"}""");
@@ -877,7 +885,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Fact]
     public void SystemTextJsonSerialization()
     {
-        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always };
+        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, ScalarFieldTypeMappingProvider = TestFormatMaskScalarFieldTypeMappingProvider.Instance };
 
         var schema = DeserializeTestSchema("TestSchemaWithUnions");
         var stringBuilder = new StringBuilder();
@@ -895,7 +903,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
                 public override IReadOnlyList<GraphQlFieldMetadata> AllFields => AllFieldMetadata;
 
                 public TestQueryBuilder WithTestField(QueryBuilderParameter<object> objectParameter) =>
-                    WithScalarField("testField", null, null, new List<QueryBuilderArgumentInfo> { new QueryBuilderArgumentInfo { ArgumentName = "objectParameter", ArgumentValue = objectParameter } });
+                    WithScalarField("testField", null, [new CustomDirectiveDirective(DateTimeOffset.UnixEpoch)], new List<QueryBuilderArgumentInfo> { new QueryBuilderArgumentInfo { ArgumentName = "objectParameter", ArgumentValue = objectParameter } });
             }
 
             public class TestResponse : GraphQlResponse<Query>;
@@ -979,7 +987,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         converter.Invoke(null, [enumParameterValue]).ShouldBe(Enum.Parse(enumType, "AnEnumValue1"));
 
         const string argumentJson = """{ "rootProperty1": "root \"quoted\" value", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty": 987 }, "rootProperty6": [ "item1", 2 ], "rootProperty7": "2027-01-31T10:00:00.123Z" }""";
-        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:987},rootProperty6:["item1",2],rootProperty7:"2027-01-31T10:00:00.123Z"})}""";
+        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:987},rootProperty6:["item1",2],rootProperty7:"2027-01-31T10:00:00.123Z"})@custom_directive(directive_parameter:"1970-01-01T00:00")}""";
 
         var testQueryBuilderType = Type.GetType($"{assemblyName}.TestQueryBuilder, {assemblyName}").ShouldNotBeNull();
         var withTestFieldMethod = testQueryBuilderType.GetMethod("WithTestField", BindingFlags.Instance | BindingFlags.Public).ShouldNotBeNull();

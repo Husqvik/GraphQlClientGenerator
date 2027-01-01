@@ -5,7 +5,7 @@ namespace GraphQlClientGenerator.Test;
 
 internal static class CompilationHelper
 {
-    private static readonly MetadataReference[] References =
+    public static readonly MetadataReference[] References =
         ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? throw new InvalidOperationException("TRUSTED_PLATFORM_ASSEMBLIES not set"))
         .Split(Path.PathSeparator)
         .Select(path => MetadataReference.CreateFromFile(path))

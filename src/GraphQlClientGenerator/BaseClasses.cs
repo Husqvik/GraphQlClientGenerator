@@ -263,7 +263,7 @@ internal static class GraphQlQueryHelper
 
     public static string EscapeGraphQlStringValue(string value)
     {
-        return RegexEscapeGraphQlString.Replace(value, m => @$"\{GetEscapeSequence(m.Value)}");
+        return RegexEscapeGraphQlString.Replace(value, m => $@"\{GetEscapeSequence(m.Value)}");
     }
 
     private static string GetEscapeSequence(string input)
@@ -430,23 +430,13 @@ internal static class GraphQlQueryHelper
         builder.Append("(");
 
         string separator = null;
-        foreach (var kvp in directive.Arguments)
+        foreach (var argument in directive.Arguments)
         {
-            var argumentName = kvp.Key;
-            var argument = kvp.Value;
-
             builder.Append(separator);
-            builder.Append(argumentName);
+            builder.Append(argument.ArgumentName);
             builder.Append(":");
             builder.Append(indentationSpace);
-
-            if (argument.Name == null)
-                builder.Append(BuildArgumentValue(argument.Value, null, options, level));
-            else
-            {
-                builder.Append("$");
-                builder.Append(argument.Name);
-            }
+            builder.Append(BuildParameter(argument.ArgumentValue, argument.FormatMask, options, level));
 
             separator = isIndentedFormatting ? ", " : ",";
         }
@@ -697,7 +687,7 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
     {
         get => base.FormatMask;
         set => base.FormatMask =
-            typeof(IFormattable).IsAssignableFrom(Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T))
+            IsFormattable(typeof(T))
                 ? value
                 : throw new InvalidOperationException($"Value must be of {nameof(IFormattable)} type. ");
     }
@@ -715,6 +705,17 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
     public GraphQlQueryParameter(string name, T defaultValue, bool isNullable = true)
         : base(name, GetGraphQlTypeName(typeof(T), isNullable), defaultValue)
     {
+    }
+
+    private static bool IsFormattable(global::System.Type valueType)
+    {
+        if (valueType.IsArray)
+            return IsFormattable(valueType.GetElementType());
+
+        if (valueType.IsGenericType)
+            return IsFormattable(valueType.GetGenericArguments()[0]);
+
+        return typeof(IFormattable).IsAssignableFrom(valueType);
     }
 
     private static string GetGraphQlTypeName(global::System.Type valueType, bool isNullable)
@@ -776,9 +777,9 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
 
 public abstract class GraphQlDirective
 {
-    private readonly Dictionary<string, QueryBuilderParameter> _arguments = new Dictionary<string, QueryBuilderParameter>();
+    private readonly Dictionary<string, QueryBuilderArgumentInfo> _arguments = new Dictionary<string, QueryBuilderArgumentInfo>();
 
-    internal IEnumerable<KeyValuePair<string, QueryBuilderParameter>> Arguments => _arguments;
+    internal IEnumerable<QueryBuilderArgumentInfo> Arguments => _arguments.Values;
 
     public string Name { get; }
 
@@ -788,10 +789,10 @@ public abstract class GraphQlDirective
         Name = name;
     }
 
-    protected void AddArgument(string name, QueryBuilderParameter value)
+    protected void AddArgument(string name, QueryBuilderParameter value, string formatMask = null)
     {
         if (value != null)
-            _arguments[name] = value;
+            _arguments[name] = new QueryBuilderArgumentInfo { ArgumentName = name, ArgumentValue = value, FormatMask = formatMask };
     }
 }
 
@@ -928,7 +929,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
 
                 builder.Append(queryParameterInfo.ArgumentValue.GraphQlTypeName);
 
-                if (!queryParameterInfo.ArgumentValue.GraphQlTypeName.EndsWith("!") && queryParameterInfo.ArgumentValue.Value is not null)
+                if (!queryParameterInfo.ArgumentValue.GraphQlTypeName.EndsWith("!") && queryParameterInfo.ArgumentValue.Value != null)
                 {
                     builder.Append(indentationSpace);
                     builder.Append("=");

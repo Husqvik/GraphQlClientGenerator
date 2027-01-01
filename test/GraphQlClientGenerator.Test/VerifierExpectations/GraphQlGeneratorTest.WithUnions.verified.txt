@@ -85,9 +85,9 @@ public class SkipDirective : GraphQlDirective
 
 public class CustomDirectiveDirective : GraphQlDirective
 {
-    public CustomDirectiveDirective(QueryBuilderParameter<bool?>? directiveParameter = null) : base("custom_directive")
+    public CustomDirectiveDirective(QueryBuilderParameter<DateTimeOffset?>? directiveParameter = null) : base("custom_directive")
     {
-        AddArgument("directive_parameter", directiveParameter);
+        AddArgument("directive_parameter", directiveParameter, "yyyy-MM-dd\"T\"HH\\:mm");
     }
 }
 #endregion

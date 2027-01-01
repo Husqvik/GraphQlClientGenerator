@@ -2878,7 +2878,7 @@
               "name": "directive_parameter",
               "type": {
                 "kind": "SCALAR",
-                "name": "Boolean",
+                "name": "DateTimeOffset",
                 "ofType": null
               },
               "defaultValue": null
