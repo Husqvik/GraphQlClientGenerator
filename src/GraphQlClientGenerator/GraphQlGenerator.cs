@@ -1683,7 +1683,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         var indentation = GetIndentation(context.IndentationSize);
         writer.Write(indentation);
-        writer.Write("public class ");
+        writer.Write(GetMemberAccessibility());
+        writer.Write(" class ");
         writer.Write(directiveName);
         writer.WriteLine(" : GraphQlDirective");
         writer.Write(indentation);

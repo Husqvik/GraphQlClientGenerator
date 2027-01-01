@@ -71,22 +71,23 @@ public static class GraphQlHttpUtilities
         using var httpClient = CreateHttpClient(messageHandler);
 
         var typeMetadataJson = await QuerySchemaMetadata(httpClient, SetupHttpRequest(method, url, GraphQlIntrospection.QuerySupportedFieldArgs, headers), cancellationToken);
-        var typeMetadata = JsonConvert.DeserializeObject<GraphQlResult<GraphQlTypeMetadata>>(typeMetadataJson).Data?.TypeMetadata;
+        var typeMetadata = DeserializeResponse<GraphQlResult<GraphQlTypeMetadata>>(typeMetadataJson)?.Data?.TypeMetadata;
         var queryParameters = GetMetadataQueryParameters(typeMetadata);
 
         using var request = SetupHttpRequest(method, url, GraphQlIntrospection.QuerySchemaMetadata(queryParameters.HasOneOfSupport, queryParameters.HasDeprecatedInputFieldSupport), headers);
         return DeserializeGraphQlSchema(await QuerySchemaMetadata(httpClient, request, cancellationToken));
     }
 
-    public static GraphQlSchema DeserializeGraphQlSchema(string contentJson)
+    public static GraphQlSchema DeserializeGraphQlSchema(string contentJson) =>
+        DeserializeResponse<GraphQlResult<GraphQlData>>(contentJson)?.Data?.Schema
+        ?? DeserializeResponse<GraphQlData>(contentJson)?.Schema
+        ?? throw new ArgumentException(NotGraphQlSchemaMessage(contentJson));
+
+    private static TResponse DeserializeResponse<TResponse>(string contentJson)
     {
         try
         {
-            var schema =
-                JsonConvert.DeserializeObject<GraphQlResult<GraphQlData>>(contentJson, SerializerSettings)?.Data?.Schema
-                ?? JsonConvert.DeserializeObject<GraphQlData>(contentJson, SerializerSettings)?.Schema;
-
-            return schema ?? throw new ArgumentException(NotGraphQlSchemaMessage(contentJson));
+            return JsonConvert.DeserializeObject<TResponse>(contentJson, SerializerSettings);
         }
         catch (JsonReaderException exception)
         {

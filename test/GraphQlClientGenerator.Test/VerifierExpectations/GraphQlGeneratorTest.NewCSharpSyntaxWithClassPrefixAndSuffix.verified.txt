@@ -130,7 +130,7 @@ public enum TestResolutionV1
 #endregion
 
 #region directives
-public class IncludeDirective : GraphQlDirective
+internal class IncludeDirective : GraphQlDirective
 {
     public IncludeDirective(QueryBuilderParameter<bool> @if) : base("include")
     {
@@ -138,7 +138,7 @@ public class IncludeDirective : GraphQlDirective
     }
 }
 
-public class SkipDirective : GraphQlDirective
+internal class SkipDirective : GraphQlDirective
 {
     public SkipDirective(QueryBuilderParameter<bool> @if) : base("skip")
     {
