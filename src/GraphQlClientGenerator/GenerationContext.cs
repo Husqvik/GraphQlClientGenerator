@@ -530,28 +530,11 @@ public abstract class GenerationContext
 
     private void ResolveCovarianceRequiredFields()
     {
-        var interfaceImplementations =
-            _complexTypes.Values
-                .Where(t => t.Kind is GraphQlTypeKind.Object && t.Interfaces?.Count > 0)
-                .SelectMany(t => t.Interfaces.Select(i => (InterfaceName: i.Name, ImplementationType: t)))
-                .ToLookup(x => x.InterfaceName, x => x.ImplementationType);
-
-        foreach (var interfaceType in _complexTypes.Values.Where(t => t.Kind is GraphQlTypeKind.Interface))
-        foreach (var interfaceField in interfaceType.Fields.Where(f => f.Type.UnwrapIfNonNull().Kind is GraphQlTypeKind.List))
-        foreach (var implementationType in interfaceImplementations[interfaceType.Name])
-        {
-            var implementationField = implementationType.Fields.SingleOrDefault(f => f.Name == interfaceField.Name);
-            var isSchemaInvalid = implementationField is null;
-            if (isSchemaInvalid)
-                continue;
-
-            var isCovarianceRequired = !implementationField.Type.Equals(interfaceField.Type);
-            if (!isCovarianceRequired)
-                continue;
-
-            _typeFieldCovarianceRequired.Add((interfaceType.Name, interfaceField.Name));
-            break;
-        }
+        foreach (var type in _complexTypes.Values.Where(t => t.Kind is GraphQlTypeKind.Object))
+        foreach (var @interface in type.Interfaces ?? [])
+        foreach (var interfaceField in _complexTypes[@interface.Name].Fields.Where(f => f.Type.UnwrapIfNonNull().Kind is GraphQlTypeKind.List))
+            if (type.Fields.Any(f => f.Name == interfaceField.Name && !f.Type.Equals(interfaceField.Type)))
+                _typeFieldCovarianceRequired.Add((@interface.Name, interfaceField.Name));
     }
 
     private void ResolveTypeUnionLookup()

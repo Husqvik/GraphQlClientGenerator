@@ -2,6 +2,7 @@
 public static class GraphQlTypes
 {
     public const string Boolean = "Boolean";
+    public const string CollisionData2 = "CollisionData2";
     public const string DateTimeOffset = "DateTimeOffset";
     public const string Dynamic = "Dynamic";
     public const string Float = "Float";
@@ -14,6 +15,7 @@ public static class GraphQlTypes
     public const string Attribute = "Attribute";
     public const string collision_data = "collision_data";
     public const string CollisionData = "CollisionData";
+    public const string CollisionData_ = "CollisionData_";
     public const string ConcreteType1 = "ConcreteType1";
     public const string ConcreteType2 = "ConcreteType2";
     public const string ConcreteType3 = "ConcreteType3";
@@ -50,6 +52,7 @@ public static class GraphQlTypes
             { typeof(string), "String" },
             { typeof(Guid), "ID" },
             { typeof(DateTimeOffset), "DateTimeOffset" },
+            { typeof(decimal), "Float" },
             { typeof(Collision4), "Collision" },
             { typeof(TextValueInput), "TextValue" },
             { typeof(UnderscoreNamedInput), "underscore_named_input" }
@@ -491,7 +494,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         new GraphQlFieldMetadata { Name = "underscore_named_field", DefaultAlias = "UnderscoreNamedField", IsComplex = true, QueryBuilderType = typeof(UnderscoreNamedClassQueryBuilder) },
         new GraphQlFieldMetadata { Name = "nestedLists", DefaultAlias = "NestedLists", IsComplex = true },
         new GraphQlFieldMetadata { Name = "_" },
-        new GraphQlFieldMetadata { Name = "COLLISIONS" },
+        new GraphQlFieldMetadata { Name = "Collisions" },
         new GraphQlFieldMetadata { Name = "collisions" }
     };
 
@@ -561,9 +564,9 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
 
     public QueryQueryBuilder Except_() => ExceptField("_");
 
-    public QueryQueryBuilder WithCOLLISIONS(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("COLLISIONS", alias, new GraphQlDirective?[] { include, skip, customDirective });
+    public QueryQueryBuilder WithCollisions(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("Collisions", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public QueryQueryBuilder ExceptCOLLISIONS() => ExceptField("COLLISIONS");
+    public QueryQueryBuilder ExceptCollisions() => ExceptField("Collisions");
 
     public QueryQueryBuilder Withcollisions(QueryBuilderParameter<IEnumerable<string?>>? args = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs1 = null, QueryBuilderParameter<global::System.Numerics.BigInteger?>? alias = null, QueryBuilderParameter<bool?>? skip = null, QueryBuilderParameter<bool?>? skipDirective = null, QueryBuilderParameter<bool?>? skipDirectiveValue = null, QueryBuilderParameter<bool?>? include = null, QueryBuilderParameter<bool?>? includeDirective = null, QueryBuilderParameter<bool?>? includeDirectiveValue = null, string? fieldAlias = null, IncludeDirective? includeDirectiveValue1 = null, SkipDirective? skipDirectiveValue1 = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -643,6 +646,22 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
     public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnumCollection(string? alias = "UnderscoreNamedFieldEnumCollection", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
     public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection", "UnderscoreNamedFieldEnumCollection");
+}
+
+public partial class CollisionData_QueryBuilder : GraphQlQueryBuilder<CollisionData_QueryBuilder>
+{
+    private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+    {
+        new GraphQlFieldMetadata { Name = "collisionData", DefaultAlias = "CollisionData" }
+    };
+
+    protected override string TypeName { get; } = "CollisionData_";
+
+    public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
+
+    public CollisionData_QueryBuilder WithCollisionData(string? alias = "CollisionData", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("collisionData", alias, new GraphQlDirective?[] { include, skip, customDirective });
+
+    public CollisionData_QueryBuilder ExceptCollisionData() => ExceptField("collisionData", "CollisionData");
 }
 
 public partial class CollisionDataQueryBuilder : GraphQlQueryBuilder<CollisionDataQueryBuilder>
@@ -1149,7 +1168,7 @@ public partial class Query
     public UnderscoreNamedClass? UnderscoreNamedField { get; set; }
     public ICollection<ICollection<ICollection<decimal>>?>? NestedLists { get; set; }
     public string? _ { get; set; }
-    public string? COLLISIONS { get; set; }
+    public string? Collisions { get; set; }
     public string? collisions { get; set; }
 }
 
@@ -1167,6 +1186,11 @@ public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollect
     public UnderscoreNamedEnum? UnderscoreNamedFieldEnum { get; set; }
     public ICollection<UnderscoreNamedEnum>? UnderscoreNamedFieldEnumCollection { get; set; }
     IEnumerable<UnderscoreNamedEnum?>? IWithUnderscoreNamedFieldEnumCollection.UnderscoreNamedFieldEnumCollection { get => UnderscoreNamedFieldEnumCollection?.Cast<UnderscoreNamedEnum?>(); set => throw new NotSupportedException("Use \"UnderscoreNamedClass.UnderscoreNamedFieldEnumCollection\" property setter"); }
+}
+
+public partial class CollisionData_
+{
+    public string? CollisionData { get; set; }
 }
 
 [GraphQlObjectType("CollisionData")]

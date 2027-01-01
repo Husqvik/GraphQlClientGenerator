@@ -132,16 +132,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             {
                 foreach (var member in type.Kind is GraphQlTypeKind.Object ? (IEnumerable<IGraphQlMember>)type.Fields : type.InputFields)
                 {
-                    var fieldType = member.Type.UnwrapIfNonNull();
-                    if (fieldType.Kind is GraphQlTypeKind.List)
-                    {
-                        var itemType = UnwrapListItemType(fieldType, false, false, out _);
-                        fieldType = itemType?.UnwrapIfNonNull();
-                        if (fieldType is null)
-                            continue;
-                    }
-
-                    if (fieldType.Kind != GraphQlTypeKind.Scalar)
+                    var fieldType = UnwrapIfNotNullOrList(member.Type);
+                    if (fieldType?.Kind is not GraphQlTypeKind.Scalar)
                         continue;
 
                     var scalarFieldContext =
@@ -150,7 +142,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                             Configuration = _configuration,
                             ComponentType = ClientComponentType.QueryBuilderParameter,
                             OwnerType = type,
-                            FieldType = member.Type,
+                            FieldType = fieldType,
                             FieldName = member.Name
                         };
 
@@ -363,10 +355,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         return true;
     }
 
-    private static string GetBackingFieldName(string graphQlFieldName, bool requiresRawName) =>
-        requiresRawName
-            ? $"_{graphQlFieldName}"
-            : $"_{NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(graphQlFieldName))}";
+    private static string GetBackingFieldName(string propertyName, bool requiresRawName) =>
+        $"_{(requiresRawName ? propertyName : NamingHelper.LowerFirst(propertyName))}";
 
     private void GenerateDataClassBody(ObjectGenerationContext objectContext, IReadOnlyList<FieldGenerationInfo> fieldsToGenerate, GenerationContext context, bool isInterfaceMember)
     {
@@ -390,7 +380,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write("    private ");
                 writer.Write(context.GetDataPropertyType(type, fieldInfo.Field).NetTypeName);
                 writer.Write(' ');
-                writer.Write(GetBackingFieldName(fieldInfo.Field.Name, fieldInfo.RequiresRawName));
+                writer.Write(GetBackingFieldName(fieldInfo.CSharpName, fieldInfo.RequiresRawName));
                 writer.WriteLine(";");
             }
 
@@ -405,11 +395,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                     Member = fieldInfo.Field,
                     OwnerType = fieldInfo.OwnerType,
                     PropertyName = fieldInfo.CSharpName,
+                    BackingFieldName = GetBackingFieldName(fieldInfo.CSharpName, fieldInfo.RequiresRawName),
                     RequiresNew = fieldInfo.RequiresNew,
                     IsDeprecated = fieldInfo.Field.IsDeprecated,
-                    DeprecationReason = fieldInfo.Field.DeprecationReason,
-                    DecorateWithJsonPropertyAttribute = true,
-                    RequiresRawName = fieldInfo.RequiresRawName
+                    DeprecationReason = fieldInfo.Field.DeprecationReason
                 },
                 (_, propertyGenerationContext) => context.OnDataPropertyGeneration(propertyGenerationContext),
                 context);
@@ -419,40 +408,36 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
     {
         var writer = context.Writer;
         var indentation = GetIndentation(context.IndentationSize);
-        var propertyContexts = new Dictionary<string, DataPropertyContext>();
+        var propertyNames = new HashSet<string>();
+        var propertyContexts = new List<DataPropertyContext>();
         var isRichMode = _configuration.InputObjectMode is InputObjectMode.Rich;
 
         foreach (var member in members)
         {
-            var fieldName = GetBackingFieldName(member.Name, false);
-            var originalFieldName = fieldName;
-            var collidingNameExtendingIndex = 1;
-            while (propertyContexts.ContainsKey(fieldName))
-                fieldName = $"{originalFieldName}{++collidingNameExtendingIndex}";
+            var csharpName = NamingHelper.ToCSharpIdentifier(member.Name);
+            var propertyName = csharpName;
+            var counter = 1;
+            while (!propertyNames.Add(propertyName))
+                propertyName = $"{csharpName}{++counter}";
 
-            var propertyName = NamingHelper.ToCSharpIdentifier(member.Name);
-            if (collidingNameExtendingIndex > 1)
-                propertyName = $"{propertyName}{collidingNameExtendingIndex}";
+            var backingFieldName = GetBackingFieldName(propertyName, false);
 
             propertyContexts.Add(
-                fieldName,
                 new DataPropertyContext
                 {
                     Member = member,
                     OwnerType = objectContext.GraphQlType,
                     PropertyName = propertyName,
-                    RequiresNew = false,
+                    BackingFieldName = backingFieldName,
                     IsDeprecated = member.IsDeprecated,
-                    DeprecationReason = member.DeprecationReason,
-                    DecorateWithJsonPropertyAttribute = true,
-                    RequiresRawName = false
+                    DeprecationReason = member.DeprecationReason
                 });
 
             if (isRichMode)
             {
                 writer.Write(indentation);
                 writer.Write("    private InputPropertyInfo ");
-                writer.Write(fieldName);
+                writer.Write(backingFieldName);
                 writer.WriteLine(";");
             }
         }
@@ -460,10 +445,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         if (isRichMode)
             writer.WriteLine();
 
-        foreach (var kvp in propertyContexts)
+        foreach (var propertyContext in propertyContexts)
             GenerateDataProperty(
                 objectContext,
-                kvp.Value,
+                propertyContext,
                 (fieldTypeDescription, propertyGenerationContext) =>
                 {
                     if (isRichMode)
@@ -477,11 +462,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                         writer.WriteLine("    {");
                         writer.Write(indentation);
                         writer.Write("        ");
-                        writer.WriteLine(_configuration.CSharpVersion.BuildGetter($"({propertyGenerationContext.PropertyCSharpTypeName}){kvp.Key}.Value"));
+                        writer.WriteLine(_configuration.CSharpVersion.BuildGetter($"({propertyGenerationContext.PropertyCSharpTypeName}){propertyContext.BackingFieldName}.Value"));
                         writer.Write(indentation);
                         writer.Write("        ");
                         writer.Write(propertyGenerationContext.SetterAccessibility.ToSetterAccessibilityPrefix());
-                        writer.WriteLine(_configuration.CSharpVersion.BuildSetter($"{kvp.Key} = {BuildNewInputPropertyInfo(kvp.Value, fieldTypeDescription, "value")}"));
+                        writer.WriteLine(_configuration.CSharpVersion.BuildSetter($"{propertyContext.BackingFieldName} = {BuildNewInputPropertyInfo(propertyContext, fieldTypeDescription, "value")}"));
                         writer.Write(indentation);
                         writer.WriteLine("    }");
                     }
@@ -497,7 +482,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.Write(indentation);
         writer.WriteLine("    {");
 
-        foreach (var kvp in propertyContexts)
+        foreach (var propertyContext in propertyContexts)
         {
             writer.Write(indentation);
             writer.Write("        ");
@@ -505,28 +490,28 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             if (isRichMode)
             {
                 writer.Write("if (");
-                writer.Write(kvp.Key);
+                writer.Write(propertyContext.BackingFieldName);
                 writer.Write(".Name != null) yield return ");
-                writer.Write(kvp.Key);
+                writer.Write(propertyContext.BackingFieldName);
                 writer.WriteLine(";");
             }
             else
             {
-                var propertyTypeDescription = context.GetDataPropertyType(kvp.Value.OwnerType, kvp.Value.Member);
+                var propertyTypeDescription = context.GetDataPropertyType(propertyContext.OwnerType, propertyContext.Member);
                 var canBeNull =
                     propertyTypeDescription.IsReferenceType ||
-                    kvp.Value.Member.Type.Kind is not GraphQlTypeKind.NonNull ||
+                    propertyContext.Member.Type.Kind is not GraphQlTypeKind.NonNull ||
                     _configuration.DataClassMemberNullability is DataClassMemberNullability.AlwaysNullable;
 
                 if (canBeNull)
                 {
                     writer.Write("if (");
-                    writer.Write(kvp.Value.PropertyName);
+                    writer.Write(propertyContext.PropertyName);
                     writer.Write(" != null) ");
                 }
 
                 writer.Write("yield return ");
-                writer.Write(BuildNewInputPropertyInfo(kvp.Value, propertyTypeDescription, kvp.Value.PropertyName));
+                writer.Write(BuildNewInputPropertyInfo(propertyContext, propertyTypeDescription, propertyContext.PropertyName));
                 writer.WriteLine(";");
             }
         }
@@ -652,7 +637,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 member,
                 propertyTypeName,
                 propertyContext.PropertyName,
-                GetBackingFieldName(member.Name, propertyContext.RequiresRawName));
+                propertyContext.BackingFieldName);
 
         context.BeforeDataPropertyGeneration(propertyGenerationContext);
 
@@ -665,28 +650,21 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         if (propertyContext.IsDeprecated)
             WriteObsoleteAttribute(writer, propertyContext.DeprecationReason, indentation);
 
-        var decorateWithJsonPropertyAttribute = propertyContext.DecorateWithJsonPropertyAttribute;
-        if (decorateWithJsonPropertyAttribute)
-        {
-            decorateWithJsonPropertyAttribute =
-                _configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.Always ||
-                !String.Equals(
-                    member.Name,
-                    propertyContext.PropertyName.TrimStart('@'),
-                    _configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.CaseInsensitive ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-
-            if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.Never or JsonPropertyGenerationOption.UseDefaultAlias)
-                decorateWithJsonPropertyAttribute = false;
-        }
+        var decorateWithJsonPropertyAttribute =
+            _configuration.JsonPropertyGeneration switch
+            {
+                JsonPropertyGenerationOption.Always => true,
+                JsonPropertyGenerationOption.CaseInsensitive => !String.Equals(member.Name, propertyContext.PropertyName, StringComparison.OrdinalIgnoreCase),
+                JsonPropertyGenerationOption.CaseSensitive => member.Name != propertyContext.PropertyName,
+                _ => false
+            };
 
         var isInterface = ownerGraphQlType.Kind is GraphQlTypeKind.Interface;
         var requiresExplicitInterfaceImplementation = ownerGraphQlType != propertyContext.OwnerType && !isInterface;
         var isInterfaceMember = isInterface || requiresExplicitInterfaceImplementation;
         var fieldType = member.Type.UnwrapIfNonNull();
         var isGraphQlInterfaceJsonConverterRequired =
-            !requiresExplicitInterfaceImplementation &&
-            (fieldType.Kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union ||
-             fieldType.Kind is GraphQlTypeKind.List && UnwrapListItemType(fieldType, false, false, out _).UnwrapIfNonNull().Kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union);
+            !requiresExplicitInterfaceImplementation && UnwrapIfNotNullOrList(fieldType).Kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union;
 
         var isJsonPropertyAttributeNeeded = !isInterfaceMember && decorateWithJsonPropertyAttribute;
         var isPreprocessorDirectiveDisableNewtonsoftJsonRequired = isJsonPropertyAttributeNeeded || isGraphQlInterfaceJsonConverterRequired || isOwnerInputObjectInRichMode;
@@ -856,9 +834,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             {
                 var comma = i == fields.Count - 1 ? null : ",";
                 var field = fields[i].Field;
-                var fieldType = field.Type.UnwrapIfNonNull();
-                var isList = fieldType.Kind == GraphQlTypeKind.List;
-                var isComplex = isList || fieldType.Kind.IsComplex();
+                var fieldType = UnwrapIfNotNullOrList(field.Type);
+                var isList = field.Type.UnwrapIfNonNull().Kind is GraphQlTypeKind.List;
 
                 writer.Write(fieldMetadataIndentation);
                 writer.Write("        ");
@@ -878,31 +855,21 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 if (field.IsDeprecated)
                     writer.Write(", IsDeprecated = true");
 
-                var requiresParameters = ResolveParameterDefinitions(context, graphQlType, field.Args).Any(a => !a.IsNullable);
+                var requiresParameters = GetArgumentsToGenerate(context, field.Args).Any(a => a.Type.Kind is GraphQlTypeKind.NonNull);
                 if (requiresParameters)
                     writer.Write(", RequiresParameters = true");
 
-                if (isComplex)
-                {
+                if (isList || fieldType.Kind.IsComplex())
                     writer.Write(", IsComplex = true");
 
-                    if (isList)
-                    {
-                        var itemType = UnwrapListItemType(fieldType, false, false, out _)?.UnwrapIfNonNull();
-                        fieldType = itemType ?? throw ListItemTypeResolutionFailedException(graphQlType.Name, field.Name);
-                    }
-
-                    if (fieldType.Kind != GraphQlTypeKind.Scalar && fieldType.Kind != GraphQlTypeKind.Enum && fieldType.Kind != GraphQlTypeKind.List)
-                    {
-                        var fieldTypeName = fieldType.Name ?? throw FieldTypeResolutionFailedException(graphQlType.Name, field.Name, null);
-                        fieldTypeName = context.GetCSharpClassName(fieldTypeName, false);
-                        writer.Write(", QueryBuilderType = typeof(");
-                        writer.Write(_configuration.ClassPrefix);
-                        writer.Write(fieldTypeName);
-                        writer.Write("QueryBuilder");
-                        writer.Write(_configuration.ClassSuffix);
-                        writer.Write(")");
-                    }
+                if (fieldType.Kind.IsComplex())
+                {
+                    writer.Write(", QueryBuilderType = typeof(");
+                    writer.Write(_configuration.ClassPrefix);
+                    writer.Write(context.GetCSharpClassName(fieldType.Name, false));
+                    writer.Write("QueryBuilder");
+                    writer.Write(_configuration.ClassSuffix);
+                    writer.Write(")");
                 }
 
                 writer.Write(" }");
@@ -1233,12 +1200,9 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private IReadOnlyList<QueryBuilderParameterDefinition> ResolveParameterDefinitions(GenerationContext context, GraphQlTypeBase type, IEnumerable<GraphQlArgument> graphQlArguments)
     {
-        if (graphQlArguments is null)
-            return [];
-
         var parameterDefinitions = new List<QueryBuilderParameterDefinition>();
         var parameterNames = new HashSet<string>();
-        foreach (var argument in graphQlArguments.Where(a => context.FilterIfDeprecated(a) && IsCompatibleArgument(a.Type)))
+        foreach (var argument in GetArgumentsToGenerate(context, graphQlArguments))
         {
             var argumentName = NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(argument.Name));
             var netParameterName = argumentName;
@@ -1250,30 +1214,18 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         }
 
         return parameterDefinitions;
-
-        static bool IsCompatibleArgument(GraphQlFieldType argumentType)
-        {
-            argumentType = argumentType.UnwrapIfNonNull();
-            return
-                argumentType.Kind switch
-                {
-                    GraphQlTypeKind.Scalar => true,
-                    GraphQlTypeKind.Enum => true,
-                    GraphQlTypeKind.InputObject => true,
-                    GraphQlTypeKind.List => IsCompatibleArgument(argumentType.OfType),
-                    _ => false
-                };
-        }
     }
 
-    internal static GraphQlFieldType UnwrapIfNotNullOrList(GraphQlFieldType type)
+    private static IEnumerable<GraphQlArgument> GetArgumentsToGenerate(GenerationContext context, IEnumerable<GraphQlArgument> arguments)
     {
-        var fieldType = type.UnwrapIfNonNull();
-        if (fieldType.Kind is GraphQlTypeKind.List)
-            fieldType = UnwrapListItemType(fieldType, false, false, out _);
+        return arguments?.Where(a => context.FilterIfDeprecated(a) && IsCompatibleArgument(a.Type)) ?? [];
 
-        return fieldType.UnwrapIfNonNull();
+        static bool IsCompatibleArgument(GraphQlFieldType argumentType) =>
+            UnwrapIfNotNullOrList(argumentType).Kind is GraphQlTypeKind.Scalar or GraphQlTypeKind.Enum or GraphQlTypeKind.InputObject;
     }
+
+    internal static GraphQlFieldType UnwrapIfNotNullOrList(GraphQlFieldType type) =>
+        type?.Kind is GraphQlTypeKind.NonNull or GraphQlTypeKind.List ? UnwrapIfNotNullOrList(type.OfType) : type;
 
     internal static GraphQlFieldType UnwrapListItemType(GraphQlFieldType type, bool nullableReferencesEnabled, bool isCovarianceRequired, out string netCollectionOpenType)
     {
@@ -1469,7 +1421,6 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             new QueryBuilderParameterDefinition
             {
                 Argument = argument,
-                IsNullable = !isArgumentNotNull,
                 NetParameterName = netParameterName,
                 NetParameterDefinitionClause = argumentDefinition,
                 FormatMask = argumentTypeDescription.FormatMask
@@ -1778,7 +1729,6 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private record struct QueryBuilderParameterDefinition(
         GraphQlArgument Argument,
-        bool IsNullable,
         string NetParameterName,
         string NetParameterDefinitionClause,
         string FormatMask);
@@ -1787,11 +1737,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         IGraphQlMember Member,
         GraphQlTypeBase OwnerType,
         string PropertyName,
+        string BackingFieldName,
         bool RequiresNew,
         bool IsDeprecated,
-        string DeprecationReason,
-        bool DecorateWithJsonPropertyAttribute,
-        bool RequiresRawName);
+        string DeprecationReason);
 
     private delegate void WriteDataClassPropertyBodyDelegate(ScalarFieldTypeDescription netType, PropertyGenerationContext propertyGenerationContext);
 }

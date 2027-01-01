@@ -1189,7 +1189,7 @@
               "deprecationReason": null
             },
             {
-              "name": "COLLISIONS",
+              "name": "Collisions",
               "description": null,
               "args": [],
               "type": {
@@ -1660,6 +1660,39 @@
           "possibleTypes": null
         },
         {
+          "kind": "SCALAR",
+          "name": "CollisionData2",
+          "description": null,
+          "fields": null,
+          "inputFields": null,
+          "interfaces": null,
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "OBJECT",
+          "name": "CollisionData_",
+          "description": null,
+          "fields": [
+            {
+              "name": "collisionData",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
           "kind": "OBJECT",
           "name": "CollisionData",
           "description": null,
@@ -1862,6 +1895,14 @@
                     "ofType": null
                   },
                   "defaultValue": null
+                },
+                {
+                  "name": "deprecated_argument",
+                  "description": null,
+                  "type": { "kind": "NON_NULL", "name": null, "ofType": { "kind": "SCALAR", "name": "Boolean", "ofType": null } },
+                  "defaultValue": "true",
+                  "isDeprecated": true,
+                  "deprecationReason": null
                 }
               ],
               "type": {

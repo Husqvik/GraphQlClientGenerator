@@ -655,7 +655,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         formattingType.ShouldNotBeNull();
 
         var query = BuildQuery(rootQueryBuilderInstance);
-        query.ShouldBe("query{scalarValue,simpleObject{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},objectWithOnlyDeprecatedFields{id},union{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on ConcreteType4{concreteType4Field{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue},...on TypeWithOnlyDeprecatedFields{id}}},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},...on TypeWithOnlyDeprecatedFields{id}},underscore_named_field{underscore_named_field_enum,underscore_named_field_enum_collection},nestedLists,_,COLLISIONS,collisions}");
+        query.ShouldBe("query{scalarValue,simpleObject{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},objectWithOnlyDeprecatedFields{id},union{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on ConcreteType4{concreteType4Field{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue},...on TypeWithOnlyDeprecatedFields{id}}},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},...on TypeWithOnlyDeprecatedFields{id}},underscore_named_field{underscore_named_field_enum,underscore_named_field_enum_collection},nestedLists,_,Collisions,collisions}");
 
         var unionQueryBuilder = Activator.CreateInstance(Type.GetType($"{assemblyName}.UnionTypeQueryBuilder, {assemblyName}").ShouldNotBeNull());
         WithAllFields(unionQueryBuilder);
@@ -904,7 +904,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Fact]
     public void SystemTextJsonSerialization()
     {
-        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, ScalarFieldTypeMappingProvider = TestFormatMaskScalarFieldTypeMappingProvider.Instance };
+        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, PropertyGeneration = PropertyGenerationOption.BackingField, ScalarFieldTypeMappingProvider = TestFormatMaskScalarFieldTypeMappingProvider.Instance };
 
         var schema = DeserializeTestSchema("TestSchemaWithUnions");
         var stringBuilder = new StringBuilder();
