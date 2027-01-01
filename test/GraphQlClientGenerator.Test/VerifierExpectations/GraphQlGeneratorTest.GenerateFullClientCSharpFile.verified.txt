@@ -536,10 +536,8 @@ namespace GraphQlGenerator.Test
                     case global::Newtonsoft.Json.Linq.JTokenType.Integer:
                     case global::Newtonsoft.Json.Linq.JTokenType.Float:
                     case global::Newtonsoft.Json.Linq.JTokenType.Boolean:
-                        return GraphQlQueryHelper.BuildArgumentValue(jValue.Value, null, context.Options, context.Level);
-    
                     case global::Newtonsoft.Json.Linq.JTokenType.String:
-                        return $"\"{GraphQlQueryHelper.EscapeGraphQlStringValue((string)jValue.Value)}\"";
+                        return GraphQlQueryHelper.BuildArgumentValue(jValue.Value, null, context.Options, context.Level);
     
                     default:
                         return jValue.ToString(global::Newtonsoft.Json.Formatting.None);

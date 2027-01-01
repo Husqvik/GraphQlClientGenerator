@@ -1039,7 +1039,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var dictionary = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(argumentJson);
         var expandoObject = JsonConvert.DeserializeObject<System.Dynamic.ExpandoObject>(argumentJson, new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
         var anonymousObject = new { rootProperty1 = "root \"quoted\" value", rootProperty2 = 123.456, rootProperty3 = true, rootProperty4 = (object)null, rootProperty5 = new { nestedProperty = new[] { new { itemProperty = 987 } } }, rootProperty6 = new object[] { "item1", 2 }, rootProperty7 = "2027-01-31T10:00:00.123Z" };
-        foreach (var argument in new object[] { jsonDocument, jsonNode, JObject.Parse(argumentJson), dictionary, expandoObject, anonymousObject })
+        foreach (var argument in new object[] { jsonDocument, jsonNode, new JObject(JObject.Parse(argumentJson)) { ["rootProperty4"] = (string)null }, dictionary, expandoObject, anonymousObject })
         {
             withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, argument, netParameterType: typeof(object))]);
             BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery, argument.GetType().Name);
