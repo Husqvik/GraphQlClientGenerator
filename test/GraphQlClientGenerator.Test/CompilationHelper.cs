@@ -1,13 +1,16 @@
-﻿using System.ComponentModel;
-using System.Reflection;
-using System.Runtime.Serialization;
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace GraphQlClientGenerator.Test;
 
 internal static class CompilationHelper
 {
+    private static readonly MetadataReference[] References =
+        ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? throw new InvalidOperationException("TRUSTED_PLATFORM_ASSEMBLIES not set"))
+        .Split(Path.PathSeparator)
+        .Select(path => MetadataReference.CreateFromFile(path))
+        .ToArray();
+
     public static CSharpCompilation CreateCompilation(string sourceCode, string assemblyName, NullableContextOptions nullableContextOptions = NullableContextOptions.Disable)
     {
         var syntaxTree =
@@ -34,48 +37,6 @@ internal static class CompilationHelper
                         { "CS1701", ReportDiagnostic.Suppress }
                     });
 
-        var systemReference = MetadataReference.CreateFromFile(typeof(DateTimeOffset).Assembly.Location);
-        var systemObjectModelReference = MetadataReference.CreateFromFile(Assembly.Load("System.ObjectModel").Location);
-        var systemTextRegularExpressionsReference = MetadataReference.CreateFromFile(Assembly.Load("System.Text.RegularExpressions").Location);
-        var systemRuntimeReference = MetadataReference.CreateFromFile(Assembly.Load("System.Runtime").Location);
-        var systemCollectionsReference = MetadataReference.CreateFromFile(Assembly.Load("System.Collections").Location);
-        var systemGlobalizationReference = MetadataReference.CreateFromFile(Assembly.Load("System.Globalization").Location);
-        var systemRuntimeExtensionsReference = MetadataReference.CreateFromFile(Assembly.Load("System.Runtime.Extensions").Location);
-        var netStandardReference = MetadataReference.CreateFromFile(Assembly.Load("netstandard").Location);
-        var linqReference = MetadataReference.CreateFromFile(Assembly.Load("System.Linq").Location);
-        var linqExpressionsReference = MetadataReference.CreateFromFile(Assembly.Load("System.Linq.Expressions").Location);
-        var systemDynamicRuntimeReference = MetadataReference.CreateFromFile(Assembly.Load("System.Dynamic.Runtime").Location);
-        var systemIoReference = MetadataReference.CreateFromFile(Assembly.Load("System.IO").Location);
-        var jsonNetReference = MetadataReference.CreateFromFile(Assembly.Load("Newtonsoft.Json").Location);
-        var systemTextJsonReference = MetadataReference.CreateFromFile(Assembly.Load("System.Text.Json").Location);
-        var runtimeSerializationReference = MetadataReference.CreateFromFile(typeof(EnumMemberAttribute).Assembly.Location);
-        var componentModelReference = MetadataReference.CreateFromFile(typeof(DescriptionAttribute).Assembly.Location);
-        var componentModelTypeConverterReference = MetadataReference.CreateFromFile(Assembly.Load("System.ComponentModel.TypeConverter").Location);
-
-        return
-            CSharpCompilation.Create(
-                assemblyName,
-                [syntaxTree],
-                [
-                    systemReference,
-                    systemIoReference,
-                    systemDynamicRuntimeReference,
-                    runtimeSerializationReference,
-                    systemObjectModelReference,
-                    systemTextRegularExpressionsReference,
-                    componentModelReference,
-                    componentModelTypeConverterReference,
-                    systemRuntimeReference,
-                    systemRuntimeExtensionsReference,
-                    systemCollectionsReference,
-                    systemGlobalizationReference,
-                    jsonNetReference,
-                    systemTextJsonReference,
-                    linqReference,
-                    linqExpressionsReference,
-                    netStandardReference
-                ],
-                compilationOptions);
-
+        return CSharpCompilation.Create(assemblyName, [syntaxTree], References, compilationOptions);
     }
 }
