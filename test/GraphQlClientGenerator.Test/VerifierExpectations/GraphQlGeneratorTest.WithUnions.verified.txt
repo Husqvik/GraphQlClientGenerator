@@ -84,6 +84,13 @@ public class SkipDirective : GraphQlDirective
     }
 }
 
+public class FragmentDirectiveDirective : GraphQlDirective
+{
+    public FragmentDirectiveDirective() : base("fragment_directive")
+    {
+    }
+}
+
 public class CustomDirectiveDirective : GraphQlDirective
 {
     public CustomDirectiveDirective(QueryBuilderParameter<DateTimeOffset?>? directiveParameter = null) : base("custom_directive")
@@ -156,15 +163,15 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
 
-    public UnionTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public UnionTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public UnionTypeQueryBuilder WithConcreteType2Fragment(ConcreteType2QueryBuilder concreteType2QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType2QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public UnionTypeQueryBuilder WithConcreteType2Fragment(ConcreteType2QueryBuilder concreteType2QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType2QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public UnionTypeQueryBuilder WithConcreteType3Fragment(ConcreteType3QueryBuilder concreteType3QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType3QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public UnionTypeQueryBuilder WithConcreteType3Fragment(ConcreteType3QueryBuilder concreteType3QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType3QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public UnionTypeQueryBuilder WithConcreteType4Fragment(ConcreteType4QueryBuilder concreteType4QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType4QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public UnionTypeQueryBuilder WithConcreteType4Fragment(ConcreteType4QueryBuilder concreteType4QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType4QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public UnionTypeQueryBuilder WithSimpleObjectTypeFragment(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public UnionTypeQueryBuilder WithSimpleObjectTypeFragment(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryBuilder>
@@ -184,11 +191,11 @@ public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryB
 
     public NamedTypeQueryBuilder ExceptName() => ExceptField("name", "Name");
 
-    public NamedTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public NamedTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public NamedTypeQueryBuilder WithConcreteType2Fragment(ConcreteType2QueryBuilder concreteType2QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType2QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public NamedTypeQueryBuilder WithConcreteType2Fragment(ConcreteType2QueryBuilder concreteType2QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType2QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 
-    public NamedTypeQueryBuilder WithConcreteType3Fragment(ConcreteType3QueryBuilder concreteType3QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType3QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public NamedTypeQueryBuilder WithConcreteType3Fragment(ConcreteType3QueryBuilder concreteType3QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType3QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNameQueryBuilder>
@@ -208,7 +215,7 @@ public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNa
 
     public OtherWithNameQueryBuilder ExceptName() => ExceptField("name", "Name");
 
-    public OtherWithNameQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public OtherWithNameQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBuilder>
@@ -233,7 +240,7 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
 
     public BaseTypeQueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
-    public BaseTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public BaseTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccessorQueryBuilder>
@@ -253,7 +260,7 @@ public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccess
 
     public ValueAccessorQueryBuilder ExceptValue() => ExceptField("value", "Value");
 
-    public ValueAccessorQueryBuilder WithValueAccessorObjectFragment(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public ValueAccessorQueryBuilder WithValueAccessorObjectFragment(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class ValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<ValueAccessorObjectQueryBuilder>
@@ -299,7 +306,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
 
     public WithValueAccessorQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 
-    public WithValueAccessorQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public WithValueAccessorQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<WithValueAccessorObjectQueryBuilder>
@@ -329,7 +336,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
 
     public WithValueAccessorObjectQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 
-    public WithValueAccessorObjectQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public WithValueAccessorObjectQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteType1QueryBuilder>
@@ -603,7 +610,7 @@ public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQ
 
     public WithUnderscoreNamedFieldEnumCollectionQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection", "UnderscoreNamedFieldEnumCollection");
 
-    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedClassFragment(UnderscoreNamedClassQueryBuilder underscoreNamedClassQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(underscoreNamedClassQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedClassFragment(UnderscoreNamedClassQueryBuilder underscoreNamedClassQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, FragmentDirectiveDirective? fragmentDirective = null) => WithFragment(underscoreNamedClassQueryBuilder, new GraphQlDirective?[] { include, skip, fragmentDirective });
 }
 
 public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<UnderscoreNamedClassQueryBuilder>

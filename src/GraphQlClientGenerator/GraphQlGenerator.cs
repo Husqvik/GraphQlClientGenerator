@@ -1059,7 +1059,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
                 WriteAliasParameter();
 
-                var fieldDirectiveParameterNameList = WriteDirectiveParameterList(context, parameterDefinitions);
+                var fieldDirectiveParameterNameList = WriteDirectiveParameterList(context, GraphQlDirectiveLocation.Field, parameterDefinitions, aliasParameterName);
 
                 writer.Write(")");
 
@@ -1126,7 +1126,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                     WriteAliasParameter();
                 }
 
-                var fieldDirectiveParameterNameList = WriteDirectiveParameterList(context, parameterDefinitions);
+                var location = isFragment ? GraphQlDirectiveLocation.InlineFragment : GraphQlDirectiveLocation.Field;
+                var fieldDirectiveParameterNameList = WriteDirectiveParameterList(context, location, parameterDefinitions, aliasParameterName);
 
                 writer.Write(")");
 
@@ -1321,34 +1322,35 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         return type;
     }
 
-    private string WriteDirectiveParameterList(GenerationContext context, IEnumerable<QueryBuilderParameterDefinition> argumentDefinitions)
+    private string WriteDirectiveParameterList(GenerationContext context, GraphQlDirectiveLocation location, IEnumerable<QueryBuilderParameterDefinition> argumentDefinitions, string aliasParameterName)
     {
-        var argumentNames = new HashSet<string>(argumentDefinitions.Select(ad => ad.NetParameterName));
+        var parameterNames = new HashSet<string>(argumentDefinitions.Select(ad => ad.NetParameterName.TrimStart('@'))) { aliasParameterName };
         var directiveParameterNames = new List<string>();
 
-        foreach (var directive in context.Directives.Where(d => d.Locations.Contains(GraphQlDirectiveLocation.Field)))
+        foreach (var directive in context.Directives.Where(d => d.Locations.Contains(location)))
         {
             var csharpDirectiveName = NamingHelper.ToCSharpIdentifier(directive.Name);
             var directiveClassName = $"{csharpDirectiveName}Directive";
             var directiveParameterName = NamingHelper.LowerFirst(csharpDirectiveName);
 
-            if (argumentNames.Contains(directiveParameterName))
+            if (parameterNames.Contains(directiveParameterName))
             {
                 directiveParameterName += "Directive";
 
-                if (argumentNames.Contains(directiveParameterName))
+                if (parameterNames.Contains(directiveParameterName))
                 {
                     directiveParameterName += "Value";
 
                     var parameterCounter = 0;
                     var directiveParameterNameWithCounter = directiveParameterName;
-                    while (argumentNames.Contains(directiveParameterNameWithCounter))
+                    while (parameterNames.Contains(directiveParameterNameWithCounter))
                         directiveParameterNameWithCounter = directiveParameterName + ++parameterCounter;
 
                     directiveParameterName = directiveParameterNameWithCounter;
                 }
             }
 
+            directiveParameterName = CSharpHelper.EnsureCSharpQuoting(directiveParameterName);
             directiveParameterNames.Add(directiveParameterName);
 
             var writer = context.Writer;
@@ -1628,6 +1630,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
     [
         GraphQlDirectiveLocation.Object,
         GraphQlDirectiveLocation.Field,
+        GraphQlDirectiveLocation.InlineFragment,
         GraphQlDirectiveLocation.Query,
         GraphQlDirectiveLocation.Mutation,
         GraphQlDirectiveLocation.Subscription

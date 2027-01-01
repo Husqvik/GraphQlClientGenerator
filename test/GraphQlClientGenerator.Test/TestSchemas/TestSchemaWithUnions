@@ -2898,11 +2898,15 @@
           ]
         },
         {
+          "name": "fragment_directive",
+          "locations": [ "INLINE_FRAGMENT" ],
+          "args": []
+        },
+        {
           "name": "custom_directive",
           "locations": [
             "FIELD",
-            "FRAGMENT_SPREAD",
-            "INLINE_FRAGMENT"
+            "FRAGMENT_SPREAD"
           ],
           "args": [
             {

@@ -1037,6 +1037,16 @@
           ]
         },
         {
+          "name": "alias",
+          "locations": [ "FIELD" ],
+          "args": []
+        },
+        {
+          "name": "internal",
+          "locations": [ "FIELD" ],
+          "args": []
+        },
+        {
           "name": "deprecated",
           "description": "Marks an element of a GraphQL schema as no longer supported.",
           "locations": [
