@@ -52,11 +52,6 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
                 _ => ("object", true, null)
             };
 
-        return
-            new ScalarFieldTypeDescription
-            {
-                NetTypeName = GenerationContext.GetNullableNetTypeName(context, netType, isReference),
-                FormatMask = formatMask
-            };
+        return GenerationContext.NullableNetTypeDescription(context, netType, isReference) with { FormatMask = formatMask };
     }
 }

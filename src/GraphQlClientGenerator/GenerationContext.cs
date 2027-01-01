@@ -436,8 +436,8 @@ public abstract class GenerationContext
         return typeDescription with { NetTypeName = typeDescription.NetTypeName.Replace(" ", null).Replace("\t", null) };
     }
 
-    private static ScalarFieldTypeDescription NullableNetTypeDescription(ScalarFieldTypeProviderContext context, string netType, bool isReferenceType = false) =>
-        ScalarFieldTypeDescription.FromNetTypeName(GetNullableNetTypeName(context, netType, isReferenceType));
+    internal static ScalarFieldTypeDescription NullableNetTypeDescription(ScalarFieldTypeProviderContext context, string netType, bool isReferenceType = false) =>
+        new() { NetTypeName = GetNullableNetTypeName(context, netType, isReferenceType), IsReferenceType = isReferenceType };
 
     public static string GetNullableNetTypeName(ScalarFieldTypeProviderContext context, string netType, bool isReferenceType)
     {
@@ -661,6 +661,7 @@ public enum ClientComponentType
 public struct ScalarFieldTypeDescription
 {
     public string NetTypeName { get; set; }
+    public bool IsReferenceType { get; set; }
     public string FormatMask { get; set; }
 
     public static ScalarFieldTypeDescription FromNetTypeName(string netTypeName) => new() { NetTypeName = netTypeName };

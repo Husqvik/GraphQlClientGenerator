@@ -68,13 +68,14 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
     public void SourceGenerationWithOneClassPerFile()
     {
         var options = SetupGeneratorOptions(OutputType.OneClassPerFile, true, null);
+        options["build_property.GraphQlClientGenerator_InputObjectMode"] = nameof(InputObjectMode.Poco);
         options["build_property.GraphQlClientGenerator_BooleanTypeMapping"] = "Bolean";
         var result = RunGenerator(options, null, NullableContextOptions.Disable);
         result.Diagnostics.Single(d => d.Severity is DiagnosticSeverity.Error).GetMessage().ShouldBe("\"GraphQlClientGenerator_BooleanTypeMapping\" value \"Bolean\" is not valid; allowed values: Boolean, Custom");
         result.GeneratedSources.Length.ShouldBe(70);
         var fileSizes = result.GeneratedSources.Where(s => s.HintName != "BaseClasses.cs").Select(s => s.SourceText.ToString().ReplaceLineEndings().Length).ToArray();
         fileSizes.ShouldBe(
-            [3999, 821, 655, 868, 1481, 562, 697, 1003, 616, 634, 1366, 2772, 10519, 3295, 4417, 1298, 3720, 3460, 3540, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 3929, 1712, 1499, 1759, 8645, 2718, 8561, 2877, 726, 2104, 7285, 2788, 4147, 1097, 3651, 2960, 1968, 2657, 1350, 4849, 786, 1083, 1345, 5109, 3661, 947, 1341, 4703, 2977, 945, 787, 1669, 1218, 991, 797, 10417]);
+            [3999, 821, 655, 868, 1481, 562, 697, 1003, 616, 634, 1366, 2772, 10519, 3295, 4417, 1298, 3720, 3460, 3540, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 3929, 1712, 1499, 1759, 8645, 1585, 4812, 1654, 726, 2104, 7285, 2788, 4147, 1097, 3651, 2960, 1968, 2657, 1350, 4849, 786, 1083, 1345, 5109, 3661, 947, 1341, 4703, 2977, 945, 787, 1669, 1218, 991, 797, 10417]);
 
         options["build_property.GraphQlClientGenerator_IgnoreServiceUrlCertificateErrors"] =
             options["build_property.GraphQlClientGenerator_IncludeDeprecatedFields"] =
@@ -142,6 +143,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
 
         var result = driver.RunGenerators(compilation).RunGenerators(compilation.Clone()).GetRunResult().Results.ShouldHaveSingleItem();
         result.TrackedOutputSteps.Values.SelectMany(s => s).SelectMany(s => s.Outputs).ShouldAllBe(o => o.Reason == IncrementalStepRunReason.Cached);
+        compilation.AddSyntaxTrees(result.GeneratedSources.Select(s => s.SyntaxTree)).GetDiagnostics().Where(d => d.Severity >= DiagnosticSeverity.Warning).ShouldBeEmpty();
         return result;
     }
 

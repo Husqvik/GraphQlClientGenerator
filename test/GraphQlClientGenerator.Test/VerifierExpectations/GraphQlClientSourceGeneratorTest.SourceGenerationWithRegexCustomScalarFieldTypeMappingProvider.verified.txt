@@ -1486,7 +1486,7 @@ namespace SourceGenerator.TestProject
     }
     #endregion
 
-    #nullable enable
+    #nullable enable annotations
     #region directives
     /// <summary>
     /// Directs the executor to include this field or fragment only when the `if` argument is true.
@@ -2824,7 +2824,7 @@ namespace SourceGenerator.TestProject
         {
             if (HomeId != null) yield return new() { Name = "homeId", Value = HomeId };
             if (Time != null) yield return new() { Name = "time", Value = Time };
-            if (Reading != null) yield return new() { Name = "reading", Value = Reading };
+            yield return new() { Name = "reading", Value = Reading };
         }
     }
 

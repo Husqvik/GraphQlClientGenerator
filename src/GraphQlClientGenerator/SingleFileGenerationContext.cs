@@ -149,7 +149,7 @@ public class SingleFileGenerationContext(GraphQlSchema schema, TextWriter writer
         if (_isNullableReferenceScopeEnabled || !Configuration.EnableNullableReferences)
             return;
 
-        WriteLine("#nullable enable");
+        WriteLine("#nullable enable annotations");
         _isNullableReferenceScopeEnabled = true;
     }
 

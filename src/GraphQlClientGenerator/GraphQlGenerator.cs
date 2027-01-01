@@ -511,10 +511,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         foreach (var kvp in propertyContexts)
         {
             writer.Write(indentation);
-            writer.Write("        if (");
+            writer.Write("        ");
 
             if (isRichMode)
             {
+                writer.Write("if (");
                 writer.Write(kvp.Key);
                 writer.Write(".Name != null) yield return ");
                 writer.Write(kvp.Key);
@@ -523,8 +524,19 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             else
             {
                 var propertyTypeDescription = context.GetDataPropertyType(kvp.Value.OwnerType, kvp.Value.Member);
-                writer.Write(kvp.Value.PropertyName);
-                writer.Write(" != null) yield return ");
+                var canBeNull =
+                    propertyTypeDescription.IsReferenceType ||
+                    kvp.Value.Member.Type.Kind is not GraphQlTypeKind.NonNull ||
+                    _configuration.DataClassMemberNullability is DataClassMemberNullability.AlwaysNullable;
+
+                if (canBeNull)
+                {
+                    writer.Write("if (");
+                    writer.Write(kvp.Value.PropertyName);
+                    writer.Write(" != null) ");
+                }
+
+                writer.Write("yield return ");
                 writer.Write(BuildNewInputPropertyInfo(kvp.Value, propertyTypeDescription, kvp.Value.PropertyName));
                 writer.WriteLine(";");
             }

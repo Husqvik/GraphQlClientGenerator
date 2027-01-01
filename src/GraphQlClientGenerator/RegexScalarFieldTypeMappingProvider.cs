@@ -18,12 +18,7 @@ public class RegexScalarFieldTypeMappingProvider(IReadOnlyCollection<RegexScalar
             if (Regex.IsMatch(context.FieldName, rule.PatternValueName) &&
                 Regex.IsMatch(context.OwnerType.Name, rule.PatternBaseType) &&
                 Regex.IsMatch(valueType.Name ?? String.Empty, rule.PatternValueType))
-                return
-                    new ScalarFieldTypeDescription
-                    {
-                        NetTypeName = GenerationContext.GetNullableNetTypeName(context, rule.NetTypeName, rule.IsReferenceType),
-                        FormatMask = rule.FormatMask
-                    };
+                return GenerationContext.NullableNetTypeDescription(context, rule.NetTypeName, rule.IsReferenceType) with { FormatMask = rule.FormatMask };
 
         return DefaultScalarFieldTypeMappingProvider.GetFallbackFieldType(context);
     }

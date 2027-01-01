@@ -129,7 +129,7 @@ public enum Resolution
 }
 #endregion
 
-#nullable enable
+#nullable enable annotations
 #region directives
 public class IncludeDirective : GraphQlDirective
 {
