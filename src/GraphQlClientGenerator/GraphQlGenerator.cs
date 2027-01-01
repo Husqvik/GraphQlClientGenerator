@@ -534,7 +534,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         string BuildNewInputPropertyInfo(DataPropertyContext propertyContext, ScalarFieldTypeDescription fieldTypeDescription, string value)
         {
-            var newExpression = _configuration.CSharpVersion.IsTargetTypedNewSupported() ? "new()" : "new InputPropertyInfo";
+            var newExpression = _configuration.CSharpVersion.BuildNewExpression("InputPropertyInfo");
             var formatMask =
                 String.IsNullOrEmpty(fieldTypeDescription.FormatMask)
                     ? null
@@ -845,8 +845,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 var isComplex = isList || fieldType.Kind.IsComplex();
 
                 writer.Write(fieldMetadataIndentation);
-                writer.Write("        new");
-                writer.Write(_configuration.CSharpVersion.IsTargetTypedNewSupported() ? "()" : " GraphQlFieldMetadata");
+                writer.Write("        ");
+                writer.Write(_configuration.CSharpVersion.BuildNewExpression("GraphQlFieldMetadata"));
                 writer.Write(" { Name = \"");
                 writer.Write(field.Name);
                 writer.Write('"');
@@ -1488,7 +1488,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.Write(parameterCollectionVariableName);
         writer.WriteLine(" = new List<QueryBuilderArgumentInfo>();");
 
-        var useTargetTypedNew = _configuration.CSharpVersion.IsTargetTypedNewSupported();
+        var newExpression = _configuration.CSharpVersion.BuildNewExpression("QueryBuilderArgumentInfo");
 
         foreach (var argumentDefinition in argumentDefinitions)
         {
@@ -1497,7 +1497,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             if (argumentDefinition.Argument.Type.Kind == GraphQlTypeKind.NonNull)
             {
                 writer.Write("        ");
-                WriteAddKeyValuePair(writer, argumentDefinition, parameterCollectionVariableName, useTargetTypedNew);
+                WriteAddKeyValuePair(writer, argumentDefinition, parameterCollectionVariableName, newExpression);
             }
             else
             {
@@ -1506,19 +1506,19 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.WriteLine(" != null)");
                 writer.Write(indentation);
                 writer.Write("            ");
-                WriteAddKeyValuePair(writer, argumentDefinition, parameterCollectionVariableName, useTargetTypedNew);
+                WriteAddKeyValuePair(writer, argumentDefinition, parameterCollectionVariableName, newExpression);
                 writer.WriteLine();
             }
         }
 
         return;
 
-        static void WriteAddKeyValuePair(TextWriter writer, QueryBuilderParameterDefinition argumentDefinition, string variableName, bool useTargetTypeNew)
+        static void WriteAddKeyValuePair(TextWriter writer, QueryBuilderParameterDefinition argumentDefinition, string variableName, string newExpression)
         {
             var argument = argumentDefinition.Argument;
             writer.Write(variableName);
-            writer.Write(".Add(new");
-            writer.Write(useTargetTypeNew ? "()" : " QueryBuilderArgumentInfo");
+            writer.Write(".Add(");
+            writer.Write(newExpression);
             writer.Write(" { ArgumentName = \"");
             writer.Write(argument.Name);
             writer.Write("\", ArgumentValue = ");

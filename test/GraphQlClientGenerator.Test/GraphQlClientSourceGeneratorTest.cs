@@ -57,6 +57,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
         options.Add("build_property.GraphQlClientGenerator_GenerationOrder", nameof(GenerationOrder.Alphabetical));
         options.Add("build_property.GraphQlClientGenerator_EnableNullableReferences", "true");
         options.Add("build_property.GraphQlClientGenerator_InputObjectMode", "POCO");
+        options.Add("build_property.GraphQlClientGenerator_IntegerTypeMapping", nameof(IntegerTypeMapping.Int64));
 
         var generatedSource = GenerateSource(options, _fileMappingRules, NullableContextOptions.Enable);
         var sourceCode = generatedSource.ToString();
@@ -113,7 +114,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
     {
         var compilerAnalyzerConfigOptionsProvider = new CompilerAnalyzerConfigOptionsProvider(new CompilerAnalyzerConfigOptions(options));
 
-        var compilation = CompilationHelper.CreateCompilation(null, "SourceGeneratorTestAssembly", nullableContextOptions);
+        var compilation = CompilationHelper.CreateCompilation(null, "SourceGenerator.TestProject", nullableContextOptions);
 
         var additionalFiles = new List<AdditionalText> { _fileGraphQlSchema };
 

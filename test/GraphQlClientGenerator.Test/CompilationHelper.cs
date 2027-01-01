@@ -19,10 +19,9 @@ internal static class CompilationHelper
                 {{GraphQlGenerator.RequiredNamespaces}}
                 using Newtonsoft.Json;
 
-                namespace {{assemblyName}}
-                {
+                namespace {{assemblyName}};
+
                 {{sourceCode}}
-                }
                 """,
                 CSharpParseOptions.Default.WithLanguageVersion(Enum.GetValues<LanguageVersion>().Max()));
 

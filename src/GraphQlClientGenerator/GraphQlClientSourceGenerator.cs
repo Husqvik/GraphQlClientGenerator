@@ -148,14 +148,14 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         if (String.IsNullOrWhiteSpace(@namespace))
         {
             var root = (CompilationUnitSyntax)cSharpCompilation.SyntaxTrees.FirstOrDefault()?.GetRoot();
-            var namespaceIdentifier = (IdentifierNameSyntax)root?.Members.OfType<NamespaceDeclarationSyntax>().FirstOrDefault()?.Name;
-            if (namespaceIdentifier is null)
+            var namespaceName = root?.Members.OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name;
+            if (namespaceName is null)
             {
                 reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, "\"GraphQlClientGenerator_Namespace\" required"));
                 return null;
             }
 
-            @namespace = namespaceIdentifier.Identifier.ValueText;
+            @namespace = namespaceName.ToString();
 
             reportDiagnostic(Diagnostic.Create(DescriptorInfo, Location.None, $"\"GraphQlClientGenerator_Namespace\" not specified; using \"{@namespace}\""));
         }
@@ -191,6 +191,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         }
 
         SetConfigurationEnumValue(globalOptions, nameof(CodeDocumentationType), CodeDocumentationType.XmlSummary, v => configuration.CodeDocumentationType = v);
+        SetConfigurationEnumValue(globalOptions, nameof(IntegerTypeMapping), IntegerTypeMapping.Int32, v => configuration.IntegerTypeMapping = v);
         SetConfigurationEnumValue(globalOptions, nameof(FloatTypeMapping), FloatTypeMapping.Decimal, v => configuration.FloatTypeMapping = v);
         SetConfigurationEnumValue(globalOptions, nameof(BooleanTypeMapping), BooleanTypeMapping.Boolean, v => configuration.BooleanTypeMapping = v);
         SetConfigurationEnumValue(globalOptions, nameof(IdTypeMapping), IdTypeMapping.Guid, v => configuration.IdTypeMapping = v);

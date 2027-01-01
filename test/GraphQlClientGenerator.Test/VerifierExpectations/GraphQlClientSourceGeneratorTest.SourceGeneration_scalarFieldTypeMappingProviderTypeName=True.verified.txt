@@ -11,7 +11,7 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace SourceGeneratorTestAssembly;
+namespace SourceGenerator.TestProject;
 
 #region base classes
 public struct GraphQlFieldMetadata
@@ -431,6 +431,10 @@ internal static class GraphQlQueryHelper
         builder.Append(indentationSpace);
         builder.Append("@");
         builder.Append(directive.Name);
+
+        if (!directive.Arguments.Any())
+            return builder.ToString();
+
         builder.Append("(");
 
         string separator = null;

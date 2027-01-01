@@ -11,7 +11,7 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace SourceGeneratorTestAssembly
+namespace SourceGenerator.TestProject
 {
     #region base classes
     public struct GraphQlFieldMetadata
@@ -431,6 +431,10 @@ namespace SourceGeneratorTestAssembly
             builder.Append(indentationSpace);
             builder.Append("@");
             builder.Append(directive.Name);
+    
+            if (!directive.Arguments.Any())
+                return builder.ToString();
+    
             builder.Append("(");
     
             string separator = null;
@@ -1286,7 +1290,7 @@ namespace SourceGeneratorTestAssembly
                 { typeof(string), "String" },
                 { typeof(DateTime), "String" },
                 { typeof(double), "Float" },
-                { typeof(int), "Int" },
+                { typeof(long), "Int" },
                 { typeof(bool), "Boolean" },
                 { typeof(SourceGeneratedMeterReadingInputV2), "MeterReadingInput" },
                 { typeof(SourceGeneratedPushNotificationInputV2), "PushNotificationInput" },
@@ -1655,7 +1659,7 @@ namespace SourceGeneratorTestAssembly
 
         public SourceGeneratedHomeQueryBuilderV2 ExceptSubscriptions() => ExceptField("subscriptions");
 
-        public SourceGeneratedHomeQueryBuilderV2 WithConsumption(SourceGeneratedHomeConsumptionConnectionQueryBuilderV2 homeConsumptionConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedEnergyResolutionV2> resolution, QueryBuilderParameter<int?>? first = null, QueryBuilderParameter<int?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, QueryBuilderParameter<bool?>? filterEmptyNodes = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
+        public SourceGeneratedHomeQueryBuilderV2 WithConsumption(SourceGeneratedHomeConsumptionConnectionQueryBuilderV2 homeConsumptionConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedEnergyResolutionV2> resolution, QueryBuilderParameter<long?>? first = null, QueryBuilderParameter<long?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, QueryBuilderParameter<bool?>? filterEmptyNodes = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
             args.Add(new() { ArgumentName = "resolution", ArgumentValue = resolution} );
@@ -1679,7 +1683,7 @@ namespace SourceGeneratorTestAssembly
 
         public SourceGeneratedHomeQueryBuilderV2 ExceptConsumption() => ExceptField("consumption");
 
-        public SourceGeneratedHomeQueryBuilderV2 WithProduction(SourceGeneratedHomeProductionConnectionQueryBuilderV2 homeProductionConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedEnergyResolutionV2> resolution, QueryBuilderParameter<int?>? first = null, QueryBuilderParameter<int?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, QueryBuilderParameter<bool?>? filterEmptyNodes = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
+        public SourceGeneratedHomeQueryBuilderV2 WithProduction(SourceGeneratedHomeProductionConnectionQueryBuilderV2 homeProductionConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedEnergyResolutionV2> resolution, QueryBuilderParameter<long?>? first = null, QueryBuilderParameter<long?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, QueryBuilderParameter<bool?>? filterEmptyNodes = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
             args.Add(new() { ArgumentName = "resolution", ArgumentValue = resolution} );
@@ -2307,7 +2311,7 @@ namespace SourceGeneratorTestAssembly
 
         public SourceGeneratedPriceInfoQueryBuilderV2 ExceptTomorrow() => ExceptField("tomorrow");
 
-        public SourceGeneratedPriceInfoQueryBuilderV2 WithRange(SourceGeneratedSubscriptionPriceConnectionQueryBuilderV2 subscriptionPriceConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedPriceResolutionV2> resolution, QueryBuilderParameter<int?>? first = null, QueryBuilderParameter<int?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
+        public SourceGeneratedPriceInfoQueryBuilderV2 WithRange(SourceGeneratedSubscriptionPriceConnectionQueryBuilderV2 subscriptionPriceConnectionQueryBuilder, QueryBuilderParameter<SourceGeneratedPriceResolutionV2> resolution, QueryBuilderParameter<long?>? first = null, QueryBuilderParameter<long?>? last = null, QueryBuilderParameter<string?>? before = null, QueryBuilderParameter<string?>? after = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
             args.Add(new() { ArgumentName = "resolution", ArgumentValue = resolution} );
@@ -2460,7 +2464,7 @@ namespace SourceGeneratorTestAssembly
 
         public SourceGeneratedTibberMutationQueryBuilderV2 ExceptUpdateHome() => ExceptField("updateHome");
 
-        public SourceGeneratedTibberMutationQueryBuilderV2 WithSendPushNotification(SourceGeneratedPushNotificationResponseQueryBuilderV2 pushNotificationResponseQueryBuilder, QueryBuilderParameter<SourceGeneratedPushNotificationInputV2> input, QueryBuilderParameter<IEnumerable<bool>> flags, QueryBuilderParameter<IEnumerable<string?>>? tags = null, QueryBuilderParameter<IEnumerable<int?>>? references = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
+        public SourceGeneratedTibberMutationQueryBuilderV2 WithSendPushNotification(SourceGeneratedPushNotificationResponseQueryBuilderV2 pushNotificationResponseQueryBuilder, QueryBuilderParameter<SourceGeneratedPushNotificationInputV2> input, QueryBuilderParameter<IEnumerable<bool>> flags, QueryBuilderParameter<IEnumerable<string?>>? tags = null, QueryBuilderParameter<IEnumerable<long?>>? references = null, string? alias = null, SkipDirective? skip = null, IncludeDirective? include = null)
         {
             var args = new List<QueryBuilderArgumentInfo>();
             args.Add(new() { ArgumentName = "input", ArgumentValue = input} );
@@ -2736,7 +2740,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("reading")]
         #endif
-        public int Reading { get; set; }
+        public long Reading { get; set; }
 
         IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
         {
@@ -2818,7 +2822,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("size")]
         #endif
-        public int? Size { get; set; }
+        public long? Size { get; set; }
 
         /// <summary>
         /// The type of home.
@@ -2840,7 +2844,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
         #endif
-        public int? NumberOfResidents { get; set; }
+        public long? NumberOfResidents { get; set; }
 
         /// <summary>
         /// The primary form of heating in the household
@@ -2873,7 +2877,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
         #endif
-        public int? MainFuseSize { get; set; }
+        public long? MainFuseSize { get; set; }
 
         IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
         {
@@ -3111,7 +3115,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("size")]
         #endif
-        public int? Size { get; set; }
+        public long? Size { get; set; }
         /// <summary>
         /// The type of home.
         /// </summary>
@@ -3131,7 +3135,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
         #endif
-        public int? NumberOfResidents { get; set; }
+        public long? NumberOfResidents { get; set; }
         /// <summary>
         /// The primary form of heating in the household
         /// </summary>
@@ -3161,7 +3165,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
         #endif
-        public int? MainFuseSize { get; set; }
+        public long? MainFuseSize { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("address")]
         #endif
@@ -3327,7 +3331,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
-        public int? Count { get; set; }
+        public long? Count { get; set; }
         /// <summary>
         /// The currency of the page
         /// </summary>
@@ -3378,7 +3382,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("filtered")]
         #endif
-        public int Filtered { get; set; }
+        public long Filtered { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unimplementedField")]
         #endif
@@ -3505,7 +3509,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
-        public int? Count { get; set; }
+        public long? Count { get; set; }
         /// <summary>
         /// The currency of the page
         /// </summary>
@@ -3545,7 +3549,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("filtered")]
         #endif
-        public int Filtered { get; set; }
+        public long Filtered { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unimplementedField")]
         #endif
@@ -3959,7 +3963,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("estimatedAnnualConsumption")]
         #endif
-        public int? EstimatedAnnualConsumption { get; set; }
+        public long? EstimatedAnnualConsumption { get; set; }
     }
 
     public partial class SourceGeneratedMeterReadingResponseV2
@@ -3984,7 +3988,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("reading")]
         #endif
-        public int Reading { get; set; }
+        public long Reading { get; set; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -4193,7 +4197,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("pushedToNumberOfDevices")]
         #endif
-        public int PushedToNumberOfDevices { get; set; }
+        public long PushedToNumberOfDevices { get; set; }
     }
 
     public partial class SourceGeneratedTibberV2
@@ -4403,7 +4407,7 @@ namespace SourceGeneratorTestAssembly
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
         [System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
-        public int Count { get; set; }
+        public long Count { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("precision")]
         #endif

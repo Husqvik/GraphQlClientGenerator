@@ -415,6 +415,10 @@ internal static class GraphQlQueryHelper
         builder.Append(indentationSpace);
         builder.Append("@");
         builder.Append(directive.Name);
+
+        if (!directive.Arguments.Any())
+            return builder.ToString();
+
         builder.Append("(");
 
         string separator = null;

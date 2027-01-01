@@ -139,14 +139,14 @@ public static class CSharpHelper
             throw new InvalidOperationException($"Resulting class name \"{className}\" is not valid. ");
     }
 
-    internal static bool IsTargetTypedNewSupported(this CSharpVersion cSharpVersion) =>
-        cSharpVersion >= CSharpVersion.CSharp12;
-
     internal static bool IsCollectionExpressionSupported(this CSharpVersion cSharpVersion) =>
         cSharpVersion >= CSharpVersion.CSharp12;
 
     internal static bool IsFieldKeywordSupported(this CSharpVersion cSharpVersion) =>
         cSharpVersion >= CSharpVersion.CSharp12;
+
+    internal static string BuildNewExpression(this CSharpVersion cSharpVersion, string typeName) =>
+        cSharpVersion >= CSharpVersion.CSharp12 ? "new()" : $"new {typeName}";
 
     internal static string BuildGetter(this CSharpVersion cSharpVersion, string expression) =>
         cSharpVersion is CSharpVersion.Compatible ? $"get {{ return {expression}; }}" : $"get => {expression};";
