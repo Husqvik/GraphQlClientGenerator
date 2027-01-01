@@ -509,19 +509,21 @@ namespace GraphQlGenerator.Test
     
         public bool TryBuild(GraphQlArgumentBuilderContext context, out string graphQlString)
         {
+            graphQlString = Build(context);
+            return graphQlString != null;
+        }
+    
+        private static string Build(GraphQlArgumentBuilderContext context)
+        {
             var dictionary = GetDictionary(context.Value);
             if (dictionary != null)
             {
                 var entries = dictionary.Keys.Cast<object>().Select(key => new DictionaryEntry(key, dictionary[key]));
-                graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(entries, null, context.Options, context.Level + 1, '{', '}');
-                return true;
+                return GraphQlQueryHelper.BuildEnumerableArgument(entries, null, context.Options, context.Level + 1, '{', '}');
             }
     
             if (context.Value is DictionaryEntry dictionaryEntry)
-            {
-                graphQlString = BuildJsonPropertyArgument(dictionaryEntry.Key.ToString(), dictionaryEntry.Value, context);
-                return true;
-            }
+                return BuildJsonPropertyArgument(dictionaryEntry.Key.ToString(), dictionaryEntry.Value, context);
     
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
             if (context.Value is global::Newtonsoft.Json.Linq.JValue jValue)
@@ -529,50 +531,34 @@ namespace GraphQlGenerator.Test
                 switch (jValue.Type)
                 {
                     case global::Newtonsoft.Json.Linq.JTokenType.Null:
-                        graphQlString = "null";
-                        return true;
+                        return "null";
     
                     case global::Newtonsoft.Json.Linq.JTokenType.Integer:
                     case global::Newtonsoft.Json.Linq.JTokenType.Float:
                     case global::Newtonsoft.Json.Linq.JTokenType.Boolean:
-                        graphQlString = GraphQlQueryHelper.BuildArgumentValue(jValue.Value, null, context.Options, context.Level);
-                        return true;
+                        return GraphQlQueryHelper.BuildArgumentValue(jValue.Value, null, context.Options, context.Level);
     
                     case global::Newtonsoft.Json.Linq.JTokenType.String:
-                        graphQlString = $"\"{GraphQlQueryHelper.EscapeGraphQlStringValue((string)jValue.Value)}\"";
-                        return true;
+                        return $"\"{GraphQlQueryHelper.EscapeGraphQlStringValue((string)jValue.Value)}\"";
     
                     default:
-                        graphQlString = jValue.ToString(global::Newtonsoft.Json.Formatting.None);
-                        return true;
+                        return jValue.ToString(global::Newtonsoft.Json.Formatting.None);
                 }
             }
     
             if (context.Value is global::Newtonsoft.Json.Linq.JProperty jProperty)
-            {
-                graphQlString = BuildJsonPropertyArgument(jProperty.Name, jProperty.Value, context);
-                return true;
-            }
+                return BuildJsonPropertyArgument(jProperty.Name, jProperty.Value, context);
     
             if (context.Value is global::Newtonsoft.Json.Linq.JObject jObject)
-            {
-                graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(jObject, null, context.Options, context.Level + 1, '{', '}');
-                return true;
-            }
+                return GraphQlQueryHelper.BuildEnumerableArgument(jObject, null, context.Options, context.Level + 1, '{', '}');
     #endif
     
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
             if (context.Value is global::System.Text.Json.JsonDocument jsonDocument)
-            {
-                graphQlString = GraphQlQueryHelper.BuildArgumentValue(jsonDocument.RootElement, null, context.Options, context.Level);
-                return true;
-            }
+                return GraphQlQueryHelper.BuildArgumentValue(jsonDocument.RootElement, null, context.Options, context.Level);
     
             if (context.Value is global::System.Text.Json.Nodes.JsonNode jsonNode)
-            {
-                graphQlString = GraphQlQueryHelper.BuildArgumentValue(global::System.Text.Json.JsonSerializer.SerializeToElement(jsonNode), null, context.Options, context.Level);
-                return true;
-            }
+                return GraphQlQueryHelper.BuildArgumentValue(global::System.Text.Json.JsonSerializer.SerializeToElement(jsonNode), null, context.Options, context.Level);
     
             if (context.Value is global::System.Text.Json.JsonElement jsonElement)
             {
@@ -580,44 +566,29 @@ namespace GraphQlGenerator.Test
                 {
                     case global::System.Text.Json.JsonValueKind.Null:
                     case global::System.Text.Json.JsonValueKind.Undefined:
-                        graphQlString = "null";
-                        return true;
+                        return "null";
     
                     case global::System.Text.Json.JsonValueKind.Number:
-                        graphQlString = jsonElement.GetRawText();
-                        return true;
-    
                     case global::System.Text.Json.JsonValueKind.True:
-                        graphQlString = "true";
-                        return true;
-    
                     case global::System.Text.Json.JsonValueKind.False:
-                        graphQlString = "false";
-                        return true;
+                        return jsonElement.GetRawText();
     
                     case global::System.Text.Json.JsonValueKind.String:
-                        graphQlString = $"\"{GraphQlQueryHelper.EscapeGraphQlStringValue(jsonElement.GetString())}\"";
-                        return true;
+                        return $"\"{GraphQlQueryHelper.EscapeGraphQlStringValue(jsonElement.GetString())}\"";
     
                     case global::System.Text.Json.JsonValueKind.Object:
-                        graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(jsonElement.EnumerateObject(), null, context.Options, context.Level + 1, '{', '}');
-                        return true;
+                        return GraphQlQueryHelper.BuildEnumerableArgument(jsonElement.EnumerateObject(), null, context.Options, context.Level + 1, '{', '}');
     
                     case global::System.Text.Json.JsonValueKind.Array:
-                        graphQlString = GraphQlQueryHelper.BuildEnumerableArgument(jsonElement.EnumerateArray(), null, context.Options, context.Level, '[', ']');
-                        return true;
+                        return GraphQlQueryHelper.BuildEnumerableArgument(jsonElement.EnumerateArray(), null, context.Options, context.Level, '[', ']');
                 }
             }
     
             if (context.Value is global::System.Text.Json.JsonProperty jsonProperty)
-            {
-                graphQlString = BuildJsonPropertyArgument(jsonProperty.Name, jsonProperty.Value, context);
-                return true;
-            }
+                return BuildJsonPropertyArgument(jsonProperty.Name, jsonProperty.Value, context);
     #endif
     
-            graphQlString = null;
-            return false;
+            return null;
         }
     
         private static IDictionary GetDictionary(object value)
