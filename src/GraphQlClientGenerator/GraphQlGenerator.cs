@@ -468,8 +468,6 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         if (isRichMode)
             writer.WriteLine();
 
-        var useCompatibleSyntax = _configuration.CSharpVersion is CSharpVersion.Compatible;
-
         foreach (var kvp in propertyContexts)
             GenerateDataProperty(
                 objectContext,
@@ -486,32 +484,12 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                         writer.Write(indentation);
                         writer.WriteLine("    {");
                         writer.Write(indentation);
-                        writer.Write("        get");
-                        writer.Write(useCompatibleSyntax ? " { return " : " => ");
-                        writer.Write("(");
-                        writer.Write(propertyGenerationContext.PropertyCSharpTypeName);
-                        writer.Write(")");
-                        writer.Write(kvp.Key);
-                        writer.Write(".Value;");
-
-                        if (useCompatibleSyntax)
-                            writer.Write(" }");
-
-                        writer.WriteLine();
-
+                        writer.Write("        ");
+                        writer.WriteLine(_configuration.CSharpVersion.BuildGetter($"({propertyGenerationContext.PropertyCSharpTypeName}){kvp.Key}.Value"));
                         writer.Write(indentation);
                         writer.Write("        ");
                         writer.Write(propertyGenerationContext.SetterAccessibility.ToSetterAccessibilityPrefix());
-                        writer.Write("set");
-                        writer.Write(useCompatibleSyntax ? " { " : " => ");
-                        writer.Write(kvp.Key);
-                        writer.Write(" = ");
-                        WriteNewInputPropertyInfo(kvp.Value, fieldTypeDescription, "value");
-
-                        if (useCompatibleSyntax)
-                            writer.Write(" }");
-
-                        writer.WriteLine();
+                        writer.WriteLine(_configuration.CSharpVersion.BuildSetter($"{kvp.Key} = {BuildNewInputPropertyInfo(kvp.Value, fieldTypeDescription, "value")}"));
                         writer.Write(indentation);
                         writer.WriteLine("    }");
                     }
@@ -544,8 +522,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 var propertyTypeDescription = context.GetDataPropertyType(kvp.Value.OwnerType, kvp.Value.Member);
                 writer.Write(kvp.Value.PropertyName);
                 writer.Write(" != null) yield return ");
-                WriteNewInputPropertyInfo(kvp.Value, propertyTypeDescription, kvp.Value.PropertyName);
-                writer.WriteLine();
+                writer.Write(BuildNewInputPropertyInfo(kvp.Value, propertyTypeDescription, kvp.Value.PropertyName));
+                writer.WriteLine(";");
             }
         }
 
@@ -554,23 +532,15 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         return;
 
-        void WriteNewInputPropertyInfo(DataPropertyContext propertyContext, ScalarFieldTypeDescription fieldTypeDescription, string value)
+        string BuildNewInputPropertyInfo(DataPropertyContext propertyContext, ScalarFieldTypeDescription fieldTypeDescription, string value)
         {
-            writer.Write("new");
-            writer.Write(_configuration.CSharpVersion.IsTargetTypedNewSupported() ? "()" : " InputPropertyInfo");
-            writer.Write(" { Name = \"");
-            writer.Write(propertyContext.Member.Name);
-            writer.Write("\", Value = ");
-            writer.Write(value);
+            var newExpression = _configuration.CSharpVersion.IsTargetTypedNewSupported() ? "new()" : "new InputPropertyInfo";
+            var formatMask =
+                String.IsNullOrEmpty(fieldTypeDescription.FormatMask)
+                    ? null
+                    : $", FormatMask = \"{fieldTypeDescription.FormatMask.Replace("\"", "\\\"")}\"";
 
-            if (!String.IsNullOrEmpty(fieldTypeDescription.FormatMask))
-            {
-                writer.Write(", FormatMask = \"");
-                writer.Write(fieldTypeDescription.FormatMask.Replace("\"", "\\\""));
-                writer.Write("\"");
-            }
-
-            writer.Write(" };");
+            return $$"""{{newExpression}} { Name = "{{propertyContext.Member.Name}}", Value = {{value}}{{formatMask}} }""";
         }
     }
 
@@ -787,30 +757,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write('.');
             writer.Write(propertyContext.PropertyName);
 
-            var useCompatibleSyntax = _configuration.CSharpVersion is CSharpVersion.Compatible;
-            writer.Write(" { get");
-            writer.Write(useCompatibleSyntax ? " { " : " => ");
-
-            if (useCompatibleSyntax)
-                writer.Write("return ");
-
-            writer.Write(propertyContext.PropertyName);
-            writer.Write(";");
-
-            if (useCompatibleSyntax)
-                writer.Write(" }");
-
-            writer.Write(" set");
-            writer.Write(useCompatibleSyntax ? " { " : " => ");
-            writer.Write("throw new NotSupportedException(\"Use \\\"");
-            writer.Write(objectContext.CSharpTypeName);
-            writer.Write('.');
-            writer.Write(propertyContext.PropertyName);
-            writer.Write("""\" property setter");""");
-
-            if (useCompatibleSyntax)
-                writer.Write(" }");
-
+            writer.Write(" { ");
+            writer.Write(_configuration.CSharpVersion.BuildGetter(propertyContext.PropertyName));
+            writer.Write(' ');
+            writer.Write(_configuration.CSharpVersion.BuildSetter($"""throw new NotSupportedException("Use \"{objectContext.CSharpTypeName}.{propertyContext.PropertyName}\" property setter")"""));
             writer.WriteLine(" }");
         }
         else

@@ -184,25 +184,12 @@ public abstract class GenerationContext
         var generateBackingFields = Configuration.PropertyGeneration is PropertyGenerationOption.BackingField && typeKind is GraphQlTypeKind.Object;
         if (generateBackingFields)
         {
-            var useCompatibleVersion = Configuration.CSharpVersion is CSharpVersion.Compatible;
             var backingFieldName = Configuration.CSharpVersion.IsFieldKeywordSupported() ? "field" : context.PropertyBackingFieldName;
-            Writer.Write(" { get");
-            Writer.Write(useCompatibleVersion ? " { return " : " => ");
-            Writer.Write(backingFieldName);
-            Writer.Write(";");
-
-            if (useCompatibleVersion)
-                Writer.Write(" }");
-
+            Writer.Write(" { ");
+            Writer.Write(Configuration.CSharpVersion.BuildGetter(backingFieldName));
+            Writer.Write(' ');
             Writer.Write(context.SetterAccessibility.ToSetterAccessibilityPrefix());
-            Writer.Write(" set");
-            Writer.Write(useCompatibleVersion ? " { " : " => ");
-            Writer.Write(backingFieldName);
-            Writer.Write(" = value;");
-
-            if (useCompatibleVersion)
-                Writer.Write(" }");
-
+            Writer.Write(Configuration.CSharpVersion.BuildSetter($"{backingFieldName} = value"));
             Writer.WriteLine(" }");
         }
         else

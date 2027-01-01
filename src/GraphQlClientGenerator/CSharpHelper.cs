@@ -147,4 +147,10 @@ public static class CSharpHelper
 
     internal static bool IsFieldKeywordSupported(this CSharpVersion cSharpVersion) =>
         cSharpVersion >= CSharpVersion.CSharp12;
+
+    internal static string BuildGetter(this CSharpVersion cSharpVersion, string expression) =>
+        cSharpVersion is CSharpVersion.Compatible ? $"get {{ return {expression}; }}" : $"get => {expression};";
+
+    internal static string BuildSetter(this CSharpVersion cSharpVersion, string statement) =>
+        cSharpVersion is CSharpVersion.Compatible ? $"set {{ {statement}; }}" : $"set => {statement};";
 }
