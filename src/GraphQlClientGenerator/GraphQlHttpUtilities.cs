@@ -14,7 +14,7 @@ public static class GraphQlHttpUtilities
         new() { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
 
     private static HttpClient CreateHttpClient(HttpMessageHandler messageHandler = null) =>
-        new(messageHandler ?? CreateDefaultHttpClientHandler())
+        new(messageHandler ?? CreateDefaultHttpClientHandler(), disposeHandler: messageHandler is null)
         {
             DefaultRequestHeaders =
             {

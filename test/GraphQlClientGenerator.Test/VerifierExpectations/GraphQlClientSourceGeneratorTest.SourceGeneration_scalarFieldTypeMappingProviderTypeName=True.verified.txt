@@ -34,7 +34,7 @@ public class GraphQlObjectTypeAttribute : global::System.Attribute
 {
     internal static readonly IReadOnlyDictionary<string, global::System.Type> InterfaceTypeMapping =
         typeof(GraphQlObjectTypeAttribute).Assembly.GetTypes()
-            .Select(t => new { Type = t, Attribute = t.GetCustomAttribute<GraphQlObjectTypeAttribute>() })
+            .Select(t => new { Type = t, Attribute = t.GetCustomAttribute<GraphQlObjectTypeAttribute>(false) })
             .Where(x => x.Attribute != null && x.Type.Namespace == typeof(GraphQlObjectTypeAttribute).Namespace)
             .ToDictionary(x => x.Attribute.TypeName, x => x.Type);
 
@@ -865,9 +865,14 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
 
     public virtual void Clear()
     {
+        var isTypeNameIncluded = _fieldCriteria.ContainsKey("__typename");
+
         _fieldCriteria.Clear();
         _fragments?.Clear();
         _queryParameters?.Clear();
+
+        if (isTypeNameIncluded)
+            IncludeScalarField("__typename", null, null, null);
     }
 
     void IGraphQlQueryBuilder.IncludeAllFields()
