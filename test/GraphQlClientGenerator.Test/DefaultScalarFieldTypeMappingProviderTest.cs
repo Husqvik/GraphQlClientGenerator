@@ -3,7 +3,7 @@
 public class DefaultScalarFieldTypeMappingProviderTest
 {
     [Theory]
-    [InlineData("BigInt", "BigInteger?", null)]
+    [InlineData("BigInt", "global::System.Numerics.BigInteger?", null)]
     [InlineData(nameof(Byte), "byte?", null)]
     [InlineData("Date", "DateTime?", "yyyy-MM-dd")]
     [InlineData(nameof(DateOnly), "DateOnly?", "yyyy-MM-dd")]
@@ -15,7 +15,7 @@ public class DefaultScalarFieldTypeMappingProviderTest
     [InlineData("Long", "long?", null)]
     [InlineData(nameof(SByte), "SByte?", null)]
     [InlineData("Short", "short?", null)]
-    [InlineData(nameof(TimeOnly), "TimeOnly?", null)]
+    [InlineData(nameof(TimeOnly), "TimeOnly?", "HH:mm:ss.FFFFFFF")]
     [InlineData("UShort", "ushort?", null)]
     [InlineData("UInt", "uint?", null)]
     [InlineData("ULong", "ulong?", null)]

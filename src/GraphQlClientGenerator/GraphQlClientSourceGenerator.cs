@@ -37,15 +37,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             globalOptionsProvider
                 .Combine(schemaFilesProvider)
                 .Combine(regexConfigFileProvider)
-                .Combine(context.CompilationProvider)
-                .Select((data, _) =>
-                {
-                    var (((options, schemaFiles), regexScalarFieldTypeMappingProviderFiles), compilation) = data;
-                    var diagnostics = new List<Diagnostic>();
-                    var setup = ResolveGenerationSetup(options, schemaFiles, diagnostics.Add);
-                    var configuration = ResolveGeneratorConfiguration(options, compilation, regexScalarFieldTypeMappingProviderFiles.FirstOrDefault(), diagnostics.Add);
-                    return (setup, configuration, diagnostics);
-                });
+                .Combine(context.CompilationProvider);
 
         context.RegisterSourceOutput(
             sourceState,
@@ -53,11 +45,9 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             {
                 try
                 {
-                    var (setup, configuration, diagnostics) = state;
-
-                    foreach (var diagnostic in diagnostics)
-                        sourceProductionContext.ReportDiagnostic(diagnostic);
-
+                    var (((options, schemaFiles), regexScalarFieldTypeMappingProviderFiles), compilation) = state;
+                    var setup = ResolveGenerationSetup(options, schemaFiles, sourceProductionContext.ReportDiagnostic);
+                    var configuration = ResolveGeneratorConfiguration(options, compilation, regexScalarFieldTypeMappingProviderFiles.FirstOrDefault(), sourceProductionContext.ReportDiagnostic);
                     if (setup is null || configuration is null)
                         return;
 
@@ -114,7 +104,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         }
 
         var outputType = OutputType.SingleFile;
-        SetConfigurationEnumValue(globalOptions, nameof(OutputType), OutputType.SingleFile, v => outputType = v);
+        SetConfigurationEnumValue(globalOptions, nameof(OutputType), OutputType.SingleFile, v => outputType = v, reportDiagnostic);
 
         var ignoreServiceUrlCertificateErrors =
             globalOptions.TryGetValue(BuildPropertyKey("IgnoreServiceUrlCertificateErrors"), out var ignoreServiceUrlCertificateErrorsRaw) &&
@@ -190,16 +180,16 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             configuration.EnableNullableReferences = false;
         }
 
-        SetConfigurationEnumValue(globalOptions, nameof(CodeDocumentationType), CodeDocumentationType.XmlSummary, v => configuration.CodeDocumentationType = v);
-        SetConfigurationEnumValue(globalOptions, nameof(IntegerTypeMapping), IntegerTypeMapping.Int32, v => configuration.IntegerTypeMapping = v);
-        SetConfigurationEnumValue(globalOptions, nameof(FloatTypeMapping), FloatTypeMapping.Decimal, v => configuration.FloatTypeMapping = v);
-        SetConfigurationEnumValue(globalOptions, nameof(BooleanTypeMapping), BooleanTypeMapping.Boolean, v => configuration.BooleanTypeMapping = v);
-        SetConfigurationEnumValue(globalOptions, nameof(IdTypeMapping), IdTypeMapping.Guid, v => configuration.IdTypeMapping = v);
-        SetConfigurationEnumValue(globalOptions, "JsonPropertyGeneration", JsonPropertyGenerationOption.CaseInsensitive, v => configuration.JsonPropertyGeneration = v);
-        SetConfigurationEnumValue(globalOptions, "EnumValueNaming", EnumValueNamingOption.CSharp, v => configuration.EnumValueNaming = v);
-        SetConfigurationEnumValue(globalOptions, nameof(DataClassMemberNullability), DataClassMemberNullability.AlwaysNullable, v => configuration.DataClassMemberNullability = v);
-        SetConfigurationEnumValue(globalOptions, nameof(GenerationOrder), GenerationOrder.DefinedBySchema, v => configuration.GenerationOrder = v);
-        SetConfigurationEnumValue(globalOptions, nameof(InputObjectMode), InputObjectMode.Rich, v => configuration.InputObjectMode = v);
+        SetConfigurationEnumValue(globalOptions, nameof(CodeDocumentationType), CodeDocumentationType.XmlSummary, v => configuration.CodeDocumentationType = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(IntegerTypeMapping), IntegerTypeMapping.Int32, v => configuration.IntegerTypeMapping = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(FloatTypeMapping), FloatTypeMapping.Decimal, v => configuration.FloatTypeMapping = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(BooleanTypeMapping), BooleanTypeMapping.Boolean, v => configuration.BooleanTypeMapping = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(IdTypeMapping), IdTypeMapping.Guid, v => configuration.IdTypeMapping = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, "JsonPropertyGeneration", JsonPropertyGenerationOption.CaseInsensitive, v => configuration.JsonPropertyGeneration = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, "EnumValueNaming", EnumValueNamingOption.CSharp, v => configuration.EnumValueNaming = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(DataClassMemberNullability), DataClassMemberNullability.AlwaysNullable, v => configuration.DataClassMemberNullability = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(GenerationOrder), GenerationOrder.DefinedBySchema, v => configuration.GenerationOrder = v, reportDiagnostic);
+        SetConfigurationEnumValue(globalOptions, nameof(InputObjectMode), InputObjectMode.Rich, v => configuration.InputObjectMode = v, reportDiagnostic);
 
         globalOptions.TryGetValue(BuildPropertyKey("CustomClassMapping"), out var customClassMappingRaw);
         if (!KeyValueParameterParser.TryGetCustomClassMapping(
@@ -317,16 +307,17 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         AnalyzerConfigOptions globalOptions,
         string parameterName,
         TEnum defaultValue,
-        Action<TEnum> valueSetter) where TEnum : Enum
+        Action<TEnum> valueSetter,
+        Action<Diagnostic> reportDiagnostic) where TEnum : struct, Enum
     {
         globalOptions.TryGetValue(BuildPropertyKey(parameterName), out var enumStringValue);
 
-        var value =
-            String.IsNullOrWhiteSpace(enumStringValue)
-                ? defaultValue
-                : (TEnum)Enum.Parse(typeof(TEnum), enumStringValue, true);
-
-        valueSetter(value);
+        if (String.IsNullOrWhiteSpace(enumStringValue))
+            valueSetter(defaultValue);
+        else if (Enum.TryParse(enumStringValue, true, out TEnum value))
+            valueSetter(value);
+        else
+            reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, $"\"GraphQlClientGenerator_{parameterName}\" value \"{enumStringValue}\" is not valid; allowed values: {String.Join(", ", Enum.GetNames(typeof(TEnum)))}"));
     }
 
     private static string BuildPropertyKey(string parameterName) => $"{BuildPropertyKeyPrefix}{parameterName}";

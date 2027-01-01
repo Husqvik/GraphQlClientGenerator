@@ -1,6 +1,4 @@
-﻿using System.Numerics;
-
-namespace GraphQlClientGenerator;
+﻿namespace GraphQlClientGenerator;
 
 public interface IScalarFieldTypeMappingProvider
 {
@@ -30,7 +28,7 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
         var (netType, isReference, formatMask) =
             fieldType.Name switch
             {
-                "BigInt" => (nameof(BigInteger), false, null),
+                "BigInt" => ("global::System.Numerics.BigInteger", false, null),
                 "Byte" => ("byte", false, null),
                 "Date" => (nameof(DateTime), false, "yyyy-MM-dd"),
                 "DateOnly" => ("DateOnly", false, "yyyy-MM-dd"),
@@ -42,7 +40,7 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
                 "Long" => ("long", false, null),
                 "SByte" => (nameof(SByte), false, null),
                 "Short" => ("short", false, null),
-                "TimeOnly" => ("TimeOnly", false, null),
+                "TimeOnly" => ("TimeOnly", false, "HH:mm:ss.FFFFFFF"),
                 "UShort" => ("ushort", false, null),
                 "UInt" => ("uint", false, null),
                 "ULong" => ("ulong", false, null),

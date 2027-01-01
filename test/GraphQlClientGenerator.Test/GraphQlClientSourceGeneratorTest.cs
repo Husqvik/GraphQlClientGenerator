@@ -67,11 +67,17 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
     [Fact]
     public void SourceGenerationWithOneClassPerFile()
     {
-        var result = RunGenerator(SetupGeneratorOptions(OutputType.OneClassPerFile, true, null), null, NullableContextOptions.Disable);
+        var options = SetupGeneratorOptions(OutputType.OneClassPerFile, true, null);
+        options["build_property.GraphQlClientGenerator_BooleanTypeMapping"] = "Bolean";
+        var result = RunGenerator(options, null, NullableContextOptions.Disable);
+        result.Diagnostics.Single(d => d.Severity is DiagnosticSeverity.Error).GetMessage().ShouldBe("\"GraphQlClientGenerator_BooleanTypeMapping\" value \"Bolean\" is not valid; allowed values: Boolean, Custom");
         result.GeneratedSources.Length.ShouldBe(70);
         var fileSizes = result.GeneratedSources.Where(s => s.HintName != "BaseClasses.cs").Select(s => s.SourceText.ToString().ReplaceLineEndings().Length).ToArray();
         fileSizes.ShouldBe(
             [3501, 813, 647, 860, 1473, 554, 689, 995, 616, 634, 1366, 2772, 10519, 3295, 4417, 1298, 3720, 3460, 3540, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 3929, 1712, 1499, 1759, 8645, 2670, 8417, 2829, 718, 2064, 7141, 2724, 4067, 1081, 3587, 2904, 1936, 2609, 1326, 4737, 778, 1067, 1321, 5013, 3581, 931, 1317, 4615, 2913, 929, 779, 1645, 1194, 975, 789, 10249]);
+
+        options["build_property.GraphQlClientGenerator_FileScopedNamespaces"] = "ture";
+        RunGenerator(options, null, NullableContextOptions.Disable).Diagnostics.Count(d => d.Severity is DiagnosticSeverity.Error).ShouldBe(2);
     }
 
     private static Dictionary<string, string> SetupGeneratorOptions(OutputType outputType, bool useFileScopedNamespaces, string scalarFieldTypeMappingProviderTypeName)

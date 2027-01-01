@@ -1217,6 +1217,16 @@
                   "defaultValue": null
                 },
                 {
+                  "name": "alias",
+                  "description": null,
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "BigInt",
+                    "ofType": null
+                  },
+                  "defaultValue": null
+                },
+                {
                   "name": "skip",
                   "description": null,
                   "type": {

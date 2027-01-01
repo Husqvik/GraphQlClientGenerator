@@ -416,7 +416,7 @@
                 },
                 {
                   "name": "resolution",
-                  "description": "Temporal resolution < & >",
+                  "description": "Temporal resolution\n< & >",
                   "type": {
                     "kind": "ENUM",
                     "name": "Resolution",

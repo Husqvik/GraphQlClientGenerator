@@ -88,7 +88,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.Write(indentation);
         writer.WriteLine("{");
 
-        var graphQlTypes = context.Schema.Types.Where(t => !t.IsBuiltIn()).OrderBy(t => t.Kind).ThenBy(t => t.Name).ToArray();
+        var graphQlTypes = context.Schema.Types.Where(t => !t.IsBuiltIn()).OrderBy(t => t.Kind).ThenBy(t => t.Name, StringComparer.InvariantCulture).ToArray();
         GraphQlType precedingInputObjectType = null;
         foreach (var inputObjectType in graphQlTypes)
         {
@@ -239,7 +239,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private IEnumerable<T> OrderIfEnabled<T>(IEnumerable<T> source) where T : GraphQlTypeBase =>
         _configuration.GenerationOrder is GenerationOrder.Alphabetical
-            ? source.OrderBy(t => t.Name)
+            ? source.OrderBy(t => t.Name, StringComparer.InvariantCulture)
             : source;
 
     private static bool IsQueryBuilderGenerationDisabled(GeneratedObjectType objectTypes) => !objectTypes.HasFlag(GeneratedObjectType.QueryBuilders);
@@ -1012,6 +1012,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                         break;
                 }
 
+            var aliasParameterName = "alias";
+            while (parameterDefinitions.Any(d => d.NetParameterName == aliasParameterName))
+                aliasParameterName = $"field{NamingHelper.ToCSharpIdentifier(aliasParameterName)}";
+
             var methodParameters =
                 String.Join(
                     ", ",
@@ -1061,7 +1065,9 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                         writer.Write(returnPrefix);
                         writer.Write("WithScalarField(\"");
                         writer.Write(field.Name);
-                        writer.Write("\", alias, ");
+                        writer.Write("\", ");
+                        writer.Write(aliasParameterName);
+                        writer.Write(", ");
                         writer.Write(fieldDirectiveParameterNameList);
 
                         if (parameterDefinitions.Count > 0)
@@ -1132,7 +1138,9 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                         {
                             writer.Write("ObjectField(\"");
                             writer.Write(field.Name);
-                            writer.Write("\", alias, ");
+                            writer.Write("\", ");
+                            writer.Write(aliasParameterName);
+                            writer.Write(", ");
                         }
 
                         writer.Write(builderParameterName);
@@ -1177,7 +1185,9 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             void WriteAliasParameter()
             {
                 writer.Write(stringDataType);
-                writer.Write(" alias = ");
+                writer.Write(' ');
+                writer.Write(aliasParameterName);
+                writer.Write(" = ");
 
                 if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias &&
                     !String.Equals(field.Name, csharpPropertyName, StringComparison.Ordinal))
@@ -1714,7 +1724,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write("/// <param name=\"");
             writer.Write(parameterDefinition.NetParameterName.TrimStart('@'));
             writer.Write("\">");
-            writer.Write(parameterDefinition.Argument.Description.EscapeXmlElementText());
+            writer.Write(String.Join($"{writer.NewLine}{indentation}/// ", GetXmlDocumentationLines(parameterDefinition.Argument.Description)));
             writer.WriteLine("</param>");
         }
     }
@@ -1731,7 +1741,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write(indentation);
             writer.WriteLine("/// <summary>");
 
-            foreach (var line in description.Split('\n').Select(l => l.Trim().EscapeXmlElementText()))
+            foreach (var line in GetXmlDocumentationLines(description))
             {
                 writer.Write(indentation);
                 writer.Write("/// ");
@@ -1750,6 +1760,9 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.WriteLine("\")]");
         }
     }
+
+    private static IEnumerable<string> GetXmlDocumentationLines(string description) =>
+        description.Split('\n').Select(l => l.Trim().EscapeXmlElementText());
 
     public static string GetIndentation(int size) => new(' ', size);
 
