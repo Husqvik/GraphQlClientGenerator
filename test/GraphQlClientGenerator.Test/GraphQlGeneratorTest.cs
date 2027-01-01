@@ -421,7 +421,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
         logMessages.Count.ShouldBe(2);
         logMessages[0].ShouldBe("WARNING: duplicate \"skip\" directive definition");
-        logMessages[1].ShouldBe("WARNING: duplicate union \"UnionType\" possible type \"ConcreteType3\"");
+        logMessages[1].ShouldBe("WARNING: duplicate union \"_UnionType\" possible type \"ConcreteType3\"");
 
         var generatedSourceCode = StripBaseClasses(stringBuilder.ToString());
         return Verify(generatedSourceCode);

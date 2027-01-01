@@ -29,9 +29,9 @@ public static class GraphQlTypes
     public const string TextValue = "TextValue";
     public const string UnderscoreNamedInput = "underscore_named_input";
 
-    public const string UnionType = "UnionType";
+    public const string UnionType = "_UnionType";
 
-    public const string BaseType = "BaseType";
+    public const string BaseType = "_BaseType";
     public const string NamedType = "NamedType";
     public const string OtherWithName = "OtherWithName";
     public const string ValueAccessor = "ValueAccessor";
@@ -149,7 +149,7 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
 
     public UnionTypeQueryBuilder() => WithTypeName("TypeName");
 
-    protected override string TypeName { get; } = "UnionType";
+    protected override string TypeName { get; } = "_UnionType";
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
 
@@ -210,18 +210,23 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
-        new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" }
+        new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" },
+        new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
     public BaseTypeQueryBuilder() => WithTypeName("TypeName");
 
-    protected override string TypeName { get; } = "BaseType";
+    protected override string TypeName { get; } = "_BaseType";
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
 
     public BaseTypeQueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
     public BaseTypeQueryBuilder ExceptName() => ExceptField("name");
+
+    public BaseTypeQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+
+    public BaseTypeQueryBuilder ExceptAccessor() => ExceptField("accessor");
 
     public BaseTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -951,6 +956,10 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+    #endif
+    IValueAccessor? Accessor { get; set; }
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -1007,6 +1016,7 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     public ValueAccessorObject? Accessor { get; set; }
     public ICollection<ValueAccessorObject>? Accessors { get; set; }
     public ICollection<ICollection<ValueAccessorObject>>? NestedAccessors { get; set; }
+    IValueAccessor? IBaseType.Accessor { get => Accessor; set => throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); }
     IValueAccessor? IWithValueAccessor.Accessor { get => Accessor; set => throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); }
     IEnumerable<IValueAccessor>? IWithValueAccessor.Accessors { get => Accessors; set => throw new NotSupportedException("Use \"ConcreteType1.Accessors\" property setter"); }
     IEnumerable<IEnumerable<IValueAccessor>>? IWithValueAccessor.NestedAccessors { get => NestedAccessors; set => throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); }

@@ -369,6 +369,9 @@ public abstract class GenerationContext
     internal string GetFullyQualifiedNetTypeName(string baseTypeName, GraphQlTypeKind kind) =>
         GetFullyQualifiedNetTypeName(Configuration, baseTypeName, kind);
 
+    internal string GetCSharpInterfaceName(string graphQlName) =>
+        GetFullyQualifiedNetTypeName(GetCSharpClassName(graphQlName), GraphQlTypeKind.Interface);
+
     private static string GetFullyQualifiedNetTypeName(GraphQlGeneratorConfiguration configuration, string baseTypeName, GraphQlTypeKind kind) =>
         $"{(kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union ? "I" : null)}{configuration.ClassPrefix}{baseTypeName}{configuration.ClassSuffix}";
 

@@ -29,9 +29,9 @@ public static class GraphQlTypes
     public const string TextValue = "TextValue";
     public const string UnderscoreNamedInput = "underscore_named_input";
 
-    public const string UnionType = "UnionType";
+    public const string UnionType = "_UnionType";
 
-    public const string BaseType = "BaseType";
+    public const string BaseType = "_BaseType";
     public const string NamedType = "NamedType";
     public const string OtherWithName = "OtherWithName";
     public const string ValueAccessor = "ValueAccessor";
@@ -213,7 +213,7 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
         WithTypeName();
     }
 
-    protected override string TypeName { get { return "UnionType"; } } 
+    protected override string TypeName { get { return "_UnionType"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
@@ -369,7 +369,8 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
-            new GraphQlFieldMetadata { Name = "name" }
+            new GraphQlFieldMetadata { Name = "name" },
+            new GraphQlFieldMetadata { Name = "accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
         };
 
     public BaseTypeQueryBuilder()
@@ -377,7 +378,7 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
         WithTypeName();
     }
 
-    protected override string TypeName { get { return "BaseType"; } } 
+    protected override string TypeName { get { return "_BaseType"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
@@ -389,6 +390,16 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
     public BaseTypeQueryBuilder ExceptName()
     {
         return ExceptField("name");
+    }
+
+    public BaseTypeQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public BaseTypeQueryBuilder ExceptAccessor()
+    {
+        return ExceptField("accessor");
     }
 
     public BaseTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
@@ -1506,6 +1517,10 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+    #endif
+    IValueAccessor Accessor { get; set; }
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -1616,6 +1631,7 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     [System.Text.Json.Serialization.JsonPropertyName("nestedAccessors")]
     #endif
     public ICollection<ICollection<ValueAccessorObject>> NestedAccessors { get; set; }
+    IValueAccessor IBaseType.Accessor { get { return Accessor; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); } }
     IValueAccessor IWithValueAccessor.Accessor { get { return Accessor; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); } }
     IEnumerable<IValueAccessor> IWithValueAccessor.Accessors { get { return Accessors; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessors\" property setter"); } }
     IEnumerable<IEnumerable<IValueAccessor>> IWithValueAccessor.NestedAccessors { get { return NestedAccessors; } set { throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); } }

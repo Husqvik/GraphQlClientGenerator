@@ -183,7 +183,7 @@
         },
         {
           "kind": "UNION",
-          "name": "UnionType",
+          "name": "_UnionType",
           "description": null,
           "fields": null,
           "inputFields": null,
@@ -337,7 +337,7 @@
         },
         {
           "kind": "INTERFACE",
-          "name": "BaseType",
+          "name": "_BaseType",
           "description": null,
           "fields": [
             {
@@ -352,6 +352,18 @@
                   "name": "String",
                   "ofType": null
                 }
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "accessor",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "INTERFACE",
+                "name": "ValueAccessor",
+                "ofType": null
               },
               "isDeprecated": false,
               "deprecationReason": null
@@ -735,7 +747,7 @@
           "interfaces": [
             {
               "kind": "INTERFACE",
-              "name": "BaseType",
+              "name": "_BaseType",
               "ofType": null
             },
             {
@@ -1018,7 +1030,7 @@
                     "name": null,
                     "ofType": {
                       "kind": "UNION",
-                      "name": "UnionType",
+                      "name": "_UnionType",
                       "ofType": null
                     }
                   }

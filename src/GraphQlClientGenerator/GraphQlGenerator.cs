@@ -287,7 +287,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             }
 
             var isInterface = complexType.Kind is GraphQlTypeKind.Interface;
-            var interfacesToImplement = new HashSet<string>(context.TypeUnionMembership[complexType.Name].Select(n => context.GetFullyQualifiedNetTypeName(n, GraphQlTypeKind.Interface)));
+            var interfacesToImplement = new HashSet<string>(context.TypeUnionMembership[complexType.Name].Select(context.GetCSharpInterfaceName));
             var fieldsToGenerate = context.GetFieldsToGenerate(complexType).Select(f => new FieldGenerationInfo(f, complexType, false)).ToList();
 
             //var implementsUnion = interfacesToImplement.Any();
@@ -295,13 +295,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             {
                 var namedFields = fieldsToGenerate.ToDictionary(f => f.Field.Name);
                 if (isInterface)
-                    fieldsToGenerate.Clear();
+                    fieldsToGenerate.RemoveAll(fi => complexType.Interfaces.Any(i => complexTypes[i.Name].Fields.Any(f => f.Name == fi.Field.Name)));
 
                 foreach (var @interface in complexType.Interfaces)
                 {
-                    var csharpInterfaceName = context.GetCSharpClassName(@interface.Name, false);
-                    var interfaceName = context.GetFullyQualifiedNetTypeName(csharpInterfaceName, GraphQlTypeKind.Interface);
-                    interfacesToImplement.Add(interfaceName);
+                    interfacesToImplement.Add(context.GetCSharpInterfaceName(@interface.Name));
 
                     var interfaceType = complexTypes[@interface.Name];
                     foreach (var interfaceField in context.GetFieldsToGenerate(interfaceType))
@@ -758,8 +756,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write(propertyTypeName);
             writer.Write(' ');
 
-            var csharpInterfaceName = context.GetFullyQualifiedNetTypeName(propertyContext.OwnerType.Name, propertyContext.OwnerType.Kind);
-            writer.Write(csharpInterfaceName);
+            writer.Write(context.GetCSharpInterfaceName(propertyContext.OwnerType.Name));
             writer.Write('.');
             writer.Write(propertyContext.PropertyName);
 
