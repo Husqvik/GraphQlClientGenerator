@@ -930,7 +930,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write(indentation);
                 writer.Write(memberIndentation);
                 writer.Write("    ");
-                WriteWithTypeNameField();
+                writer.WriteLine("WithTypeName();");
                 writer.Write(indentation);
                 writer.Write(memberIndentation);
                 writer.WriteLine('}');
@@ -938,24 +938,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             else
             {
                 writer.Write(" => ");
-                WriteWithTypeNameField();
+                writer.WriteLine("WithTypeName();");
             }
 
             writer.WriteLine();
-
-            void WriteWithTypeNameField()
-            {
-                writer.Write("WithTypeName(");
-
-                if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias)
-                {
-                    writer.Write('"');
-                    writer.Write(NamingHelper.ToCSharpIdentifier(NamingHelper.MetadataFieldTypeName));
-                    writer.Write('"');
-                }
-
-                writer.WriteLine(");");
-            }
         }
 
         var hasQueryPrefix = directiveLocation != GraphQlDirectiveLocation.Field;
@@ -1039,6 +1025,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             var requiresRawName = csharpNameLookup[csharpPropertyName].Count() > 1;
             if (requiresRawName)
                 csharpPropertyName = field.Name;
+
+            var defaultAlias =
+                _configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias && field.Name != csharpPropertyName
+                    ? $"\"{csharpPropertyName}\""
+                    : null;
 
             WriteMethodXmlDocumentation(writer, parameterDefinitions, context.IndentationSize + 4);
 
@@ -1184,7 +1175,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                     useCompatibleSyntax,
                     indentation,
                     writer,
-                    () => writer.WriteLine($"{ReturnPrefix(useCompatibleSyntax)}ExceptField(\"{field.Name}\");"));
+                    () => writer.WriteLine($"{ReturnPrefix(useCompatibleSyntax)}ExceptField(\"{field.Name}\"{(defaultAlias is null ? null : $", {defaultAlias}")});"));
             }
 
             if (i < fields.Count - 1)
@@ -1198,16 +1189,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write(' ');
                 writer.Write(aliasParameterName);
                 writer.Write(" = ");
-
-                if (_configuration.JsonPropertyGeneration is JsonPropertyGenerationOption.UseDefaultAlias &&
-                    !String.Equals(field.Name, csharpPropertyName, StringComparison.Ordinal))
-                {
-                    writer.Write('"');
-                    writer.Write(csharpPropertyName);
-                    writer.Write('"');
-                }
-                else
-                    writer.Write("null");
+                writer.Write(defaultAlias ?? "null");
             }
         }
 

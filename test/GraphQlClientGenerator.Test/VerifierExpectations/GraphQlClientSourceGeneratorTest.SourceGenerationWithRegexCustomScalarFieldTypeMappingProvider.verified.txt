@@ -354,6 +354,15 @@ namespace SourceGenerator.TestProject
             return $"\"{argumentValue}\"";
         }
     
+        internal static string BuildParameter(QueryBuilderParameter parameter, string formatMask, GraphQlBuilderOptions options, int level)
+        {
+            if (parameter.Name == null)
+                return BuildArgumentValue(parameter.Value, formatMask, options, level);
+    
+            parameter.FormatMask = parameter.FormatMask ?? formatMask;
+            return $"${parameter.Name}";
+        }
+    
         public static string BuildEnumerableArgument(IEnumerable enumerable, string formatMask, GraphQlBuilderOptions options, int level, char openingSymbol, char closingSymbol)
         {
             var builder = new StringBuilder();
@@ -395,11 +404,10 @@ namespace SourceGenerator.TestProject
             var separator = String.Empty;
             foreach (var propertyValue in inputObject.GetPropertyValues())
             {
-                var queryBuilderParameter = propertyValue.Value as QueryBuilderParameter;
                 var value =
-                    queryBuilderParameter?.Name != null
-                        ? $"${queryBuilderParameter.Name}"
-                        : BuildArgumentValue(queryBuilderParameter == null ? propertyValue.Value : queryBuilderParameter.Value, propertyValue.FormatMask, options, level);
+                    propertyValue.Value is QueryBuilderParameter queryBuilderParameter
+                        ? BuildParameter(queryBuilderParameter, propertyValue.FormatMask, options, level)
+                        : BuildArgumentValue(propertyValue.Value, propertyValue.FormatMask, options, level);
     
                 builder.Append(isIndentedFormatting ? GetIndentation(level, options.IndentationSize) : separator);
                 builder.Append(propertyValue.Name);
@@ -530,7 +538,7 @@ namespace SourceGenerator.TestProject
                         return true;
     
                     default:
-                        graphQlString = $"\"{jValue.Value}\"";
+                        graphQlString = jValue.ToString(global::Newtonsoft.Json.Formatting.None);
                         return true;
                 }
             }
@@ -642,6 +650,7 @@ namespace SourceGenerator.TestProject
     
         internal string GraphQlTypeName { get; }
         internal object Value { get; set; }
+        internal string FormatMask { get; set; }
     
         public string Name
         {
@@ -700,13 +709,11 @@ namespace SourceGenerator.TestProject
     
     public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
     {
-        private string _formatMask;
-    
-        public string FormatMask
+        public new string FormatMask
         {
-            get => _formatMask;
-            set => _formatMask =
-                typeof(IFormattable).IsAssignableFrom(typeof(T))
+            get => base.FormatMask;
+            set => base.FormatMask =
+                typeof(IFormattable).IsAssignableFrom(Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T))
                     ? value
                     : throw new InvalidOperationException($"Value must be of {nameof(IFormattable)} type. ");
         }
@@ -864,6 +871,7 @@ namespace SourceGenerator.TestProject
             var separator = String.Empty;
             var indentationSpace = isIndentedFormatting ? " " : String.Empty;
             var builder = new StringBuilder();
+            var fields = _fieldCriteria.Values.Concat(_fragments?.Values ?? Enumerable.Empty<GraphQlFieldCriteria>()).Select(c => c.Build(options, level)).ToArray();
     
             BuildOperationSignature(builder, options, indentationSpace, level);
     
@@ -877,9 +885,8 @@ namespace SourceGenerator.TestProject
     
             separator = String.Empty;
     
-            foreach (var criteria in _fieldCriteria.Values.Concat(_fragments?.Values ?? Enumerable.Empty<GraphQlFragmentCriteria>()))
+            foreach (var fieldCriteria in fields)
             {
-                var fieldCriteria = criteria.Build(options, level);
                 if (isIndentedFormatting)
                     builder.AppendLine(fieldCriteria);
                 else if (!String.IsNullOrEmpty(fieldCriteria))
@@ -942,7 +949,7 @@ namespace SourceGenerator.TestProject
                         builder.Append(indentationSpace);
                         builder.Append("=");
                         builder.Append(indentationSpace);
-                        builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, queryParameterInfo.FormatMask, options, 0));
+                        builder.Append(GraphQlQueryHelper.BuildArgumentValue(queryParameterInfo.ArgumentValue.Value, queryParameterInfo.ArgumentValue.FormatMask, options, 0));
                     }
     
                     if (!isIndentedFormatting)
@@ -969,12 +976,12 @@ namespace SourceGenerator.TestProject
             _fragments[objectFieldQueryBuilder.TypeName] = new GraphQlFragmentCriteria(objectFieldQueryBuilder, directives);
         }
     
-        protected void ExcludeField(string fieldName)
+        protected void ExcludeField(string fieldName, string alias = null)
         {
             if (fieldName == null)
                 throw new ArgumentNullException(nameof(fieldName));
     
-            _fieldCriteria.Remove(fieldName);
+            _fieldCriteria.Remove(alias ?? fieldName);
         }
     
         protected void IncludeFields(IEnumerable<GraphQlFieldMetadata> fields)
@@ -1049,7 +1056,7 @@ namespace SourceGenerator.TestProject
             if (_queryParameters == null)
                 _queryParameters = new List<QueryBuilderArgumentInfo>();
     
-            _queryParameters.Add(new QueryBuilderArgumentInfo { ArgumentValue = parameter, FormatMask = parameter.FormatMask });
+            _queryParameters.Add(new QueryBuilderArgumentInfo { ArgumentValue = parameter });
         }
     
         private abstract class GraphQlFieldCriteria
@@ -1083,7 +1090,7 @@ namespace SourceGenerator.TestProject
     
                 var arguments =
                     _args.Select(
-                        a => $"{a.ArgumentName}:{separator}{(a.ArgumentValue.Name == null ? GraphQlQueryHelper.BuildArgumentValue(a.ArgumentValue.Value, a.FormatMask, options, level) : $"${a.ArgumentValue.Name}")}");
+                        a => $"{a.ArgumentName}:{separator}{GraphQlQueryHelper.BuildParameter(a.ArgumentValue, a.FormatMask, options, level)}");
     
                 return $"({String.Join($",{separator}", arguments)})";
             }
@@ -1171,9 +1178,9 @@ namespace SourceGenerator.TestProject
             return (TQueryBuilder)this;
         }
     
-        public TQueryBuilder ExceptField(string fieldName)
+        public TQueryBuilder ExceptField(string fieldName, string alias = null)
         {
-            ExcludeField(fieldName);
+            ExcludeField(fieldName, alias);
             return (TQueryBuilder)this;
         }
     

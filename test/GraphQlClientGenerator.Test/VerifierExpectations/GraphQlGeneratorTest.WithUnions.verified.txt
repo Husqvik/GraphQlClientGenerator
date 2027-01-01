@@ -106,7 +106,7 @@ public partial class TypeQueryBuilder : GraphQlQueryBuilder<TypeQueryBuilder>
 
     public TypeQueryBuilder WithId(string? alias = "Id", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("id", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public TypeQueryBuilder ExceptId() => ExceptField("id");
+    public TypeQueryBuilder ExceptId() => ExceptField("id", "Id");
 }
 
 public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleObjectTypeQueryBuilder>
@@ -126,30 +126,30 @@ public partial class SimpleObjectTypeQueryBuilder : GraphQlQueryBuilder<SimpleOb
 
     public SimpleObjectTypeQueryBuilder WithId(string? alias = "Id", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("id", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptId() => ExceptField("id");
+    public SimpleObjectTypeQueryBuilder ExceptId() => ExceptField("id", "Id");
 
     public SimpleObjectTypeQueryBuilder WithStringValueNullable(string? alias = "StringValueNullable", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("stringValueNullable", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptStringValueNullable() => ExceptField("stringValueNullable");
+    public SimpleObjectTypeQueryBuilder ExceptStringValueNullable() => ExceptField("stringValueNullable", "StringValueNullable");
 
     public SimpleObjectTypeQueryBuilder WithStringValue(string? alias = "StringValue", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("stringValue", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptStringValue() => ExceptField("stringValue");
+    public SimpleObjectTypeQueryBuilder ExceptStringValue() => ExceptField("stringValue", "StringValue");
 
     public SimpleObjectTypeQueryBuilder WithStringArrayValue(string? alias = "StringArrayValue", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("stringArrayValue", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptStringArrayValue() => ExceptField("stringArrayValue");
+    public SimpleObjectTypeQueryBuilder ExceptStringArrayValue() => ExceptField("stringArrayValue", "StringArrayValue");
 
     public SimpleObjectTypeQueryBuilder WithNestedList(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string? alias = "NestedList", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedList", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public SimpleObjectTypeQueryBuilder ExceptNestedList() => ExceptField("nestedList");
+    public SimpleObjectTypeQueryBuilder ExceptNestedList() => ExceptField("nestedList", "NestedList");
 }
 
 public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata = Array.Empty<GraphQlFieldMetadata>();
 
-    public UnionTypeQueryBuilder() => WithTypeName("TypeName");
+    public UnionTypeQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "_UnionType";
 
@@ -171,7 +171,7 @@ public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryB
         new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" }
     };
 
-    public NamedTypeQueryBuilder() => WithTypeName("TypeName");
+    public NamedTypeQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "NamedType";
 
@@ -179,7 +179,7 @@ public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryB
 
     public NamedTypeQueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public NamedTypeQueryBuilder ExceptName() => ExceptField("name");
+    public NamedTypeQueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public NamedTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
@@ -195,7 +195,7 @@ public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNa
         new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" }
     };
 
-    public OtherWithNameQueryBuilder() => WithTypeName("TypeName");
+    public OtherWithNameQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "OtherWithName";
 
@@ -203,7 +203,7 @@ public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNa
 
     public OtherWithNameQueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public OtherWithNameQueryBuilder ExceptName() => ExceptField("name");
+    public OtherWithNameQueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public OtherWithNameQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -216,7 +216,7 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
         new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
-    public BaseTypeQueryBuilder() => WithTypeName("TypeName");
+    public BaseTypeQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "_BaseType";
 
@@ -224,11 +224,11 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
 
     public BaseTypeQueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public BaseTypeQueryBuilder ExceptName() => ExceptField("name");
+    public BaseTypeQueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public BaseTypeQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public BaseTypeQueryBuilder ExceptAccessor() => ExceptField("accessor");
+    public BaseTypeQueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
     public BaseTypeQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -240,7 +240,7 @@ public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccess
         new GraphQlFieldMetadata { Name = "value", DefaultAlias = "Value" }
     };
 
-    public ValueAccessorQueryBuilder() => WithTypeName("TypeName");
+    public ValueAccessorQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "ValueAccessor";
 
@@ -248,7 +248,7 @@ public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccess
 
     public ValueAccessorQueryBuilder WithValue(string? alias = "Value", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ValueAccessorQueryBuilder ExceptValue() => ExceptField("value");
+    public ValueAccessorQueryBuilder ExceptValue() => ExceptField("value", "Value");
 
     public ValueAccessorQueryBuilder WithValueAccessorObjectFragment(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -266,7 +266,7 @@ public partial class ValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<Value
 
     public ValueAccessorObjectQueryBuilder WithValue(string? alias = "Value", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ValueAccessorObjectQueryBuilder ExceptValue() => ExceptField("value");
+    public ValueAccessorObjectQueryBuilder ExceptValue() => ExceptField("value", "Value");
 }
 
 public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithValueAccessorQueryBuilder>
@@ -278,7 +278,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
-    public WithValueAccessorQueryBuilder() => WithTypeName("TypeName");
+    public WithValueAccessorQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "WithValueAccessor";
 
@@ -286,15 +286,15 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
 
     public WithValueAccessorQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorQueryBuilder ExceptAccessor() => ExceptField("accessor");
+    public WithValueAccessorQueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
     public WithValueAccessorQueryBuilder WithAccessors(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessors", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorQueryBuilder ExceptAccessors() => ExceptField("accessors");
+    public WithValueAccessorQueryBuilder ExceptAccessors() => ExceptField("accessors", "Accessors");
 
     public WithValueAccessorQueryBuilder WithNestedAccessors(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors");
+    public WithValueAccessorQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 
     public WithValueAccessorQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -308,7 +308,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) }
     };
 
-    public WithValueAccessorObjectQueryBuilder() => WithTypeName("TypeName");
+    public WithValueAccessorObjectQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "WithValueAccessorObject";
 
@@ -316,15 +316,15 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
 
     public WithValueAccessorObjectQueryBuilder WithAccessor(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorObjectQueryBuilder ExceptAccessor() => ExceptField("accessor");
+    public WithValueAccessorObjectQueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
     public WithValueAccessorObjectQueryBuilder WithAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorObjectQueryBuilder ExceptAccessors() => ExceptField("accessors");
+    public WithValueAccessorObjectQueryBuilder ExceptAccessors() => ExceptField("accessors", "Accessors");
 
     public WithValueAccessorObjectQueryBuilder WithNestedAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithValueAccessorObjectQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors");
+    public WithValueAccessorObjectQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 
     public WithValueAccessorObjectQueryBuilder WithConcreteType1Fragment(ConcreteType1QueryBuilder concreteType1QueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(concreteType1QueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -353,31 +353,31 @@ public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
 
     public ConcreteType1QueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptName() => ExceptField("name");
+    public ConcreteType1QueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public ConcreteType1QueryBuilder WithConcreteType1Field(string? alias = "ConcreteType1Field", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("concreteType1Field", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptConcreteType1Field() => ExceptField("concreteType1Field");
+    public ConcreteType1QueryBuilder ExceptConcreteType1Field() => ExceptField("concreteType1Field", "ConcreteType1Field");
 
     public ConcreteType1QueryBuilder WithValue(string? alias = "Value", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptValue() => ExceptField("value");
+    public ConcreteType1QueryBuilder ExceptValue() => ExceptField("value", "Value");
 
     public ConcreteType1QueryBuilder WithDeprecatedField(string? alias = "DeprecatedField", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("deprecated_field", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptDeprecatedField() => ExceptField("deprecated_field");
+    public ConcreteType1QueryBuilder ExceptDeprecatedField() => ExceptField("deprecated_field", "DeprecatedField");
 
     public ConcreteType1QueryBuilder WithAccessor(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptAccessor() => ExceptField("accessor");
+    public ConcreteType1QueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
     public ConcreteType1QueryBuilder WithAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptAccessors() => ExceptField("accessors");
+    public ConcreteType1QueryBuilder ExceptAccessors() => ExceptField("accessors", "Accessors");
 
     public ConcreteType1QueryBuilder WithNestedAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType1QueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors");
+    public ConcreteType1QueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 }
 
 public partial class ConcreteType2QueryBuilder : GraphQlQueryBuilder<ConcreteType2QueryBuilder>
@@ -395,15 +395,15 @@ public partial class ConcreteType2QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
 
     public ConcreteType2QueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType2QueryBuilder ExceptName() => ExceptField("name");
+    public ConcreteType2QueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public ConcreteType2QueryBuilder WithConcreteType2Field(string? alias = "ConcreteType2Field", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("concreteType2Field", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType2QueryBuilder ExceptConcreteType2Field() => ExceptField("concreteType2Field");
+    public ConcreteType2QueryBuilder ExceptConcreteType2Field() => ExceptField("concreteType2Field", "ConcreteType2Field");
 
     public ConcreteType2QueryBuilder WithValue(string? alias = "Value", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType2QueryBuilder ExceptValue() => ExceptField("value");
+    public ConcreteType2QueryBuilder ExceptValue() => ExceptField("value", "Value");
 }
 
 public partial class ConcreteType3QueryBuilder : GraphQlQueryBuilder<ConcreteType3QueryBuilder>
@@ -422,15 +422,15 @@ public partial class ConcreteType3QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
 
     public ConcreteType3QueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType3QueryBuilder ExceptName() => ExceptField("name");
+    public ConcreteType3QueryBuilder ExceptName() => ExceptField("name", "Name");
 
     public ConcreteType3QueryBuilder WithConcreteType3Field(string? alias = "ConcreteType3Field", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("concreteType3Field", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType3QueryBuilder ExceptConcreteType3Field() => ExceptField("concreteType3Field");
+    public ConcreteType3QueryBuilder ExceptConcreteType3Field() => ExceptField("concreteType3Field", "ConcreteType3Field");
 
     public ConcreteType3QueryBuilder WithValue(string? alias = "Value", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("VALUE", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType3QueryBuilder ExceptValue() => ExceptField("VALUE");
+    public ConcreteType3QueryBuilder ExceptValue() => ExceptField("VALUE", "Value");
 
     public ConcreteType3QueryBuilder WithFunction(QueryBuilderParameter<string> value, string? alias = "Function", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -439,7 +439,7 @@ public partial class ConcreteType3QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
         return WithScalarField("function", alias, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public ConcreteType3QueryBuilder ExceptFunction() => ExceptField("function");
+    public ConcreteType3QueryBuilder ExceptFunction() => ExceptField("function", "Function");
 }
 
 public partial class ConcreteType4QueryBuilder : GraphQlQueryBuilder<ConcreteType4QueryBuilder>
@@ -455,7 +455,7 @@ public partial class ConcreteType4QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
 
     public ConcreteType4QueryBuilder WithConcreteType4Field(string? alias = "ConcreteType4Field", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("concreteType4Field", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public ConcreteType4QueryBuilder ExceptConcreteType4Field() => ExceptField("concreteType4Field");
+    public ConcreteType4QueryBuilder ExceptConcreteType4Field() => ExceptField("concreteType4Field", "ConcreteType4Field");
 }
 
 public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
@@ -493,15 +493,15 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return WithScalarField("scalarValue", alias, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public QueryQueryBuilder ExceptScalarValue() => ExceptField("scalarValue");
+    public QueryQueryBuilder ExceptScalarValue() => ExceptField("scalarValue", "ScalarValue");
 
     public QueryQueryBuilder WithSimpleObject(SimpleObjectTypeQueryBuilder simpleObjectTypeQueryBuilder, string? alias = "SimpleObject", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("simpleObject", alias, simpleObjectTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public QueryQueryBuilder ExceptSimpleObject() => ExceptField("simpleObject");
+    public QueryQueryBuilder ExceptSimpleObject() => ExceptField("simpleObject", "SimpleObject");
 
     public QueryQueryBuilder WithUnion(UnionTypeQueryBuilder unionTypeQueryBuilder, string? alias = "Union", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("union", alias, unionTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public QueryQueryBuilder ExceptUnion() => ExceptField("union");
+    public QueryQueryBuilder ExceptUnion() => ExceptField("union", "Union");
 
     public QueryQueryBuilder WithInterface(NamedTypeQueryBuilder namedTypeQueryBuilder, QueryBuilderParameter<Guid> parameter, string? alias = "Interface", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -510,7 +510,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return WithObjectField("interface", alias, namedTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public QueryQueryBuilder ExceptInterface() => ExceptField("interface");
+    public QueryQueryBuilder ExceptInterface() => ExceptField("interface", "Interface");
 
     public QueryQueryBuilder WithInterfaces(NamedTypeQueryBuilder namedTypeQueryBuilder, QueryBuilderParameter<Guid> parameter, string? alias = "Interfaces", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -519,7 +519,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return WithObjectField("interfaces", alias, namedTypeQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public QueryQueryBuilder ExceptInterfaces() => ExceptField("interfaces");
+    public QueryQueryBuilder ExceptInterfaces() => ExceptField("interfaces", "Interfaces");
 
     public QueryQueryBuilder WithUnderscoreNamedField(UnderscoreNamedClassQueryBuilder underscoreNamedClassQueryBuilder, QueryBuilderParameter<UnderscoreNamedInput?>? underscoreNamedParameter = null, string? alias = "UnderscoreNamedField", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -530,11 +530,11 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return WithObjectField("underscore_named_field", alias, underscoreNamedClassQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public QueryQueryBuilder ExceptUnderscoreNamedField() => ExceptField("underscore_named_field");
+    public QueryQueryBuilder ExceptUnderscoreNamedField() => ExceptField("underscore_named_field", "UnderscoreNamedField");
 
     public QueryQueryBuilder WithNestedLists(string? alias = "NestedLists", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("nestedLists", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public QueryQueryBuilder ExceptNestedLists() => ExceptField("nestedLists");
+    public QueryQueryBuilder ExceptNestedLists() => ExceptField("nestedLists", "NestedLists");
 
     public QueryQueryBuilder With_(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("_", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
@@ -590,7 +590,7 @@ public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQ
         new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", DefaultAlias = "UnderscoreNamedFieldEnumCollection", IsComplex = true }
     };
 
-    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder() => WithTypeName("TypeName");
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder() => WithTypeName();
 
     protected override string TypeName { get; } = "WithUnderscoreNamedFieldEnumCollection";
 
@@ -598,7 +598,7 @@ public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQ
 
     public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedFieldEnumCollection(string? alias = "UnderscoreNamedFieldEnumCollection", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection");
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection", "UnderscoreNamedFieldEnumCollection");
 
     public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedClassFragment(UnderscoreNamedClassQueryBuilder underscoreNamedClassQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(underscoreNamedClassQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 }
@@ -617,11 +617,11 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
 
     public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnum(string? alias = "UnderscoreNamedFieldEnum", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnum() => ExceptField("underscore_named_field_enum");
+    public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnum() => ExceptField("underscore_named_field_enum", "UnderscoreNamedFieldEnum");
 
     public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnumCollection(string? alias = "UnderscoreNamedFieldEnumCollection", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection");
+    public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection", "UnderscoreNamedFieldEnumCollection");
 }
 
 public partial class CollisionDataQueryBuilder : GraphQlQueryBuilder<CollisionDataQueryBuilder>
@@ -637,7 +637,7 @@ public partial class CollisionDataQueryBuilder : GraphQlQueryBuilder<CollisionDa
 
     public CollisionDataQueryBuilder WithCollisionData(string? alias = "CollisionData", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("collisionData", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public CollisionDataQueryBuilder ExceptCollisionData() => ExceptField("collisionData");
+    public CollisionDataQueryBuilder ExceptCollisionData() => ExceptField("collisionData", "CollisionData");
 }
 
 public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuilder>
@@ -654,11 +654,11 @@ public partial class MessageQueryBuilder : GraphQlQueryBuilder<MessageQueryBuild
 
     public MessageQueryBuilder WithId(string? alias = "Id", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("id", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public MessageQueryBuilder ExceptId() => ExceptField("id");
+    public MessageQueryBuilder ExceptId() => ExceptField("id", "Id");
 
     public MessageQueryBuilder WithTextValue(string? alias = "TextValue", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("text_value", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public MessageQueryBuilder ExceptTextValue() => ExceptField("text_value");
+    public MessageQueryBuilder ExceptTextValue() => ExceptField("text_value", "TextValue");
 }
 
 public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBuilder>
@@ -692,7 +692,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return WithObjectField("createMessage", alias, messageQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public MutationQueryBuilder ExceptCreateMessage() => ExceptField("createMessage");
+    public MutationQueryBuilder ExceptCreateMessage() => ExceptField("createMessage", "CreateMessage");
 
     public MutationQueryBuilder WithPassDynamic(QueryBuilderParameter<object?>? @object = null, string? alias = "PassDynamic", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -703,7 +703,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return WithScalarField("passDynamic", alias, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public MutationQueryBuilder ExceptPassDynamic() => ExceptField("passDynamic");
+    public MutationQueryBuilder ExceptPassDynamic() => ExceptField("passDynamic", "PassDynamic");
 
     public MutationQueryBuilder WithCollide(CollisionDataQueryBuilder collisionDataQueryBuilder, QueryBuilderParameter<Collision4?>? collision = null, string? alias = "Collide", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -714,7 +714,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return WithObjectField("collide", alias, collisionDataQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }
 
-    public MutationQueryBuilder ExceptCollide() => ExceptField("collide");
+    public MutationQueryBuilder ExceptCollide() => ExceptField("collide", "Collide");
 }
 
 public partial class AttributeQueryBuilder : GraphQlQueryBuilder<AttributeQueryBuilder>

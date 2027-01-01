@@ -583,6 +583,9 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         WithAllFields(rootQueryBuilderInstance);
         BuildQuery(rootQueryBuilderInstance);
 
+        builderType.GetMethod("ExceptField").ShouldNotBeNull().Invoke(builderInstance, ["objectParameter", "fieldAlias"]);
+        BuildQuery(builderInstance).ShouldNotContain("fieldAlias");
+
         builderType
             .GetMethod("Clear", BindingFlags.Instance | BindingFlags.Public)
             .ShouldNotBeNull()
@@ -835,6 +838,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
         var inputObject = Activator.CreateInstance(inputObjectType);
         testPropertyInfo.SetValue(inputObject, queryParameter1);
+        var queryParameter3 = CreateParameter(assemblyName, new DateTimeOffset(2027, 1, 31, 10, 0, 0, TimeSpan.Zero), "timestampParameter", "DateTimeOffset");
+        timestampPropertyInfo.SetValue(inputObject, queryParameter3);
         var nestedObject = Activator.CreateInstance(inputObjectType);
         testPropertyInfo.SetValue(nestedObject, CreateParameter(assemblyName, "Nested Value"));
         inputObjectType.GetProperty("InputObject1").ShouldNotBeNull().SetValue(inputObject, CreateParameter(assemblyName, nestedObject));
@@ -849,13 +854,17 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var withParameterMethod = builderType.GetMethod("WithParameter", BindingFlags.Instance | BindingFlags.Public).ShouldNotBeNull();
         withParameterMethod.MakeGenericMethod(typeof(String)).Invoke(builderInstance, [queryParameter1]);
         withParameterMethod.MakeGenericMethod(queryParameter2Value.GetType()).Invoke(builderInstance, [queryParameter2]);
+        withParameterMethod.MakeGenericMethod(typeof(DateTimeOffset?)).Invoke(builderInstance, [queryParameter3]);
 
         var mutation = BuildQuery(builderInstance);
 
-        mutation.ShouldBe("""mutation($stringParameter:String="Test Value",$objectParameter:[TestInput!]={testProperty:"Input Object Parameter Value",timestamp:"19-06-30 02:27 +02:00"}){testAction(objectParameter:{inputObject1:{testProperty:"Nested Value"},inputObject2:$objectParameter,testProperty:$stringParameter,testNullValueProperty:null})}""");
+        mutation.ShouldBe("""mutation($stringParameter:String="Test Value",$objectParameter:[TestInput!]={testProperty:"Input Object Parameter Value",timestamp:"19-06-30 02:27 +02:00"},$timestampParameter:DateTimeOffset="27-01-31 10:00 +00:00"){testAction(objectParameter:{inputObject1:{testProperty:"Nested Value"},inputObject2:$objectParameter,testProperty:$stringParameter,testNullValueProperty:null,timestamp:$timestampParameter})}""");
+
+        queryParameter3.GetType().GetProperty("FormatMask").ShouldNotBeNull().SetValue(queryParameter3, "yyyy");
+        BuildQuery(builderInstance).ShouldContain("$timestampParameter:DateTimeOffset=\"2027\"");
 
         var inputObjectJson = JsonConvert.SerializeObject(inputObject);
-        inputObjectJson.ShouldBe("""{"InputObject1":{"InputObject1":null,"InputObject2":null,"TestProperty":"Nested Value","TestNullValueProperty":null,"Timestamp":null},"InputObject2":{"InputObject1":null,"InputObject2":null,"TestProperty":"Input Object Parameter Value","TestNullValueProperty":null,"Timestamp":"2019-06-30T02:27:47.1234567+02:00"},"TestProperty":"Test Value","TestNullValueProperty":null,"Timestamp":null}""");
+        inputObjectJson.ShouldBe("""{"InputObject1":{"InputObject1":null,"InputObject2":null,"TestProperty":"Nested Value","TestNullValueProperty":null,"Timestamp":null},"InputObject2":{"InputObject1":null,"InputObject2":null,"TestProperty":"Input Object Parameter Value","TestNullValueProperty":null,"Timestamp":"2019-06-30T02:27:47.1234567+02:00"},"TestProperty":"Test Value","TestNullValueProperty":null,"Timestamp":"2027-01-31T10:00:00+00:00"}""");
 
         var deserializedInputObject = JsonConvert.DeserializeObject(inputObjectJson, inputObjectType);
         var testPropertyValue = testPropertyInfo.GetValue(deserializedInputObject).ShouldNotBeNull();
@@ -969,8 +978,8 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var converter = enumParameterValue.GetType().GetMethod("op_Implicit", [enumParameterValue.GetType()]).ShouldNotBeNull();
         converter.Invoke(null, [enumParameterValue]).ShouldBe(Enum.Parse(enumType, "AnEnumValue1"));
 
-        const string argumentJson = """{ "rootProperty1": "root \"quoted\" value", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty": 987 }, "rootProperty6": [ "item1", 2 ] }""";
-        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:987},rootProperty6:["item1",2]})}""";
+        const string argumentJson = """{ "rootProperty1": "root \"quoted\" value", "rootProperty2": 123.456, "rootProperty3": true, "rootProperty4": null, "rootProperty5": { "nestedProperty": 987 }, "rootProperty6": [ "item1", 2 ], "rootProperty7": "2027-01-31T10:00:00.123Z" }""";
+        const string expectedQuery = """{testField(objectParameter:{rootProperty1:"root \"quoted\" value",rootProperty2:123.456,rootProperty3:true,rootProperty4:null,rootProperty5:{nestedProperty:987},rootProperty6:["item1",2],rootProperty7:"2027-01-31T10:00:00.123Z"})}""";
 
         var testQueryBuilderType = Type.GetType($"{assemblyName}.TestQueryBuilder, {assemblyName}").ShouldNotBeNull();
         var withTestFieldMethod = testQueryBuilderType.GetMethod("WithTestField", BindingFlags.Instance | BindingFlags.Public).ShouldNotBeNull();
@@ -985,6 +994,11 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
         var jsonNode = System.Text.Json.Nodes.JsonNode.Parse(argumentJson);
         withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, jsonNode, netParameterType: typeof(object))]);
+        BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
+
+        clearMethod.Invoke(testQueryBuilderInstance, null);
+
+        withTestFieldMethod.Invoke(testQueryBuilderInstance, [CreateParameter(assemblyName, JObject.Parse(argumentJson), netParameterType: typeof(object))]);
         BuildQuery(testQueryBuilderInstance).ShouldBe(expectedQuery);
     }
 
