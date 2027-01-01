@@ -40,9 +40,16 @@ public class AliasDirective : GraphQlDirective
     }
 }
 
-public class InternalDirective : GraphQlDirective
+public class internalDirective : GraphQlDirective
 {
-    public InternalDirective() : base("internal")
+    public internalDirective() : base("internal")
+    {
+    }
+}
+
+public class _internalDirective : GraphQlDirective
+{
+    public _internalDirective() : base("_internal")
     {
     }
 }
@@ -70,9 +77,9 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return WithParameterInternal(parameter);
     }
 
-    public QueryQueryBuilder WithObjectWithNestedListsField(ObjectWithNestedListsFieldQueryBuilder objectWithNestedListsFieldQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, InternalDirective @internal = null)
+    public QueryQueryBuilder WithObjectWithNestedListsField(ObjectWithNestedListsFieldQueryBuilder objectWithNestedListsFieldQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
-        return WithObjectField("objectWithNestedListsField", alias, objectWithNestedListsFieldQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal });
+        return WithObjectField("objectWithNestedListsField", alias, objectWithNestedListsFieldQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
     public QueryQueryBuilder ExceptObjectWithNestedListsField()
@@ -93,9 +100,9 @@ public partial class ObjectWithNestedListsFieldQueryBuilder : GraphQlQueryBuilde
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
-    public ObjectWithNestedListsFieldQueryBuilder WithNestedListOfComplexObjects(AnotherComplexQueryBuilder anotherComplexQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, InternalDirective @internal = null)
+    public ObjectWithNestedListsFieldQueryBuilder WithNestedListOfComplexObjects(AnotherComplexQueryBuilder anotherComplexQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
-        return WithObjectField("nestedListOfComplexObjects", alias, anotherComplexQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal });
+        return WithObjectField("nestedListOfComplexObjects", alias, anotherComplexQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
     public ObjectWithNestedListsFieldQueryBuilder ExceptNestedListOfComplexObjects()
@@ -117,9 +124,9 @@ public partial class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherCom
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
-    public AnotherComplexQueryBuilder WithParent(ObjectWithNestedListsFieldQueryBuilder objectWithNestedListsFieldQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, InternalDirective @internal = null)
+    public AnotherComplexQueryBuilder WithParent(ObjectWithNestedListsFieldQueryBuilder objectWithNestedListsFieldQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
-        return WithObjectField("parent", alias, objectWithNestedListsFieldQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal });
+        return WithObjectField("parent", alias, objectWithNestedListsFieldQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
     public AnotherComplexQueryBuilder ExceptParent()
@@ -127,9 +134,9 @@ public partial class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherCom
         return ExceptField("parent");
     }
 
-    public AnotherComplexQueryBuilder WithJustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, InternalDirective @internal = null)
+    public AnotherComplexQueryBuilder WithJustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
-        return WithScalarField("justAString", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal });
+        return WithScalarField("justAString", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
     public AnotherComplexQueryBuilder ExceptJustAString()

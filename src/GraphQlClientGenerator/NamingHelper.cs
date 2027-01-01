@@ -13,7 +13,6 @@ internal static class NamingHelper
         String.IsNullOrEmpty(value) ? value : $"{Char.ToLowerInvariant(value[0])}{value.Substring(1)}";
 
     private static readonly Regex RegexInvalidCharacters = new("[^_a-zA-Z0-9]");
-    private static readonly Regex RegexNextWhiteSpace = new(@"(?<=\s)");
     private static readonly Regex RegexWhiteSpace = new(@"\s");
     private static readonly Regex RegexUpperCaseFirstLetter = new("^[a-z]");
     private static readonly Regex RegexFirstCharFollowedByUpperCasesOnly = new("(?<=[A-Z])[A-Z0-9]+$");
@@ -25,14 +24,14 @@ internal static class NamingHelper
         if (text is MetadataFieldTypeName)
             return "TypeName";
 
-        var textWithoutWhiteSpace = RegexInvalidCharacters.Replace(RegexWhiteSpace.Replace(text, String.Empty), String.Empty);
-        if (textWithoutWhiteSpace.All(c => c is '_'))
-            return textWithoutWhiteSpace;
+        var textWithoutInvalidCharacters = RegexInvalidCharacters.Replace(text, String.Empty);
+        if (textWithoutInvalidCharacters.All(c => c is '_'))
+            return textWithoutInvalidCharacters;
 
         var words =
             RegexInvalidCharacters
                 // Replaces white spaces with underscore, then replace all invalid chars with an empty string.
-                .Replace(RegexNextWhiteSpace.Replace(text, "_"), String.Empty)
+                .Replace(RegexWhiteSpace.Replace(text, "_"), String.Empty)
                 .Split(UnderscoreSeparator, StringSplitOptions.RemoveEmptyEntries)
                 .Select(w => RegexUpperCaseFirstLetter.Replace(w, m => m.Value.ToUpperInvariant()))
                 // Replace second and all following upper case letters to lower if there is no next lower (ABC -> Abc).

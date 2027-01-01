@@ -518,7 +518,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
-            new GraphQlFieldMetadata { Name = "accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) },
+            new GraphQlFieldMetadata { Name = "accessor", IsDeprecated = true, IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) },
             new GraphQlFieldMetadata { Name = "accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) },
             new GraphQlFieldMetadata { Name = "nestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
         };
@@ -532,6 +532,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
+    [Obsolete]
     public WithValueAccessorQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         return WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
@@ -575,7 +576,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
         {
             new GraphQlFieldMetadata { Name = "accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
             new GraphQlFieldMetadata { Name = "accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
-            new GraphQlFieldMetadata { Name = "nestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) }
+            new GraphQlFieldMetadata { Name = "nestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
         };
 
     public WithValueAccessorObjectQueryBuilder()
@@ -607,9 +608,9 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
         return ExceptField("accessors");
     }
 
-    public WithValueAccessorObjectQueryBuilder WithNestedAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public WithValueAccessorObjectQueryBuilder WithNestedAccessors(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
-        return WithObjectField("nestedAccessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
+        return WithObjectField("nestedAccessors", alias, valueAccessorQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
     }
 
     public WithValueAccessorObjectQueryBuilder ExceptNestedAccessors()
@@ -634,7 +635,7 @@ public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
             new GraphQlFieldMetadata { Name = "value" },
             new GraphQlFieldMetadata { Name = "deprecated_field" },
             new GraphQlFieldMetadata { Name = "accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
-            new GraphQlFieldMetadata { Name = "accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
+            new GraphQlFieldMetadata { Name = "accessors", IsDeprecated = true, IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
             new GraphQlFieldMetadata { Name = "nestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) }
         };
 
@@ -702,6 +703,7 @@ public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
         return ExceptField("accessor");
     }
 
+    [Obsolete]
     public ConcreteType1QueryBuilder WithAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         return WithObjectField("accessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective[] { include, skip, customDirective });
@@ -1073,7 +1075,7 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
         new []
         {
             new GraphQlFieldMetadata { Name = "underscore_named_field_enum" },
-            new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", IsComplex = true }
+            new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", IsDeprecated = true, IsComplex = true }
         };
 
     protected override string TypeName { get { return "underscore_named_class"; } } 
@@ -1090,6 +1092,7 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
         return ExceptField("underscore_named_field_enum");
     }
 
+    [Obsolete]
     public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnumCollection(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         return WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective[] { include, skip, customDirective });
@@ -1682,6 +1685,7 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    new string Name { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
@@ -1713,6 +1717,7 @@ public partial class ValueAccessorObject : IValueAccessor
 #endif
 public partial interface IWithValueAccessor
 {
+    [Obsolete]
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
@@ -1734,7 +1739,6 @@ public partial interface IWithValueAccessorObject : IWithValueAccessor
 {
     new ValueAccessorObject Accessor { get; set; }
     new ICollection<ValueAccessorObject> Accessors { get; set; }
-    new ICollection<ICollection<ValueAccessorObject>> NestedAccessors { get; set; }
 }
 
 [GraphQlObjectType("ConcreteType1")]
@@ -1782,6 +1786,7 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     [global::System.Text.Json.Serialization.JsonPropertyName("accessor")]
     #endif
     public ValueAccessorObject Accessor { get; set; }
+    [Obsolete]
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("accessors")]
     #endif
@@ -1797,6 +1802,7 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     #endif
     public ICollection<ICollection<ValueAccessorObject>> NestedAccessors { get; set; }
     IValueAccessor IBaseType.Accessor { get { return Accessor; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); } }
+    [Obsolete]
     IValueAccessor IWithValueAccessor.Accessor { get { return Accessor; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); } }
     IEnumerable<IValueAccessor> IWithValueAccessor.Accessors { get { return Accessors; } set { throw new NotSupportedException("Use \"ConcreteType1.Accessors\" property setter"); } }
     IEnumerable<IEnumerable<IValueAccessor>> IWithValueAccessor.NestedAccessors { get { return NestedAccessors; } set { throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); } }
@@ -1983,6 +1989,7 @@ public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollect
     [global::System.Text.Json.Serialization.JsonPropertyName("underscore_named_field_enum")]
     #endif
     public UnderscoreNamedEnum? UnderscoreNamedFieldEnum { get; set; }
+    [Obsolete]
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("underscore_named_field_enum_collection")]
     #endif

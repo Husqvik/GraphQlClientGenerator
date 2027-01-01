@@ -468,7 +468,7 @@
                 "name": "ValueAccessor",
                 "ofType": null
               },
-              "isDeprecated": false,
+              "isDeprecated": true,
               "deprecationReason": null
             },
             {
@@ -505,13 +505,9 @@
                     "kind": "LIST",
                     "name": null,
                     "ofType": {
-                      "kind": "NON_NULL",
-                      "name": null,
-                      "ofType": {
-                        "kind": "INTERFACE",
-                        "name": "ValueAccessor",
-                        "ofType": null
-                      }
+                      "kind": "INTERFACE",
+                      "name": "ValueAccessor",
+                      "ofType": null
                     }
                   }
                 }
@@ -585,8 +581,8 @@
                       "kind": "NON_NULL",
                       "name": null,
                       "ofType": {
-                        "kind": "OBJECT",
-                        "name": "ValueAccessorObject",
+                        "kind": "INTERFACE",
+                        "name": "ValueAccessor",
                         "ofType": null
                       }
                     }
@@ -716,7 +712,7 @@
                   }
                 }
               },
-              "isDeprecated": false,
+              "isDeprecated": true,
               "deprecationReason": null
             },
             {
@@ -1455,7 +1451,7 @@
                   }
                 }
               },
-              "isDeprecated": false,
+              "isDeprecated": true,
               "deprecationReason": null
             }
           ],

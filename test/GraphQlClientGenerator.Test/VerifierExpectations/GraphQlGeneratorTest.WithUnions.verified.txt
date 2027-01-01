@@ -297,7 +297,6 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
-        new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) },
         new GraphQlFieldMetadata { Name = "accessors", DefaultAlias = "Accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) },
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
@@ -307,10 +306,6 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
     protected override string TypeName { get; } = "WithValueAccessor";
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
-
-    public WithValueAccessorQueryBuilder WithAccessor(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
-
-    public WithValueAccessorQueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
 
     public WithValueAccessorQueryBuilder WithAccessors(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "Accessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessors", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
@@ -329,7 +324,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
     {
         new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
         new GraphQlFieldMetadata { Name = "accessors", DefaultAlias = "Accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
-        new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) }
+        new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
     public WithValueAccessorObjectQueryBuilder() => WithTypeName();
@@ -346,7 +341,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
 
     public WithValueAccessorObjectQueryBuilder ExceptAccessors() => ExceptField("accessors", "Accessors");
 
-    public WithValueAccessorObjectQueryBuilder WithNestedAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+    public WithValueAccessorObjectQueryBuilder WithNestedAccessors(ValueAccessorQueryBuilder valueAccessorQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
     public WithValueAccessorObjectQueryBuilder ExceptNestedAccessors() => ExceptField("nestedAccessors", "NestedAccessors");
 
@@ -363,7 +358,6 @@ public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
         new GraphQlFieldMetadata { Name = "value", DefaultAlias = "Value" },
         new GraphQlFieldMetadata { Name = "deprecated_field", DefaultAlias = "DeprecatedField" },
         new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
-        new GraphQlFieldMetadata { Name = "accessors", DefaultAlias = "Accessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) },
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorObjectQueryBuilder) }
     };
 
@@ -394,10 +388,6 @@ public partial class ConcreteType1QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
     public ConcreteType1QueryBuilder WithAccessor(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessor", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessor", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
     public ConcreteType1QueryBuilder ExceptAccessor() => ExceptField("accessor", "Accessor");
-
-    public ConcreteType1QueryBuilder WithAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "Accessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("accessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
-
-    public ConcreteType1QueryBuilder ExceptAccessors() => ExceptField("accessors", "Accessors");
 
     public ConcreteType1QueryBuilder WithNestedAccessors(ValueAccessorObjectQueryBuilder valueAccessorObjectQueryBuilder, string? alias = "NestedAccessors", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithObjectField("nestedAccessors", alias, valueAccessorObjectQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
 
@@ -631,8 +621,7 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
-        new GraphQlFieldMetadata { Name = "underscore_named_field_enum", DefaultAlias = "UnderscoreNamedFieldEnum" },
-        new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", DefaultAlias = "UnderscoreNamedFieldEnumCollection", IsComplex = true }
+        new GraphQlFieldMetadata { Name = "underscore_named_field_enum", DefaultAlias = "UnderscoreNamedFieldEnum" }
     };
 
     protected override string TypeName { get; } = "underscore_named_class";
@@ -642,10 +631,6 @@ public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<Unde
     public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnum(string? alias = "UnderscoreNamedFieldEnum", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
     public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnum() => ExceptField("underscore_named_field_enum", "UnderscoreNamedFieldEnum");
-
-    public UnderscoreNamedClassQueryBuilder WithUnderscoreNamedFieldEnumCollection(string? alias = "UnderscoreNamedFieldEnumCollection", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective?[] { include, skip, customDirective });
-
-    public UnderscoreNamedClassQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection", "UnderscoreNamedFieldEnumCollection");
 }
 
 public partial class CollisionData_QueryBuilder : GraphQlQueryBuilder<CollisionData_QueryBuilder>
@@ -1057,6 +1042,7 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    new string? Name { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
@@ -1085,15 +1071,11 @@ public partial interface IWithValueAccessor
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
-    IValueAccessor? Accessor { get; set; }
-    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
-    #endif
     IEnumerable<IValueAccessor>? Accessors { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
     #endif
-    IEnumerable<IEnumerable<IValueAccessor>>? NestedAccessors { get; set; }
+    IEnumerable<IEnumerable<IValueAccessor?>>? NestedAccessors { get; set; }
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
@@ -1101,9 +1083,12 @@ public partial interface IWithValueAccessor
 #endif
 public partial interface IWithValueAccessorObject : IWithValueAccessor
 {
-    new ValueAccessorObject? Accessor { get; set; }
+    ValueAccessorObject? Accessor { get; set; }
     new ICollection<ValueAccessorObject>? Accessors { get; set; }
-    new ICollection<ICollection<ValueAccessorObject>>? NestedAccessors { get; set; }
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
+    #endif
+    new IEnumerable<IEnumerable<IValueAccessor>>? NestedAccessors { get; set; }
 }
 
 [GraphQlObjectType("ConcreteType1")]
@@ -1115,12 +1100,12 @@ public partial class ConcreteType1 : IUnionType, IBaseType, INamedType, IOtherWi
     public string? Value { get; set; }
     public string? DeprecatedField { get; set; }
     public ValueAccessorObject? Accessor { get; set; }
-    public ICollection<ValueAccessorObject>? Accessors { get; set; }
     public ICollection<ICollection<ValueAccessorObject>>? NestedAccessors { get; set; }
     IValueAccessor? IBaseType.Accessor { get => Accessor; set => throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); }
-    IValueAccessor? IWithValueAccessor.Accessor { get => Accessor; set => throw new NotSupportedException("Use \"ConcreteType1.Accessor\" property setter"); }
+    public ICollection<ValueAccessorObject>? Accessors { get; set; }
+    IEnumerable<IEnumerable<IValueAccessor>>? IWithValueAccessorObject.NestedAccessors { get => NestedAccessors; set => throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); }
     IEnumerable<IValueAccessor>? IWithValueAccessor.Accessors { get => Accessors; set => throw new NotSupportedException("Use \"ConcreteType1.Accessors\" property setter"); }
-    IEnumerable<IEnumerable<IValueAccessor>>? IWithValueAccessor.NestedAccessors { get => NestedAccessors; set => throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); }
+    IEnumerable<IEnumerable<IValueAccessor?>>? IWithValueAccessor.NestedAccessors { get => NestedAccessors; set => throw new NotSupportedException("Use \"ConcreteType1.NestedAccessors\" property setter"); }
 }
 
 [GraphQlObjectType("ConcreteType2")]
@@ -1184,7 +1169,7 @@ public partial interface IWithUnderscoreNamedFieldEnumCollection
 public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollection
 {
     public UnderscoreNamedEnum? UnderscoreNamedFieldEnum { get; set; }
-    public ICollection<UnderscoreNamedEnum>? UnderscoreNamedFieldEnumCollection { get; set; }
+    public ICollection<UnderscoreNamedEnum?>? UnderscoreNamedFieldEnumCollection { get; set; }
     IEnumerable<UnderscoreNamedEnum?>? IWithUnderscoreNamedFieldEnumCollection.UnderscoreNamedFieldEnumCollection { get => UnderscoreNamedFieldEnumCollection?.Cast<UnderscoreNamedEnum?>(); set => throw new NotSupportedException("Use \"UnderscoreNamedClass.UnderscoreNamedFieldEnumCollection\" property setter"); }
 }
 

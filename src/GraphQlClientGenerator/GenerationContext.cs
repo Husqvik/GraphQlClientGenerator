@@ -14,6 +14,7 @@ public enum GeneratedObjectType
 public abstract class GenerationContext
 {
     private readonly Dictionary<string, GraphQlDirective> _directives = [];
+    private readonly Dictionary<string, string> _csharpDirectiveNames = [];
     private readonly Dictionary<string, string> _csharpTypeNames = [];
     private readonly Dictionary<string, string> _nameCollisionMapping = [];
     private readonly HashSet<(string GraphQlTypeName, string FieldName)> _typeFieldCovarianceRequired = [];
@@ -57,6 +58,7 @@ public abstract class GenerationContext
     protected internal void Initialize(GraphQlGeneratorConfiguration configuration)
     {
         _directives.Clear();
+        _csharpDirectiveNames.Clear();
         _csharpTypeNames.Clear();
         _nameCollisionMapping.Clear();
         _typeFieldCovarianceRequired.Clear();
@@ -70,7 +72,8 @@ public abstract class GenerationContext
 
         ResolveDirectives();
         ResolveTypeUnionLookup();
-        ResolveTypeNames();
+        ResolveCSharpNames(Directives, _csharpDirectiveNames);
+        ResolveCSharpNames(Types, _csharpTypeNames);
         ResolveFieldsToGenerate();
         ResolveNameCollisions();
         ResolveCovarianceRequiredFields();
@@ -339,6 +342,8 @@ public abstract class GenerationContext
         return csharpClassName;
     }
 
+    internal string GetCSharpDirectiveName(GraphQlDirective directive) => _csharpDirectiveNames[directive.Name];
+
     internal string GetCSharpTypeName(string graphQlName) =>
         _csharpTypeNames.TryGetValue(graphQlName, out var csharpTypeName) ? csharpTypeName : NamingHelper.ToCSharpIdentifier(graphQlName);
 
@@ -454,11 +459,11 @@ public abstract class GenerationContext
         return isNotNull || areNullableReferencesDisabled ? netType : $"{netType}?";
     }
 
-    private void ResolveTypeNames()
+    private static void ResolveCSharpNames(IEnumerable<GraphQlTypeBase> types, Dictionary<string, string> csharpNames)
     {
-        foreach (var sameNameTypes in Types.GroupBy(t => NamingHelper.ToCSharpIdentifier(t.Name)))
+        foreach (var sameNameTypes in types.GroupBy(t => NamingHelper.ToCSharpIdentifier(t.Name)))
         foreach (var type in sameNameTypes)
-            _csharpTypeNames[type.Name] = sameNameTypes.Count() == 1 ? sameNameTypes.Key : type.Name;
+            csharpNames[type.Name] = sameNameTypes.Count() == 1 ? sameNameTypes.Key : type.Name;
     }
 
     private void ResolveFieldsToGenerate()

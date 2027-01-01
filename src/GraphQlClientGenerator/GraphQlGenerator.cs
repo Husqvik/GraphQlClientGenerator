@@ -284,50 +284,12 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             }
 
             var isInterface = complexType.Kind is GraphQlTypeKind.Interface;
-            var interfacesToImplement = new HashSet<string>(context.TypeUnionMembership[complexType.Name].Select(context.GetCSharpInterfaceName));
-            var fieldsToGenerate = context.FieldsToGenerate[complexType.Name].ToList();
+            var interfaceNames = context.TypeUnionMembership[complexType.Name].Concat((complexType.Interfaces ?? []).Select(i => i.Name));
+            var interfacesToImplement = new HashSet<string>(interfaceNames.Select(context.GetCSharpInterfaceName));
+            var fieldsToGenerate = isInterface ? GetInterfaceFields(context, complexType) : GetClassFields(context, complexType);
 
-            //var implementsUnion = interfacesToImplement.Any();
-            if (complexType.Interfaces?.Count > 0)
-            {
-                var namedFields = fieldsToGenerate.ToDictionary(f => f.Field.Name);
-                if (isInterface)
-                    fieldsToGenerate.RemoveAll(fi => complexType.Interfaces.Any(i => complexTypes[i.Name].Fields.Any(f => f.Name == fi.Field.Name)));
-
-                foreach (var @interface in complexType.Interfaces)
-                {
-                    interfacesToImplement.Add(context.GetCSharpInterfaceName(@interface.Name));
-
-                    var interfaceType = complexTypes[@interface.Name];
-                    foreach (var interfaceField in context.FieldsToGenerate[interfaceType.Name])
-                    {
-                        if (!IsFieldOwner(complexTypes, interfaceType, interfaceField.Field))
-                            continue;
-
-                        var interfaceFieldNetType = context.GetDataPropertyType(interfaceType, interfaceField.Field).NetTypeName;
-                        if (namedFields.TryGetValue(interfaceField.Field.Name, out var nameField))
-                        {
-                            if (context.GetDataPropertyType(nameField.OwnerType, nameField.Field).NetTypeName != interfaceFieldNetType)
-                            {
-                                fieldsToGenerate.Add(
-                                    isInterface
-                                        ? nameField with { RequiresNew = true }
-                                        : nameField with { Field = interfaceField.Field, OwnerType = interfaceType });
-                            }
-                        }
-                        else
-                        {
-                            var missingField = interfaceField with { OwnerType = complexType };
-                            fieldsToGenerate.Add(missingField);
-                            namedFields[interfaceField.Field.Name] = missingField;
-                        }
-                    }
-                }
-
-                //fieldsToGenerate.Insert(0, TypeNameField);
-            }
-            /*else if (implementsUnion)
-                fieldsToGenerate.Insert(0, TypeNameField);*/
+            //if (interfacesToImplement.Any())
+            //    fieldsToGenerate.Insert(0, TypeNameField);
 
             if (isInterface || fieldsToGenerate.Any() || interfacesToImplement.Any())
                 GenerateFileMember(
@@ -340,20 +302,48 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         context.AfterDataClassesGeneration();
     }
 
-    private static bool IsFieldOwner(IReadOnlyDictionary<string, GraphQlType> complexTypes, GraphQlType interfaceType, GraphQlField field)
+    private static List<FieldGenerationInfo> GetInterfaceFields(GenerationContext context, GraphQlType interfaceType)
     {
-        if (interfaceType.Interfaces?.Count is null or 0)
-            return true;
+        var inheritedFields = GetInheritedFields(context, interfaceType).ToLookup(f => f.Field.Name);
+        var fields = new List<FieldGenerationInfo>();
 
-        foreach (var inheritedInterfaceReference in interfaceType.Interfaces)
+        foreach (var field in context.FieldsToGenerate[interfaceType.Name])
         {
-            var inheritedInterfaceType = complexTypes[inheritedInterfaceReference.Name];
-            if (inheritedInterfaceType.Fields.Any(f => f.Name == field.Name && f.Type.Equals(field.Type)))
-                return false;
+            var inherited = inheritedFields[field.Field.Name].ToArray();
+            if (inherited.Length == 0)
+                fields.Add(field);
+            else if (inherited.Length > 1 || GetNetTypeName(context, inherited[0]) != GetNetTypeName(context, field))
+                fields.Add(field with { RequiresNew = true });
         }
 
-        return true;
+        return fields;
     }
+
+    private static List<FieldGenerationInfo> GetClassFields(GenerationContext context, GraphQlType classType)
+    {
+        var fields = context.FieldsToGenerate[classType.Name].ToList();
+
+        foreach (var interfaceField in GetInheritedFields(context, classType))
+        {
+            var field = fields.Find(f => f.Field.Name == interfaceField.Field.Name);
+            if (field == default)
+            {
+                field = interfaceField with { OwnerType = classType, RequiresNew = false };
+                fields.Add(field);
+            }
+
+            if (GetNetTypeName(context, field) != GetNetTypeName(context, interfaceField))
+                fields.Add(field with { Field = interfaceField.Field, OwnerType = interfaceField.OwnerType });
+        }
+
+        return fields;
+    }
+
+    private static IEnumerable<FieldGenerationInfo> GetInheritedFields(GenerationContext context, GraphQlType type) =>
+        (type.Interfaces ?? []).SelectMany(i => GetInterfaceFields(context, context.ComplexTypes[i.Name]));
+
+    private static string GetNetTypeName(GenerationContext context, FieldGenerationInfo field) =>
+        context.GetDataPropertyType(field.OwnerType, field.Field).NetTypeName;
 
     private static string GetBackingFieldName(string propertyName, bool requiresRawName) =>
         $"_{(requiresRawName ? propertyName : NamingHelper.LowerFirst(propertyName))}";
@@ -1271,7 +1261,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         foreach (var directive in context.Directives.Where(d => d.Locations.Contains(location)))
         {
-            var csharpDirectiveName = NamingHelper.ToCSharpIdentifier(directive.Name);
+            var csharpDirectiveName = context.GetCSharpDirectiveName(directive);
             var directiveClassName = $"{csharpDirectiveName}Directive";
             var directiveParameterName = NamingHelper.LowerFirst(csharpDirectiveName);
 
@@ -1599,7 +1589,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private void GenerateDirective(GenerationContext context, GraphQlDirective directive)
     {
-        var directiveName = $"{NamingHelper.ToCSharpIdentifier(directive.Name)}Directive";
+        var directiveName = $"{context.GetCSharpDirectiveName(directive)}Directive";
 
         var objectGenerationContext =
             new ObjectGenerationContext
