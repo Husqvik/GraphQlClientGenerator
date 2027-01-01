@@ -75,6 +75,9 @@ internal static class NamingHelper
             startNewWord = Char.IsDigit(@char);
         }
 
+        if (builder.Length == 0)
+            return name;
+
         return hasLowerLetters && hasUpperLetters ? name : builder.ToString();
     }
 }

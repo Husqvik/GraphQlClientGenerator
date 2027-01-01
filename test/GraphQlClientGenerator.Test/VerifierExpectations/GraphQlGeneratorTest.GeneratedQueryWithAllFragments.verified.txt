@@ -55,30 +55,48 @@ public static class GraphQlTypes
 #endregion
 
 #region enums
+/// <summary>
+/// A test enum description
+/// </summary>
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
 [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum UnderscoreNamedEnum
 {
+    /// <summary>
+    /// An enum value 1
+    /// description
+    /// </summary>
     an_enum_value_1,
     [Obsolete(@"renamed")]
     AN_ENUM_VALUE_1,
+    /// <summary>
+    /// An enum value 2 description
+    /// </summary>
     [Obsolete(@"do not use")]
     [EnumMember(Value = "an_enum_value_2")] AnEnumValue2
 }
 #endregion
 
 #region directives
+/// <summary>
+/// Directs the executor to include this field or fragment only when the `if` argument is true.
+/// </summary>
 public class IncludeDirective : GraphQlDirective
 {
+    /// <param name="if">Included when true.</param>
     public IncludeDirective(QueryBuilderParameter<bool> @if) : base("include")
     {
         AddArgument("if", @if);
     }
 }
 
+/// <summary>
+/// Directs the executor to skip this field or fragment when the `if` argument is true.
+/// </summary>
 public class SkipDirective : GraphQlDirective
 {
+    /// <param name="if">Skipped when true.</param>
     public SkipDirective(QueryBuilderParameter<bool> @if) : base("skip")
     {
         AddArgument("if", @if);
@@ -1154,7 +1172,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return WithParameterInternal(parameter);
     }
 
-    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput> inputMessage = null, QueryBuilderParameter<TextValueInput> inputMessage2 = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput> inputMessage = null, QueryBuilderParameter<TextValueInput> inputMessage2 = null, QueryBuilderParameter<TextValueInput> inputMessage22 = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (inputMessage != null)
@@ -1162,6 +1180,9 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
 
         if (inputMessage2 != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputMessage", ArgumentValue = inputMessage2} );
+
+        if (inputMessage22 != null)
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputMessage2", ArgumentValue = inputMessage22} );
 
         return WithObjectField("createMessage", alias, messageQueryBuilder, new GraphQlDirective[] { include, skip, customDirective }, args);
     }

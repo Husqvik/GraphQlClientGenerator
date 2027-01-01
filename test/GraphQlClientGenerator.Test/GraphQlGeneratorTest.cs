@@ -636,7 +636,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Fact]
     public Task GeneratedQueryWithAllFragments()
     {
-        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, IncludeDeprecatedFields = true };
+        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, IncludeDeprecatedFields = true, CodeDocumentationType = CodeDocumentationType.XmlSummary };
 
         var schema = DeserializeTestSchema("TestSchemaWithUnions");
         var stringBuilder = new StringBuilder();

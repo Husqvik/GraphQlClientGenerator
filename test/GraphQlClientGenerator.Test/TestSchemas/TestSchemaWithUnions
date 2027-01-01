@@ -1398,7 +1398,7 @@
           "enumValues": [
             {
               "name": "an_enum_value_1",
-              "description": "An enum value 1 description",
+              "description": "An enum value 1\u2028description",
               "isDeprecated": false,
               "deprecationReason": null
             },
@@ -1754,6 +1754,16 @@
                 },
                 {
                   "name": "inputMessage",
+                  "description": null,
+                  "type": {
+                    "kind": "INPUT_OBJECT",
+                    "name": "TextValue",
+                    "ofType": null
+                  },
+                  "defaultValue": null
+                },
+                {
+                  "name": "inputMessage2",
                   "description": null,
                   "type": {
                     "kind": "INPUT_OBJECT",

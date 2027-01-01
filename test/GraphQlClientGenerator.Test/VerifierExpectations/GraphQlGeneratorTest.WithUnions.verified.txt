@@ -688,7 +688,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
 
     public MutationQueryBuilder WithParameter<T>(GraphQlQueryParameter<T> parameter) => WithParameterInternal(parameter);
 
-    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput?>? inputMessage = null, QueryBuilderParameter<TextValueInput?>? inputMessage2 = null, string? alias = "CreateMessage", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
+    public MutationQueryBuilder WithCreateMessage(MessageQueryBuilder messageQueryBuilder, QueryBuilderParameter<TextValueInput?>? inputMessage = null, QueryBuilderParameter<TextValueInput?>? inputMessage2 = null, QueryBuilderParameter<TextValueInput?>? inputMessage22 = null, string? alias = "CreateMessage", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (inputMessage != null)
@@ -696,6 +696,9 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
 
         if (inputMessage2 != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputMessage", ArgumentValue = inputMessage2} );
+
+        if (inputMessage22 != null)
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputMessage2", ArgumentValue = inputMessage22} );
 
         return WithObjectField("createMessage", alias, messageQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective }, args);
     }

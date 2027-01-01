@@ -1246,16 +1246,16 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             return [];
 
         var parameterDefinitions = new List<QueryBuilderParameterDefinition>();
-        var collidingNames = new Dictionary<string, int>();
+        var parameterNames = new HashSet<string>();
         foreach (var argument in graphQlArguments.Where(a => context.FilterIfDeprecated(a) && IsCompatibleArgument(a.Type)))
         {
-            var netParameterName = CSharpHelper.EnsureCSharpQuoting(NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(argument.Name)));
-            collidingNames[netParameterName] = collidingNames.TryGetValue(netParameterName, out var extendingIndex) ? extendingIndex + 1 : 1;
+            var argumentName = NamingHelper.LowerFirst(NamingHelper.ToCSharpIdentifier(argument.Name));
+            var netParameterName = argumentName;
+            var counter = 1;
+            while (!parameterNames.Add(netParameterName))
+                netParameterName = $"{argumentName}{++counter}";
 
-            if (extendingIndex > 0)
-                netParameterName = $"{netParameterName}{++extendingIndex}";
-
-            parameterDefinitions.Add(BuildMethodParameterDefinition(context, type, argument, netParameterName));
+            parameterDefinitions.Add(BuildMethodParameterDefinition(context, type, argument, CSharpHelper.EnsureCSharpQuoting(netParameterName)));
         }
 
         return parameterDefinitions;
@@ -1775,8 +1775,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         }
     }
 
+    private static readonly string[] LineBreaks = ["\r\n", "\r", "\n", "\u0085", "\u2028", "\u2029"];
+
     private static IEnumerable<string> GetXmlDocumentationLines(string description) =>
-        description.Split('\n').Select(l => l.Trim().EscapeXmlElementText());
+        description.Split(LineBreaks, StringSplitOptions.None).Select(l => l.Trim().EscapeXmlElementText());
 
     public static string GetIndentation(int size) => new(' ', size);
 

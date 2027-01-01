@@ -32,5 +32,6 @@ public class NamingHelperTest
     [CulturedTheory(["en-US", "tr-TR"])]
     [InlineData("APPLICATION_OCTET_STREAM", "ApplicationOctetStream")]
     [InlineData("_2048X2048", "_2048X2048")]
+    [InlineData("_", "_")]
     public void ToCSharpEnumName(string text, string expectedText) => NamingHelper.ToCSharpEnumName(text).ShouldBe(expectedText);
 }
