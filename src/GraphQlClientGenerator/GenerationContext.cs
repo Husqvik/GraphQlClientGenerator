@@ -13,21 +13,24 @@ public enum GeneratedObjectType
 
 public abstract class GenerationContext
 {
-    private readonly HashSet<string> _referencedObjectTypes = [];
     private readonly Dictionary<string, GraphQlDirective> _directives = [];
+    private readonly Dictionary<string, string> _csharpTypeNames = [];
     private readonly Dictionary<string, string> _nameCollisionMapping = [];
     private readonly HashSet<(string GraphQlTypeName, string FieldName)> _typeFieldCovarianceRequired = [];
 
     private GraphQlGeneratorConfiguration _configuration;
     private IReadOnlyDictionary<string, GraphQlType> _complexTypes;
     private ILookup<string, string> _typeUnionMembership;
-    private ILookup<string, GraphQlType> _csharpTypeNameLookup;
 
     protected GraphQlGeneratorConfiguration Configuration => _configuration ?? throw NotInitializedException();
 
     protected internal abstract TextWriter Writer { get; }
 
-    internal IReadOnlyCollection<string> ReferencedObjectTypes => _referencedObjectTypes;
+    internal IReadOnlyCollection<GraphQlType> Types { get; private set; }
+
+    internal IReadOnlyDictionary<string, GraphQlType> ComplexTypes => _complexTypes;
+
+    internal ILookup<string, FieldGenerationInfo> FieldsToGenerate { get; private set; }
 
     internal IReadOnlyCollection<GraphQlDirective> Directives => _directives.Values;
 
@@ -54,16 +57,21 @@ public abstract class GenerationContext
     protected internal void Initialize(GraphQlGeneratorConfiguration configuration)
     {
         _directives.Clear();
+        _csharpTypeNames.Clear();
         _nameCollisionMapping.Clear();
-        _referencedObjectTypes.Clear();
         _typeFieldCovarianceRequired.Clear();
-        _complexTypes = Schema.GetComplexTypes().ToDictionary(t => t.Name);
-        _csharpTypeNameLookup = Schema.Types.Where(t => !t.IsBuiltIn()).ToLookup(t => NamingHelper.ToCSharpIdentifier(t.Name));
+        Types = Schema.Types.Where(t => !t.IsBuiltIn()).ToArray();
+        _complexTypes = Types.Where(t => t.Kind.IsComplex()).ToDictionary(t => t.Name);
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+
+        var typeWithoutFields = _complexTypes.Values.FirstOrDefault(t => t.Kind is not GraphQlTypeKind.Union && t.Fields is null);
+        if (typeWithoutFields is not null)
+            throw new InvalidOperationException($"no members defined for GraphQL type \"{typeWithoutFields.Name}\" ({typeWithoutFields.Kind})");
 
         ResolveDirectives();
         ResolveTypeUnionLookup();
-        ResolveReferencedObjectTypes();
+        ResolveTypeNames();
+        ResolveFieldsToGenerate();
         ResolveNameCollisions();
         ResolveCovarianceRequiredFields();
         Initialize();
@@ -240,7 +248,7 @@ public abstract class GenerationContext
 
         var fragments = new Dictionary<string, GraphQlField>();
         foreach (var possibleType in type.PossibleTypes)
-            if (_complexTypes.TryGetValue(possibleType.Name, out var consistOfType) && GetFieldsToGenerate(consistOfType)?.Count > 0)
+            if (_complexTypes.TryGetValue(possibleType.Name, out var consistOfType) && FieldsToGenerate[possibleType.Name].Any())
                 fragments[possibleType.Name] =
                     new GraphQlField
                     {
@@ -331,12 +339,8 @@ public abstract class GenerationContext
         return csharpClassName;
     }
 
-    internal string GetCSharpTypeName(string graphQlName)
-    {
-        var csharpTypeName = NamingHelper.ToCSharpIdentifier(graphQlName);
-        var requiresRawName = _csharpTypeNameLookup[csharpTypeName].Count() > 1;
-        return requiresRawName ? graphQlName : csharpTypeName;
-    }
+    internal string GetCSharpTypeName(string graphQlName) =>
+        _csharpTypeNames.TryGetValue(graphQlName, out var csharpTypeName) ? csharpTypeName : NamingHelper.ToCSharpIdentifier(graphQlName);
 
     private bool UseCustomClassNameIfDefined(ref string typeName)
     {
@@ -450,25 +454,41 @@ public abstract class GenerationContext
         return isNotNull || areNullableReferencesDisabled ? netType : $"{netType}?";
     }
 
-    private void ResolveReferencedObjectTypes()
+    private void ResolveTypeNames()
     {
-        foreach (var graphQlType in Schema.Types.Where(t => t.Kind is GraphQlTypeKind.Object or GraphQlTypeKind.Interface or GraphQlTypeKind.List && !t.IsBuiltIn()))
-            FindAllReferencedObjectTypes(graphQlType);
+        foreach (var sameNameTypes in Types.GroupBy(t => NamingHelper.ToCSharpIdentifier(t.Name)))
+        foreach (var type in sameNameTypes)
+            _csharpTypeNames[type.Name] = sameNameTypes.Count() == 1 ? sameNameTypes.Key : type.Name;
+    }
+
+    private void ResolveFieldsToGenerate()
+    {
+        FieldsToGenerate =
+            _complexTypes.Values
+                .Where(t => t.Kind is not GraphQlTypeKind.Union)
+                .SelectMany(ResolveFields)
+                .ToLookup(f => f.OwnerType.Name);
+
+        return;
+
+        IEnumerable<FieldGenerationInfo> ResolveFields(GraphQlType type)
+        {
+            var fields = GetFieldsToGenerate(type).Select(f => new FieldGenerationInfo(f, type, NamingHelper.ToCSharpIdentifier(f.Name))).ToArray();
+            var csharpNameLookup = fields.ToLookup(f => f.CSharpName);
+            return fields.Select(f => csharpNameLookup[f.CSharpName].Count() == 1 ? f : f with { CSharpName = f.Field.Name, RequiresRawName = true });
+        }
     }
 
     private void ResolveNameCollisions()
     {
-        var complexTypeCSharpNames = new HashSet<string>(_complexTypes.Keys.Select(NamingHelper.ToCSharpIdentifier));
-        var inputObjectTypes = new HashSet<string>(Schema.GetInputObjectTypes().Select(t => NamingHelper.ToCSharpIdentifier(t.Name)));
-
-        foreach (var graphQlType in Schema.Types.Where(t => !t.IsBuiltIn()))
+        foreach (var graphQlType in Types)
         {
             var isInputObject = graphQlType.Kind is GraphQlTypeKind.InputObject;
             var propertyNamesToGenerate = new List<string>();
             if (isInputObject)
                 propertyNamesToGenerate.AddRange(graphQlType.InputFields.Select(f => NamingHelper.ToCSharpIdentifier(f.Name)));
             else if (graphQlType.Kind is GraphQlTypeKind.Object or GraphQlTypeKind.Interface)
-                propertyNamesToGenerate.AddRange(GetFieldsToGenerate(graphQlType).Select(f => NamingHelper.ToCSharpIdentifier(f.Name)));
+                propertyNamesToGenerate.AddRange(FieldsToGenerate[graphQlType.Name].Select(f => f.CSharpName));
             else
                 continue;
 
@@ -481,7 +501,7 @@ public abstract class GenerationContext
                 var finalClassNameIncludingPrefixAndSuffix = GetFullyQualifiedNetTypeName(finalClassName, graphQlType.Kind);
                 var hasNameCollision = propertyNamesToGenerate.Any(n => n == finalClassNameIncludingPrefixAndSuffix);
                 if (candidateClassName != finalClassName)
-                    hasNameCollision |= complexTypeCSharpNames.Contains(finalClassName) || inputObjectTypes.Contains(finalClassName);
+                    hasNameCollision |= Types.Any(t => t.Kind is not GraphQlTypeKind.Scalar && GetCSharpTypeName(t.Name) == finalClassName);
 
                 if (!hasNameCollision)
                     break;
@@ -505,37 +525,6 @@ public abstract class GenerationContext
 
             if (finalClassName != candidateClassName)
                 _nameCollisionMapping.Add(graphQlType.Name, finalClassName);
-        }
-    }
-
-    private void FindAllReferencedObjectTypes(GraphQlType type)
-    {
-        if (type.Kind is GraphQlTypeKind.Union)
-            return;
-
-        if (type.Kind is GraphQlTypeKind.Object or GraphQlTypeKind.Interface && !_referencedObjectTypes.Add(type.Name))
-            return;
-
-        var members = (IEnumerable<IGraphQlMember>)type.InputFields ?? type.Fields?.Where(FilterIfDeprecated);
-        foreach (var member in members ?? throw new InvalidOperationException($"no members defined for GraphQL type \"{type.Name}\" ({type.Kind})"))
-        {
-            var unwrappedType = member.Type.UnwrapIfNonNull();
-
-            switch (unwrappedType.Kind)
-            {
-                case GraphQlTypeKind.Object:
-                case GraphQlTypeKind.Interface:
-                    var memberType = _complexTypes[unwrappedType.Name];
-                    FindAllReferencedObjectTypes(memberType);
-                    break;
-
-                case GraphQlTypeKind.List:
-                    var itemType = unwrappedType.OfType.UnwrapIfNonNull();
-                    if (itemType.Kind.IsComplex())
-                        FindAllReferencedObjectTypes(_complexTypes[itemType.Name]);
-
-                    break;
-            }
         }
     }
 
@@ -606,6 +595,8 @@ public abstract class GenerationContext
     private static InvalidOperationException NotInitializedException([CallerMemberName] string propertyName = null) =>
         new($"\"{propertyName}\" not initialized; call \"{nameof(Initialize)}\" method first. ");
 }
+
+internal record struct FieldGenerationInfo(GraphQlField Field, GraphQlType OwnerType, string CSharpName, bool RequiresRawName = false, bool RequiresNew = false);
 
 public record struct ObjectGenerationContext
 {

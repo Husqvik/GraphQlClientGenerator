@@ -1678,8 +1678,41 @@
             }
           ],
           "inputFields": null,
+          "interfaces": [ { "kind": "INTERFACE", "name": "Collidable", "ofType": null } ],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "INTERFACE",
+          "name": "Collidable",
+          "description": null,
+          "fields": [
+            {
+              "name": "collisionData",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            }
+          ],
+          "inputFields": null,
           "interfaces": [],
           "enumValues": null,
+          "possibleTypes": [ { "kind": "OBJECT", "name": "CollisionData", "ofType": null } ]
+        },
+        {
+          "kind": "ENUM",
+          "name": "CollisionDataRecord",
+          "description": null,
+          "fields": null,
+          "inputFields": null,
+          "interfaces": null,
+          "enumValues": [ { "name": "a", "description": null, "isDeprecated": false, "deprecationReason": null } ],
           "possibleTypes": null
         },
         {
@@ -1699,6 +1732,18 @@
                   "name": "ID",
                   "ofType": null
                 }
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "collisionData",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
               },
               "isDeprecated": false,
               "deprecationReason": null

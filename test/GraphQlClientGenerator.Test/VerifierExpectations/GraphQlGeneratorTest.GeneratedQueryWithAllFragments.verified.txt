@@ -8,6 +8,7 @@ public static class GraphQlTypes
     public const string Id = "ID";
     public const string String = "String";
 
+    public const string CollisionDataRecord = "CollisionDataRecord";
     public const string UnderscoreNamedEnum = "underscore_named_enum";
 
     public const string Attribute = "Attribute";
@@ -32,6 +33,7 @@ public static class GraphQlTypes
     public const string UnionType = "_UnionType";
 
     public const string BaseType = "_BaseType";
+    public const string Collidable = "Collidable";
     public const string NamedType = "NamedType";
     public const string OtherWithName = "OtherWithName";
     public const string ValueAccessor = "ValueAccessor";
@@ -43,6 +45,7 @@ public static class GraphQlTypes
     public static readonly IReadOnlyDictionary<global::System.Type, string> ReverseMapping =
         new Dictionary<global::System.Type, string>
         {
+            { typeof(CollisionDataRecord), "CollisionDataRecord" },
             { typeof(UnderscoreNamedEnum), "underscore_named_enum" },
             { typeof(string), "String" },
             { typeof(Guid), "ID" },
@@ -75,6 +78,14 @@ public enum UnderscoreNamedEnum
     /// </summary>
     [Obsolete(@"do not use")]
     [EnumMember(Value = "an_enum_value_2")] AnEnumValue2
+}
+
+#if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+#endif
+public enum CollisionDataRecord
+{
+    [EnumMember(Value = "a")] A
 }
 #endregion
 
@@ -1110,12 +1121,46 @@ public partial class CollisionDataQueryBuilder : GraphQlQueryBuilder<CollisionDa
     }
 }
 
+public partial class CollidableQueryBuilder : GraphQlQueryBuilder<CollidableQueryBuilder>
+{
+    private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+        new []
+        {
+            new GraphQlFieldMetadata { Name = "collisionData" }
+        };
+
+    public CollidableQueryBuilder()
+    {
+        WithTypeName();
+    }
+
+    protected override string TypeName { get { return "Collidable"; } } 
+
+    public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
+
+    public CollidableQueryBuilder WithCollisionData(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithScalarField("collisionData", alias, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public CollidableQueryBuilder ExceptCollisionData()
+    {
+        return ExceptField("collisionData");
+    }
+
+    public CollidableQueryBuilder WithCollisionDataFragment(CollisionDataQueryBuilder collisionDataQueryBuilder, IncludeDirective include = null, SkipDirective skip = null, FragmentDirectiveDirective fragmentDirective = null)
+    {
+        return WithFragment(collisionDataQueryBuilder, new GraphQlDirective[] { include, skip, fragmentDirective });
+    }
+}
+
 public partial class collision_dataQueryBuilder : GraphQlQueryBuilder<collision_dataQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
             new GraphQlFieldMetadata { Name = "id" },
+            new GraphQlFieldMetadata { Name = "collisionData" },
             new GraphQlFieldMetadata { Name = "collision_data" },
             new GraphQlFieldMetadata { Name = "createdAt" }
         };
@@ -1134,12 +1179,22 @@ public partial class collision_dataQueryBuilder : GraphQlQueryBuilder<collision_
         return ExceptField("id");
     }
 
-    public collision_dataQueryBuilder WithCollisionData(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public collision_dataQueryBuilder WithcollisionData(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithScalarField("collisionData", alias, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public collision_dataQueryBuilder ExceptcollisionData()
+    {
+        return ExceptField("collisionData");
+    }
+
+    public collision_dataQueryBuilder Withcollision_data(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         return WithScalarField("collision_data", alias, new GraphQlDirective[] { include, skip, customDirective });
     }
 
-    public collision_dataQueryBuilder ExceptCollisionData()
+    public collision_dataQueryBuilder Exceptcollision_data()
     {
         return ExceptField("collision_data");
     }
@@ -1911,7 +1966,8 @@ public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollect
     IEnumerable<UnderscoreNamedEnum?> IWithUnderscoreNamedFieldEnumCollection.UnderscoreNamedFieldEnumCollection { get { return UnderscoreNamedFieldEnumCollection?.Cast<UnderscoreNamedEnum?>(); } set { throw new NotSupportedException("Use \"UnderscoreNamedClass.UnderscoreNamedFieldEnumCollection\" property setter"); } }
 }
 
-public partial class CollisionDataRecord
+[GraphQlObjectType("CollisionData")]
+public partial class CollisionData2 : ICollidable
 {
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("collisionData")]
@@ -1922,7 +1978,15 @@ public partial class CollisionDataRecord
     public string CollisionData { get; set; }
 }
 
-public partial class collision_data
+#if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+#endif
+public partial interface ICollidable
+{
+    string CollisionData { get; set; }
+}
+
+public partial class collision_dataData
 {
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("id")]
@@ -1932,12 +1996,19 @@ public partial class collision_data
     #endif
     public Guid? Id { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
+    [global::Newtonsoft.Json.JsonProperty("collisionData")]
+    #endif
+    #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+    [global::System.Text.Json.Serialization.JsonPropertyName("collisionData")]
+    #endif
+    public string collisionData { get; set; }
+    #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("collision_data")]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("collision_data")]
     #endif
-    public string CollisionData { get; set; }
+    public string collision_data { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("createdAt")]
     #endif
@@ -1955,7 +2026,7 @@ public partial class Mutation
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("createMessage")]
     #endif
-    public collision_data CreateMessage { get; set; }
+    public collision_dataData CreateMessage { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("passDynamic")]
     #endif
@@ -1969,7 +2040,7 @@ public partial class Mutation
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
     [global::System.Text.Json.Serialization.JsonPropertyName("collide")]
     #endif
-    public CollisionDataRecord Collide { get; set; }
+    public CollisionData2 Collide { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("interfaceWithOnlyDeprecatedFields")]
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
