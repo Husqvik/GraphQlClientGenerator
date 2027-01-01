@@ -577,7 +577,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write("#if !");
             writer.WriteLine(PreprocessorDirectiveDisableSystemTextJson);
             writer.Write(indentation);
-            writer.WriteLine("[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]");
+            writer.WriteLine("[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]");
             writer.Write(indentation);
             writer.WriteLine("#endif");
         }
@@ -728,7 +728,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             if (isJsonPropertyAttributeNeeded)
             {
                 writer.Write(indentation);
-                writer.Write("    [System.Text.Json.Serialization.JsonPropertyName(\"");
+                writer.Write("    [global::System.Text.Json.Serialization.JsonPropertyName(\"");
                 writer.Write(member.Name);
                 writer.WriteLine("\")]");
             }
@@ -736,7 +736,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             if (isOwnerInputObjectInRichMode)
             {
                 writer.Write(indentation);
-                writer.Write("    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<");
+                writer.Write("    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<");
                 writer.Write(propertyTypeDescription.NetTypeName);
                 writer.WriteLine(">))]");
             }
@@ -1569,7 +1569,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.Write("#if !");
         writer.WriteLine(PreprocessorDirectiveDisableSystemTextJson);
         writer.Write(indentation);
-        writer.WriteLine("[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]");
+        writer.WriteLine("[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]");
         writer.Write(indentation);
         writer.WriteLine("#endif");
         writer.Write(indentation);

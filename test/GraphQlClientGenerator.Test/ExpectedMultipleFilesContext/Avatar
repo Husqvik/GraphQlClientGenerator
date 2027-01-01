@@ -9,7 +9,7 @@ using System.Runtime.Serialization;
 namespace GraphQlGeneratorTest
 {
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum Avatar
     {

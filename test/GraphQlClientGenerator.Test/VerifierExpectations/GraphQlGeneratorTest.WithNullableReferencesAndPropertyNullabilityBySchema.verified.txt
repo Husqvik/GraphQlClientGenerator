@@ -104,7 +104,7 @@ public static class GraphQlTypes
 
 #region enums
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum Avatar
 {
@@ -118,7 +118,7 @@ public enum Avatar
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum Resolution
 {
@@ -2940,7 +2940,7 @@ public partial class HomeProfileQuestionAnswer : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? PropertyName
     {
@@ -2952,7 +2952,7 @@ public partial class HomeProfileQuestionAnswer : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<object?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<object?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<object?>))]
     #endif
     public QueryBuilderParameter<object?>? Value
     {
@@ -2976,7 +2976,7 @@ public partial class AppStateMutation : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<AppStateJourneyMutation?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<AppStateJourneyMutation?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<AppStateJourneyMutation?>))]
     #endif
     public QueryBuilderParameter<AppStateJourneyMutation?>? Journey
     {
@@ -2988,7 +2988,7 @@ public partial class AppStateMutation : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<AppStateFronScreenMutation?>?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<AppStateFronScreenMutation?>?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<AppStateFronScreenMutation?>?>))]
     #endif
     public QueryBuilderParameter<ICollection<AppStateFronScreenMutation?>?>? FrontScreens
     {
@@ -3022,7 +3022,7 @@ public partial class AppStateFronScreenMutation : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? HomeId
     {
@@ -3034,7 +3034,7 @@ public partial class AppStateFronScreenMutation : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<string?>?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<string?>?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<string?>?>))]
     #endif
     public QueryBuilderParameter<ICollection<string?>?>? Bubbles
     {
@@ -3046,7 +3046,7 @@ public partial class AppStateFronScreenMutation : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<string?>?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<string?>?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<string?>?>))]
     #endif
     public QueryBuilderParameter<ICollection<string?>?>? BubblesSortOrder
     {

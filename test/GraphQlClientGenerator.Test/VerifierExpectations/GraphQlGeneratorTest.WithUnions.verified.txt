@@ -54,7 +54,7 @@ public static class GraphQlTypes
 
 #region enums
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum UnderscoreNamedEnum
 {
@@ -722,7 +722,7 @@ public partial class UnderscoreNamedInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<UnderscoreNamedEnum?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
     #endif
     public QueryBuilderParameter<UnderscoreNamedEnum?>? UnderscoreNamedFieldEnum
     {
@@ -734,7 +734,7 @@ public partial class UnderscoreNamedInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<ICollection<UnderscoreNamedEnum>?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<UnderscoreNamedEnum>?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<ICollection<UnderscoreNamedEnum>?>))]
     #endif
     public QueryBuilderParameter<ICollection<UnderscoreNamedEnum>?>? UnderscoreNamedFieldEnumCollection
     {
@@ -760,7 +760,7 @@ public partial class TextValueInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? TextValue
     {
@@ -772,7 +772,7 @@ public partial class TextValueInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<UnderscoreNamedEnum?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
     #endif
     public QueryBuilderParameter<UnderscoreNamedEnum?>? EnumValue
     {
@@ -784,7 +784,7 @@ public partial class TextValueInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<UnderscoreNamedEnum?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<UnderscoreNamedEnum?>))]
     #endif
     public QueryBuilderParameter<UnderscoreNamedEnum?>? EnumValue2
     {
@@ -796,7 +796,7 @@ public partial class TextValueInput : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? TextValue2
     {
@@ -826,7 +826,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? Collision
     {
@@ -838,7 +838,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? Collision2
     {
@@ -850,7 +850,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? CollisionInput
     {
@@ -862,7 +862,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? CollisionInputObject
     {
@@ -874,7 +874,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? CollisionDataRecord
     {
@@ -886,7 +886,7 @@ public partial class Collision4 : IGraphQlInputObject
     [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string?>))]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string?>))]
     #endif
     public QueryBuilderParameter<string?>? CollisionRecord
     {
@@ -922,14 +922,14 @@ public partial class SimpleObjectType
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IUnionType
 {
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface INamedType
 {
@@ -937,14 +937,14 @@ public partial interface INamedType
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IWithOnlyDeprecatedFields
 {
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IOtherWithName
 {
@@ -952,7 +952,7 @@ public partial interface IOtherWithName
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
@@ -963,7 +963,7 @@ public partial interface IBaseType : INamedType, IOtherWithName
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IValueAccessor
 {
@@ -977,7 +977,7 @@ public partial class ValueAccessorObject : IValueAccessor
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IWithValueAccessor
 {
@@ -996,7 +996,7 @@ public partial interface IWithValueAccessor
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
 #endif
 public partial interface IWithValueAccessorObject : IWithValueAccessor
 {

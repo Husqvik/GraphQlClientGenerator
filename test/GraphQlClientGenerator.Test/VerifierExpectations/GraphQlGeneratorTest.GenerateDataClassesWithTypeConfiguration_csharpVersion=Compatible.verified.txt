@@ -48,7 +48,7 @@ public static class GraphQlTypes
 
 #region enums
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum Avatar
 {
@@ -62,7 +62,7 @@ public enum Avatar
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum PriceLevel
 {
@@ -72,7 +72,7 @@ public enum PriceLevel
 }
 
 #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-[System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum Resolution
 {
@@ -153,7 +153,7 @@ public class Home
     [global::Newtonsoft.Json.JsonProperty("comparison_current_month")]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonPropertyName("comparison_current_month")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("comparison_current_month")]
     #endif
     public Comparison ComparisonCurrentMonth { get { return _comparisonCurrentMonth; } set { _comparisonCurrentMonth = value; } }
     public object Profile { get { return _profile; } set { _profile = value; } }

@@ -74,7 +74,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
         result.GeneratedSources.Length.ShouldBe(70);
         var fileSizes = result.GeneratedSources.Where(s => s.HintName != "BaseClasses.cs").Select(s => s.SourceText.ToString().ReplaceLineEndings().Length).ToArray();
         fileSizes.ShouldBe(
-            [3501, 813, 647, 860, 1473, 554, 689, 995, 616, 634, 1366, 2772, 10519, 3295, 4417, 1298, 3720, 3460, 3540, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 3929, 1712, 1499, 1759, 8645, 2670, 8417, 2829, 718, 2064, 7141, 2724, 4067, 1081, 3587, 2904, 1936, 2609, 1326, 4737, 778, 1067, 1321, 5013, 3581, 931, 1317, 4615, 2913, 929, 779, 1645, 1194, 975, 789, 10249]);
+            [3501, 821, 655, 868, 1481, 562, 697, 1003, 616, 634, 1366, 2772, 10519, 3295, 4417, 1298, 3720, 3460, 3540, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 3929, 1712, 1499, 1759, 8645, 2718, 8561, 2877, 726, 2104, 7285, 2788, 4147, 1097, 3651, 2960, 1968, 2657, 1350, 4849, 786, 1083, 1345, 5109, 3661, 947, 1341, 4703, 2977, 945, 787, 1669, 1218, 991, 797, 10417]);
 
         options["build_property.GraphQlClientGenerator_FileScopedNamespaces"] = "ture";
         RunGenerator(options, null, NullableContextOptions.Disable).Diagnostics.Count(d => d.Severity is DiagnosticSeverity.Error).ShouldBe(2);

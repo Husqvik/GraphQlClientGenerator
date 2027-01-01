@@ -737,8 +737,7 @@ namespace GraphQlGenerator.Test
     
         private static string GetGraphQlTypeName(global::System.Type valueType)
         {
-            var nullableUnderlyingType = Nullable.GetUnderlyingType(valueType);
-            valueType = nullableUnderlyingType ?? valueType;
+            valueType = Nullable.GetUnderlyingType(valueType) ?? valueType;
     
             if (valueType.IsArray)
             {
@@ -762,9 +761,7 @@ namespace GraphQlGenerator.Test
             if (valueType == typeof(string))
                 return "String";
     
-            var nullableSuffix = nullableUnderlyingType == null ? null : "?";
-            graphQlTypeName = GetValueTypeGraphQlTypeName(valueType);
-            return graphQlTypeName == null ? null : graphQlTypeName + nullableSuffix;
+            return GetValueTypeGraphQlTypeName(valueType);
         }
     
         private static string GetValueTypeGraphQlTypeName(global::System.Type valueType)
@@ -1284,7 +1281,7 @@ namespace GraphQlGenerator.Test
 
     #region enums
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum Avatar
     {
@@ -1298,7 +1295,7 @@ namespace GraphQlGenerator.Test
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum PriceLevel
     {
@@ -1308,7 +1305,7 @@ namespace GraphQlGenerator.Test
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum Resolution
     {
@@ -3115,7 +3112,7 @@ namespace GraphQlGenerator.Test
         [global::Newtonsoft.Json.JsonProperty("comparison_current_month")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("comparison_current_month")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("comparison_current_month")]
         #endif
         public Comparison ComparisonCurrentMonth { get; set; }
         public object Profile { get; set; }

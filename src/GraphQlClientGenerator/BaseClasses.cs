@@ -721,8 +721,7 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
 
     private static string GetGraphQlTypeName(global::System.Type valueType)
     {
-        var nullableUnderlyingType = Nullable.GetUnderlyingType(valueType);
-        valueType = nullableUnderlyingType ?? valueType;
+        valueType = Nullable.GetUnderlyingType(valueType) ?? valueType;
 
         if (valueType.IsArray)
         {
@@ -746,9 +745,7 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
         if (valueType == typeof(string))
             return "String";
 
-        var nullableSuffix = nullableUnderlyingType == null ? null : "?";
-        graphQlTypeName = GetValueTypeGraphQlTypeName(valueType);
-        return graphQlTypeName == null ? null : graphQlTypeName + nullableSuffix;
+        return GetValueTypeGraphQlTypeName(valueType);
     }
 
     private static string GetValueTypeGraphQlTypeName(global::System.Type valueType)

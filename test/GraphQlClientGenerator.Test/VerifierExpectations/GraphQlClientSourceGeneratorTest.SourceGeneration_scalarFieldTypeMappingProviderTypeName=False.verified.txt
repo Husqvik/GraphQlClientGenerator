@@ -737,8 +737,7 @@ namespace SourceGenerator.TestProject
     
         private static string GetGraphQlTypeName(global::System.Type valueType)
         {
-            var nullableUnderlyingType = Nullable.GetUnderlyingType(valueType);
-            valueType = nullableUnderlyingType ?? valueType;
+            valueType = Nullable.GetUnderlyingType(valueType) ?? valueType;
     
             if (valueType.IsArray)
             {
@@ -762,9 +761,7 @@ namespace SourceGenerator.TestProject
             if (valueType == typeof(string))
                 return "String";
     
-            var nullableSuffix = nullableUnderlyingType == null ? null : "?";
-            graphQlTypeName = GetValueTypeGraphQlTypeName(valueType);
-            return graphQlTypeName == null ? null : graphQlTypeName + nullableSuffix;
+            return GetValueTypeGraphQlTypeName(valueType);
         }
     
         private static string GetValueTypeGraphQlTypeName(global::System.Type valueType)
@@ -1301,7 +1298,7 @@ namespace SourceGenerator.TestProject
 
     #region enums
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedHomeAvatarV2
     {
@@ -1315,7 +1312,7 @@ namespace SourceGenerator.TestProject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedHomeTypeV2
     {
@@ -1326,7 +1323,7 @@ namespace SourceGenerator.TestProject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedHeatingSourceV2
     {
@@ -1343,7 +1340,7 @@ namespace SourceGenerator.TestProject
     /// Price level based on trailing price average (3 days for hourly values and 30 days for daily values)
     /// </summary>
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedPriceLevelV2
     {
@@ -1370,7 +1367,7 @@ namespace SourceGenerator.TestProject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedPriceResolutionV2
     {
@@ -1379,7 +1376,7 @@ namespace SourceGenerator.TestProject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedEnergyResolutionV2
     {
@@ -1391,7 +1388,7 @@ namespace SourceGenerator.TestProject
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
     #endif
     public enum SourceGeneratedAppScreenV2
     {
@@ -2726,8 +2723,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("homeId")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("homeId")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> HomeId
         {
@@ -2740,8 +2737,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("time")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> Time
         {
@@ -2754,8 +2751,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<int?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("reading")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("reading")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
         #endif
         public QueryBuilderParameter<int?> Reading
         {
@@ -2788,8 +2785,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("homeId")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("homeId")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> HomeId
         {
@@ -2802,8 +2799,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("appNickname")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("appNickname")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> AppNickname
         {
@@ -2819,8 +2816,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<SourceGeneratedHomeAvatarV2?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("appAvatar")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHomeAvatarV2?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("appAvatar")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHomeAvatarV2?>))]
         #endif
         public QueryBuilderParameter<SourceGeneratedHomeAvatarV2?> AppAvatar
         {
@@ -2836,8 +2833,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<int?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("size")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("size")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
         #endif
         public QueryBuilderParameter<int?> Size
         {
@@ -2853,8 +2850,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<SourceGeneratedHomeTypeV2?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHomeTypeV2?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("type")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHomeTypeV2?>))]
         #endif
         public QueryBuilderParameter<SourceGeneratedHomeTypeV2?> Type
         {
@@ -2870,8 +2867,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<int?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
         #endif
         public QueryBuilderParameter<int?> NumberOfResidents
         {
@@ -2887,8 +2884,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<SourceGeneratedHeatingSourceV2?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("primaryHeatingSource")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHeatingSourceV2?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("primaryHeatingSource")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedHeatingSourceV2?>))]
         #endif
         public QueryBuilderParameter<SourceGeneratedHeatingSourceV2?> PrimaryHeatingSource
         {
@@ -2904,8 +2901,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<bool?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasVentilationSystem")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<bool?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasVentilationSystem")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<bool?>))]
         #endif
         public QueryBuilderParameter<bool?> HasVentilationSystem
         {
@@ -2921,8 +2918,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<int?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<int?>))]
         #endif
         public QueryBuilderParameter<int?> MainFuseSize
         {
@@ -2955,8 +2952,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("title")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("title")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> Title
         {
@@ -2969,8 +2966,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<string>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("message")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<string>))]
         #endif
         public QueryBuilderParameter<string> Message
         {
@@ -2983,8 +2980,8 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonConverter(typeof(QueryBuilderParameterConverter<SourceGeneratedAppScreenV2?>))]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("screenToOpen")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedAppScreenV2?>))]
+        [global::System.Text.Json.Serialization.JsonPropertyName("screenToOpen")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(QueryBuilderParameterSystemTextJsonConverter<SourceGeneratedAppScreenV2?>))]
         #endif
         public QueryBuilderParameter<SourceGeneratedAppScreenV2?> ScreenToOpen
         {
@@ -3011,7 +3008,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("viewer")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("viewer")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("viewer")]
         #endif
         public SourceGeneratedViewerV2 Viewer { get; set; }
     }
@@ -3022,14 +3019,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("login")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("login")]
         #endif
         public string Login { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("name")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("name")]
         #endif
         public string Name { get; set; }
         /// <summary>
@@ -3039,7 +3036,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("accountType")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("accountType")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("accountType")]
         #endif
         public ICollection<string> AccountType { get; set; }
         /// <summary>
@@ -3049,7 +3046,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("homes")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("homes")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("homes")]
         #endif
         public ICollection<SourceGeneratedHomeV2> Homes { get; set; }
         /// <summary>
@@ -3059,7 +3056,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("home")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("home")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("home")]
         #endif
         public SourceGeneratedHomeV2 Home { get; set; }
     }
@@ -3070,7 +3067,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("id")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("id")]
         #endif
         public string Id { get; set; }
         /// <summary>
@@ -3080,7 +3077,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("timeZone")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("timeZone")]
         #endif
         public string TimeZone { get; set; }
         /// <summary>
@@ -3090,7 +3087,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("appNickname")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("appNickname")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("appNickname")]
         #endif
         public string AppNickname { get; set; }
         /// <summary>
@@ -3100,7 +3097,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("appAvatar")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("appAvatar")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("appAvatar")]
         #endif
         public SourceGeneratedHomeAvatarV2? AppAvatar { get; set; }
         /// <summary>
@@ -3110,7 +3107,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("size")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("size")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("size")]
         #endif
         public int? Size { get; set; }
         /// <summary>
@@ -3120,7 +3117,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("type")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("type")]
         #endif
         public SourceGeneratedHomeTypeV2? Type { get; set; }
         /// <summary>
@@ -3130,7 +3127,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("numberOfResidents")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("numberOfResidents")]
         #endif
         public int? NumberOfResidents { get; set; }
         /// <summary>
@@ -3140,7 +3137,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("primaryHeatingSource")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("primaryHeatingSource")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("primaryHeatingSource")]
         #endif
         public SourceGeneratedHeatingSourceV2? PrimaryHeatingSource { get; set; }
         /// <summary>
@@ -3150,7 +3147,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("hasVentilationSystem")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasVentilationSystem")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasVentilationSystem")]
         #endif
         public bool? HasVentilationSystem { get; set; }
         /// <summary>
@@ -3160,14 +3157,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("mainFuseSize")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("mainFuseSize")]
         #endif
         public int? MainFuseSize { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("address")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("address")]
         #endif
         public SourceGeneratedAddressV2 Address { get; set; }
         /// <summary>
@@ -3177,14 +3174,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("owner")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("owner")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("owner")]
         #endif
         public SourceGeneratedLegalEntityV2 Owner { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("meteringPointData")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("meteringPointData")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("meteringPointData")]
         #endif
         public SourceGeneratedMeteringPointDataV2 MeteringPointData { get; set; }
         /// <summary>
@@ -3194,7 +3191,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currentSubscription")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currentSubscription")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currentSubscription")]
         #endif
         public SourceGeneratedSubscriptionV2 CurrentSubscription { get; set; }
         /// <summary>
@@ -3204,7 +3201,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("subscriptions")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("subscriptions")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("subscriptions")]
         #endif
         public ICollection<SourceGeneratedSubscriptionV2> Subscriptions { get; set; }
         /// <summary>
@@ -3214,21 +3211,21 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("consumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("consumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("consumption")]
         #endif
         public SourceGeneratedHomeConsumptionConnectionV2 Consumption { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("production")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("production")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("production")]
         #endif
         public SourceGeneratedHomeProductionConnectionV2 Production { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("features")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("features")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("features")]
         #endif
         public SourceGeneratedHomeFeaturesV2 Features { get; set; }
     }
@@ -3242,56 +3239,56 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("address1")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("address1")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("address1")]
         #endif
         public string Address1 { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("address2")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("address2")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("address2")]
         #endif
         public string Address2 { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("address3")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("address3")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("address3")]
         #endif
         public string Address3 { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("city")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("city")]
         #endif
         public string City { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("postalCode")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("postalCode")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("postalCode")]
         #endif
         public string PostalCode { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("country")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("country")]
         #endif
         public string Country { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("latitude")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("latitude")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("latitude")]
         #endif
         public string Latitude { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("longitude")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("longitude")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("longitude")]
         #endif
         public string Longitude { get; set; }
     }
@@ -3302,7 +3299,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("id")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("id")]
         #endif
         public string Id { get; set; }
         /// <summary>
@@ -3312,7 +3309,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("firstName")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("firstName")]
         #endif
         public string FirstName { get; set; }
         /// <summary>
@@ -3322,7 +3319,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("isCompany")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("isCompany")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("isCompany")]
         #endif
         public bool? IsCompany { get; set; }
         /// <summary>
@@ -3332,7 +3329,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("name")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("name")]
         #endif
         public string Name { get; set; }
         /// <summary>
@@ -3342,7 +3339,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("middleName")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("middleName")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("middleName")]
         #endif
         public string MiddleName { get; set; }
         /// <summary>
@@ -3352,7 +3349,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("lastName")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("lastName")]
         #endif
         public string LastName { get; set; }
         /// <summary>
@@ -3362,7 +3359,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("organizationNo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("organizationNo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("organizationNo")]
         #endif
         public string OrganizationNo { get; set; }
         /// <summary>
@@ -3372,7 +3369,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("language")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("language")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("language")]
         #endif
         public string Language { get; set; }
         /// <summary>
@@ -3382,7 +3379,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("contactInfo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("contactInfo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("contactInfo")]
         #endif
         public SourceGeneratedContactInfoV2 ContactInfo { get; set; }
         /// <summary>
@@ -3392,7 +3389,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("address")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("address")]
         #endif
         public SourceGeneratedAddressV2 Address { get; set; }
     }
@@ -3406,7 +3403,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("email")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("email")]
         #endif
         public string Email { get; set; }
         /// <summary>
@@ -3416,7 +3413,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("mobile")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("mobile")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("mobile")]
         #endif
         public string Mobile { get; set; }
     }
@@ -3430,7 +3427,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("consumptionEan")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("consumptionEan")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("consumptionEan")]
         #endif
         public string ConsumptionEan { get; set; }
         /// <summary>
@@ -3440,7 +3437,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("gridCompany")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("gridCompany")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("gridCompany")]
         #endif
         public string GridCompany { get; set; }
         /// <summary>
@@ -3450,7 +3447,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("gridAreaCode")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("gridAreaCode")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("gridAreaCode")]
         #endif
         public string GridAreaCode { get; set; }
         /// <summary>
@@ -3460,7 +3457,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("priceAreaCode")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("priceAreaCode")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("priceAreaCode")]
         #endif
         public string PriceAreaCode { get; set; }
         /// <summary>
@@ -3470,7 +3467,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("productionEan")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("productionEan")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("productionEan")]
         #endif
         public string ProductionEan { get; set; }
         /// <summary>
@@ -3480,7 +3477,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("energyTaxType")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("energyTaxType")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("energyTaxType")]
         #endif
         public string EnergyTaxType { get; set; }
         /// <summary>
@@ -3490,7 +3487,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("vatType")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("vatType")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("vatType")]
         #endif
         public string VatType { get; set; }
         /// <summary>
@@ -3500,7 +3497,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("estimatedAnnualConsumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("estimatedAnnualConsumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("estimatedAnnualConsumption")]
         #endif
         public int? EstimatedAnnualConsumption { get; set; }
     }
@@ -3511,7 +3508,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("id")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("id")]
         #endif
         public string Id { get; set; }
         /// <summary>
@@ -3521,7 +3518,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("subscriber")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("subscriber")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("subscriber")]
         #endif
         public SourceGeneratedLegalEntityV2 Subscriber { get; set; }
         /// <summary>
@@ -3531,7 +3528,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("validFrom")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("validFrom")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("validFrom")]
         #endif
         public DateTimeOffset? ValidFrom { get; set; }
         /// <summary>
@@ -3541,7 +3538,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("validTo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("validTo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("validTo")]
         #endif
         public DateTimeOffset? ValidTo { get; set; }
         /// <summary>
@@ -3551,7 +3548,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("status")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("status")]
         #endif
         public string Status { get; set; }
         [Obsolete(@"no longer available.")]
@@ -3559,7 +3556,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("statusReason")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("statusReason")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("statusReason")]
         #endif
         public string StatusReason { get; set; }
         /// <summary>
@@ -3569,7 +3566,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("priceInfo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("priceInfo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("priceInfo")]
         #endif
         public SourceGeneratedPriceInfoV2 PriceInfo { get; set; }
     }
@@ -3583,7 +3580,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("current")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("current")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("current")]
         #endif
         public SourceGeneratedPriceV2 Current { get; set; }
         /// <summary>
@@ -3593,7 +3590,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("today")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("today")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("today")]
         #endif
         public ICollection<SourceGeneratedPriceV2> Today { get; set; }
         /// <summary>
@@ -3603,7 +3600,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("tomorrow")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("tomorrow")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("tomorrow")]
         #endif
         public ICollection<SourceGeneratedPriceV2> Tomorrow { get; set; }
         /// <summary>
@@ -3613,7 +3610,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("range")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("range")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("range")]
         #endif
         public SourceGeneratedSubscriptionPriceConnectionV2 Range { get; set; }
     }
@@ -3627,7 +3624,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("total")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("total")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("total")]
         #endif
         public double? Total { get; set; }
         /// <summary>
@@ -3637,7 +3634,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("energy")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("energy")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("energy")]
         #endif
         public double? Energy { get; set; }
         /// <summary>
@@ -3647,7 +3644,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("tax")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("tax")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("tax")]
         #endif
         public double? Tax { get; set; }
         /// <summary>
@@ -3657,7 +3654,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("startsAt")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("startsAt")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("startsAt")]
         #endif
         public string StartsAt { get; set; }
         /// <summary>
@@ -3667,7 +3664,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
         /// <summary>
@@ -3677,7 +3674,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("level")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("level")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("level")]
         #endif
         public SourceGeneratedPriceLevelV2? Level { get; set; }
     }
@@ -3688,21 +3685,21 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("pageInfo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
         #endif
         public SourceGeneratedSubscriptionPriceConnectionPageInfoV2 PageInfo { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("edges")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("edges")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("edges")]
         #endif
         public ICollection<SourceGeneratedSubscriptionPriceEdgeV2> Edges { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("nodes")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("nodes")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("nodes")]
         #endif
         public ICollection<SourceGeneratedPriceV2> Nodes { get; set; }
     }
@@ -3714,91 +3711,91 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("endCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("endCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("endCursor")]
         #endif
         public string EndCursor { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("hasNextPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
         #endif
         public bool? HasNextPage { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("hasPreviousPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
         #endif
         public bool? HasPreviousPage { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("startCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("startCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("startCursor")]
         #endif
         public string StartCursor { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("resolution")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("resolution")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("resolution")]
         #endif
         public string Resolution { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("count")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
         public int? Count { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("precision")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("precision")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("precision")]
         #endif
         public string Precision { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("minEnergy")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("minEnergy")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("minEnergy")]
         #endif
         public double? MinEnergy { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("minTotal")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("minTotal")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("minTotal")]
         #endif
         public double? MinTotal { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("maxEnergy")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("maxEnergy")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("maxEnergy")]
         #endif
         public double? MaxEnergy { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("maxTotal")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("maxTotal")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("maxTotal")]
         #endif
         public double? MaxTotal { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unimplementedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
         #endif
         public string UnimplementedField { get; set; }
         [Obsolete(@"should not be generated")]
@@ -3806,13 +3803,13 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("unimplementedDeprecatedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
         #endif
         public string UnimplementedDeprecatedField { get; set; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
     #endif
     public partial interface ISourceGeneratedPageInfoV2
     {
@@ -3834,7 +3831,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("cursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("cursor")]
         #endif
         public string Cursor { get; set; }
         /// <summary>
@@ -3844,7 +3841,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("node")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("node")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("node")]
         #endif
         public SourceGeneratedPriceV2 Node { get; set; }
     }
@@ -3855,21 +3852,21 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("pageInfo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
         #endif
         public SourceGeneratedHomeConsumptionPageInfoV2 PageInfo { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("nodes")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("nodes")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("nodes")]
         #endif
         public ICollection<SourceGeneratedConsumptionEntryV2> Nodes { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("edges")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("edges")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("edges")]
         #endif
         public ICollection<SourceGeneratedHomeConsumptionEdgeV2> Edges { get; set; }
     }
@@ -3884,7 +3881,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("endCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("endCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("endCursor")]
         #endif
         public string EndCursor { get; set; }
         /// <summary>
@@ -3894,7 +3891,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("hasNextPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
         #endif
         public bool? HasNextPage { get; set; }
         /// <summary>
@@ -3904,7 +3901,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("hasPreviousPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
         #endif
         public bool? HasPreviousPage { get; set; }
         /// <summary>
@@ -3914,7 +3911,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("startCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("startCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("startCursor")]
         #endif
         public string StartCursor { get; set; }
         /// <summary>
@@ -3924,7 +3921,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("count")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
         public int? Count { get; set; }
         /// <summary>
@@ -3934,7 +3931,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
         /// <summary>
@@ -3944,7 +3941,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("totalCost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("totalCost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("totalCost")]
         #endif
         public double? TotalCost { get; set; }
         /// <summary>
@@ -3955,7 +3952,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("energyCost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("energyCost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("energyCost")]
         #endif
         public double? EnergyCost { get; set; }
         /// <summary>
@@ -3965,7 +3962,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("totalConsumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("totalConsumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("totalConsumption")]
         #endif
         public double? TotalConsumption { get; set; }
         /// <summary>
@@ -3975,14 +3972,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("filtered")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("filtered")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("filtered")]
         #endif
         public int? Filtered { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unimplementedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
         #endif
         public string UnimplementedField { get; set; }
         [Obsolete(@"should not be generated")]
@@ -3990,7 +3987,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("unimplementedDeprecatedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
         #endif
         public string UnimplementedDeprecatedField { get; set; }
     }
@@ -4001,28 +3998,28 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("from")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("from")]
         #endif
         public DateTimeOffset? From { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("to")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("to")]
         #endif
         public DateTimeOffset? To { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unitPrice")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
         #endif
         public double? UnitPrice { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unitPriceVAT")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unitPriceVAT")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unitPriceVAT")]
         #endif
         public double? UnitPriceVat { get; set; }
         /// <summary>
@@ -4032,14 +4029,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("consumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("consumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("consumption")]
         #endif
         public double? Consumption { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("consumptionUnit")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("consumptionUnit")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("consumptionUnit")]
         #endif
         public string ConsumptionUnit { get; set; }
         /// <summary>
@@ -4050,7 +4047,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("totalCost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("totalCost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("totalCost")]
         #endif
         public double? TotalCost { get; set; }
         [Obsolete(@"use cost instead")]
@@ -4058,14 +4055,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("unitCost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unitCost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unitCost")]
         #endif
         public double? UnitCost { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("cost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("cost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("cost")]
         #endif
         public double? Cost { get; set; }
         /// <summary>
@@ -4075,7 +4072,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
     }
@@ -4086,14 +4083,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("cursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("cursor")]
         #endif
         public string Cursor { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("node")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("node")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("node")]
         #endif
         public SourceGeneratedConsumptionEntryV2 Node { get; set; }
     }
@@ -4104,21 +4101,21 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("pageInfo")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("pageInfo")]
         #endif
         public SourceGeneratedHomeProductionPageInfoV2 PageInfo { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("nodes")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("nodes")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("nodes")]
         #endif
         public ICollection<SourceGeneratedProductionEntryV2> Nodes { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("edges")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("edges")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("edges")]
         #endif
         public ICollection<SourceGeneratedHomeProductionEdgeV2> Edges { get; set; }
     }
@@ -4133,7 +4130,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("endCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("endCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("endCursor")]
         #endif
         public string EndCursor { get; set; }
         /// <summary>
@@ -4143,7 +4140,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("hasNextPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasNextPage")]
         #endif
         public bool? HasNextPage { get; set; }
         /// <summary>
@@ -4153,7 +4150,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("hasPreviousPage")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("hasPreviousPage")]
         #endif
         public bool? HasPreviousPage { get; set; }
         /// <summary>
@@ -4163,7 +4160,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("startCursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("startCursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("startCursor")]
         #endif
         public string StartCursor { get; set; }
         /// <summary>
@@ -4173,7 +4170,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("count")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("count")]
         #endif
         public int? Count { get; set; }
         /// <summary>
@@ -4183,7 +4180,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
         /// <summary>
@@ -4193,7 +4190,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("totalProfit")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("totalProfit")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("totalProfit")]
         #endif
         public double? TotalProfit { get; set; }
         /// <summary>
@@ -4203,7 +4200,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("totalProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("totalProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("totalProduction")]
         #endif
         public double? TotalProduction { get; set; }
         /// <summary>
@@ -4213,14 +4210,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("filtered")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("filtered")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("filtered")]
         #endif
         public int? Filtered { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unimplementedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedField")]
         #endif
         public string UnimplementedField { get; set; }
         [Obsolete(@"should not be generated")]
@@ -4228,7 +4225,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("unimplementedDeprecatedField")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unimplementedDeprecatedField")]
         #endif
         public string UnimplementedDeprecatedField { get; set; }
     }
@@ -4239,28 +4236,28 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("from")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("from")]
         #endif
         public DateTimeOffset? From { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("to")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("to")]
         #endif
         public DateTimeOffset? To { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unitPrice")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
         #endif
         public double? UnitPrice { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("unitPriceVAT")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("unitPriceVAT")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("unitPriceVAT")]
         #endif
         public double? UnitPriceVat { get; set; }
         /// <summary>
@@ -4270,14 +4267,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("production")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("production")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("production")]
         #endif
         public double? Production { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("productionUnit")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("productionUnit")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("productionUnit")]
         #endif
         public string ProductionUnit { get; set; }
         /// <summary>
@@ -4287,7 +4284,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("profit")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("profit")]
         #endif
         public double? Profit { get; set; }
         /// <summary>
@@ -4297,7 +4294,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
     }
@@ -4308,14 +4305,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("cursor")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("cursor")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("cursor")]
         #endif
         public string Cursor { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("node")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("node")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("node")]
         #endif
         public SourceGeneratedProductionEntryV2 Node { get; set; }
     }
@@ -4329,7 +4326,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("realTimeConsumptionEnabled")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("realTimeConsumptionEnabled")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("realTimeConsumptionEnabled")]
         #endif
         public bool? RealTimeConsumptionEnabled { get; set; }
     }
@@ -4343,7 +4340,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("sendMeterReading")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("sendMeterReading")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("sendMeterReading")]
         #endif
         public SourceGeneratedMeterReadingResponseV2 SendMeterReading { get; set; }
         /// <summary>
@@ -4353,7 +4350,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("updateHome")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("updateHome")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("updateHome")]
         #endif
         public SourceGeneratedHomeV2 UpdateHome { get; set; }
         /// <summary>
@@ -4363,7 +4360,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("sendPushNotification")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("sendPushNotification")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("sendPushNotification")]
         #endif
         public SourceGeneratedPushNotificationResponseV2 SendPushNotification { get; set; }
     }
@@ -4374,21 +4371,21 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("homeId")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("homeId")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("homeId")]
         #endif
         public string HomeId { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("time")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("time")]
         #endif
         public string Time { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("reading")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("reading")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("reading")]
         #endif
         public int? Reading { get; set; }
     }
@@ -4399,14 +4396,14 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("successful")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("successful")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("successful")]
         #endif
         public bool? Successful { get; set; }
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
         [global::Newtonsoft.Json.JsonProperty("pushedToNumberOfDevices")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("pushedToNumberOfDevices")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("pushedToNumberOfDevices")]
         #endif
         public int? PushedToNumberOfDevices { get; set; }
     }
@@ -4420,7 +4417,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("liveMeasurement")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("liveMeasurement")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("liveMeasurement")]
         #endif
         public SourceGeneratedLiveMeasurementV2 LiveMeasurement { get; set; }
     }
@@ -4434,7 +4431,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("timestamp")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("timestamp")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("timestamp")]
         #endif
         public DateTimeOffset? Timestamp { get; set; }
         /// <summary>
@@ -4444,7 +4441,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("power")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("power")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("power")]
         #endif
         public double? Power { get; set; }
         /// <summary>
@@ -4454,7 +4451,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("lastMeterConsumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("lastMeterConsumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("lastMeterConsumption")]
         #endif
         public double? LastMeterConsumption { get; set; }
         /// <summary>
@@ -4464,7 +4461,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("accumulatedConsumption")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("accumulatedConsumption")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("accumulatedConsumption")]
         #endif
         public double? AccumulatedConsumption { get; set; }
         /// <summary>
@@ -4474,7 +4471,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("accumulatedProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("accumulatedProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("accumulatedProduction")]
         #endif
         public double? AccumulatedProduction { get; set; }
         /// <summary>
@@ -4484,7 +4481,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("accumulatedCost")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("accumulatedCost")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("accumulatedCost")]
         #endif
         public double? AccumulatedCost { get; set; }
         /// <summary>
@@ -4494,7 +4491,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("accumulatedReward")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("accumulatedReward")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("accumulatedReward")]
         #endif
         public double? AccumulatedReward { get; set; }
         /// <summary>
@@ -4504,7 +4501,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currency")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
         #endif
         public string Currency { get; set; }
         /// <summary>
@@ -4514,7 +4511,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("minPower")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("minPower")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("minPower")]
         #endif
         public double? MinPower { get; set; }
         /// <summary>
@@ -4524,7 +4521,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("averagePower")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("averagePower")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("averagePower")]
         #endif
         public double? AveragePower { get; set; }
         /// <summary>
@@ -4534,7 +4531,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("maxPower")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("maxPower")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("maxPower")]
         #endif
         public double? MaxPower { get; set; }
         /// <summary>
@@ -4544,7 +4541,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("powerProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("powerProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("powerProduction")]
         #endif
         public double? PowerProduction { get; set; }
         /// <summary>
@@ -4554,7 +4551,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("minPowerProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("minPowerProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("minPowerProduction")]
         #endif
         public double? MinPowerProduction { get; set; }
         /// <summary>
@@ -4564,7 +4561,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("maxPowerProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("maxPowerProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("maxPowerProduction")]
         #endif
         public double? MaxPowerProduction { get; set; }
         /// <summary>
@@ -4574,7 +4571,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("lastMeterProduction")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("lastMeterProduction")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("lastMeterProduction")]
         #endif
         public double? LastMeterProduction { get; set; }
         /// <summary>
@@ -4584,7 +4581,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("voltagePhase1")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("voltagePhase1")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("voltagePhase1")]
         #endif
         public double? VoltagePhase1 { get; set; }
         /// <summary>
@@ -4594,7 +4591,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("voltagePhase2")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("voltagePhase2")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("voltagePhase2")]
         #endif
         public double? VoltagePhase2 { get; set; }
         /// <summary>
@@ -4604,7 +4601,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("voltagePhase3")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("voltagePhase3")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("voltagePhase3")]
         #endif
         public double? VoltagePhase3 { get; set; }
         /// <summary>
@@ -4614,7 +4611,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currentPhase1")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currentPhase1")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currentPhase1")]
         #endif
         public double? CurrentPhase1 { get; set; }
         /// <summary>
@@ -4624,7 +4621,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currentPhase2")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currentPhase2")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currentPhase2")]
         #endif
         public double? CurrentPhase2 { get; set; }
         /// <summary>
@@ -4634,7 +4631,7 @@ namespace SourceGenerator.TestProject
         [global::Newtonsoft.Json.JsonProperty("currentPhase3")]
         #endif
         #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-        [System.Text.Json.Serialization.JsonPropertyName("currentPhase3")]
+        [global::System.Text.Json.Serialization.JsonPropertyName("currentPhase3")]
         #endif
         public double? CurrentPhase3 { get; set; }
     }
