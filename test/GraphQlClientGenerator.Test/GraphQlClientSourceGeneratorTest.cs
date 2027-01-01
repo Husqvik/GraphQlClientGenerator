@@ -130,16 +130,15 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
         if (additionalFile is not null)
             additionalFiles.Add(additionalFile);
 
-        var sourceGenerator = new GraphQlClientSourceGenerator();
+        var sourceGenerator = new GraphQlClientSourceGenerator().AsSourceGenerator();
         var driver =
-            CSharpGeneratorDriver.Create(sourceGenerator)
+            CSharpGeneratorDriver.Create([sourceGenerator], driverOptions: new(default, trackIncrementalGeneratorSteps: true))
                 .WithUpdatedAnalyzerConfigOptions(compilerAnalyzerConfigOptionsProvider)
                 .AddAdditionalTexts([.. additionalFiles]);
 
-        var csharpDriver = driver.RunGenerators(compilation);
-        var runResult = csharpDriver.GetRunResult();
-        runResult.Results.Length.ShouldBe(1);
-        return runResult.Results[0];
+        var result = driver.RunGenerators(compilation).RunGenerators(compilation.Clone()).GetRunResult().Results.ShouldHaveSingleItem();
+        result.TrackedOutputSteps.Values.SelectMany(s => s).SelectMany(s => s.Outputs).ShouldAllBe(o => o.Reason == IncrementalStepRunReason.Cached);
+        return result;
     }
 
     private class AdditionalFile(string path) : AdditionalText

@@ -1351,6 +1351,39 @@
           "possibleTypes": null
         },
         {
+          "kind": "INTERFACE",
+          "name": "WithUnderscoreNamedFieldEnumCollection",
+          "description": null,
+          "fields": [
+            {
+              "name": "underscore_named_field_enum_collection",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": {
+                  "kind": "ENUM",
+                  "name": "underscore_named_enum",
+                  "ofType": null
+                }
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [],
+          "enumValues": null,
+          "possibleTypes": [
+            {
+              "kind": "OBJECT",
+              "name": "underscore_named_class",
+              "ofType": null
+            }
+          ]
+        },
+        {
           "kind": "ENUM",
           "name": "underscore_named_enum",
           "description": "A test enum description",
@@ -1367,8 +1400,14 @@
             {
               "name": "an_enum_value_2",
               "description": "An enum value 2 description",
-              "isDeprecated": false,
-              "deprecationReason": null
+              "isDeprecated": true,
+              "deprecationReason": "do not use"
+            },
+            {
+              "name": "AN_ENUM_VALUE_1",
+              "description": null,
+              "isDeprecated": true,
+              "deprecationReason": "renamed"
             }
           ],
           "possibleTypes": null
@@ -1416,7 +1455,13 @@
             }
           ],
           "inputFields": null,
-          "interfaces": [],
+          "interfaces": [
+            {
+              "kind": "INTERFACE",
+              "name": "WithUnderscoreNamedFieldEnumCollection",
+              "ofType": null
+            }
+          ],
           "enumValues": null,
           "possibleTypes": null
         },

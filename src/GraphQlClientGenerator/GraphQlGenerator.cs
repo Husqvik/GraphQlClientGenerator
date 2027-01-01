@@ -760,8 +760,15 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write('.');
             writer.Write(propertyContext.PropertyName);
 
+            string itemCast = null;
+            if (fieldType.Kind is GraphQlTypeKind.List && fieldType.OfType.Kind is GraphQlTypeKind.Scalar or GraphQlTypeKind.Enum)
+            {
+                var item = new GraphQlField { Name = member.Name, Type = fieldType.OfType };
+                itemCast = $"?.Cast<{context.GetDataPropertyType(propertyContext.OwnerType, item).NetTypeName}>()";
+            }
+
             writer.Write(" { ");
-            writer.Write(_configuration.CSharpVersion.BuildGetter(propertyContext.PropertyName));
+            writer.Write(_configuration.CSharpVersion.BuildGetter($"{propertyContext.PropertyName}{itemCast}"));
             writer.Write(' ');
             writer.Write(_configuration.CSharpVersion.BuildSetter($"""throw new NotSupportedException("Use \"{objectContext.CSharpTypeName}.{propertyContext.PropertyName}\" property setter")"""));
             writer.WriteLine(" }");
@@ -1579,10 +1586,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.WriteLine("{");
 
         var useCSharpNaming = _configuration.EnumValueNaming == EnumValueNamingOption.CSharp;
-        var enumFieldsToGenerate = graphQlType.EnumValues.Where(context.FilterIfDeprecated).ToArray();
+        var identifiers = new HashSet<string>(graphQlType.EnumValues.Where(context.FilterIfDeprecated).Select(GetIdentifier), StringComparer.OrdinalIgnoreCase);
+        var enumFieldsToGenerate = graphQlType.EnumValues.Where(v => context.FilterIfDeprecated(v) || identifiers.Add(GetIdentifier(v))).ToArray();
         var byIdentifierGroupedFieldsToGenerate =
             enumFieldsToGenerate
-                .GroupBy(v => useCSharpNaming ? NamingHelper.ToCSharpEnumName(v.Name) : CSharpHelper.EnsureCSharpQuoting(v.Name))
+                .GroupBy(GetIdentifier)
                 .ToArray();
 
         var valueCounter = 0;
@@ -1619,6 +1627,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.WriteLine("}");
 
         context.AfterEnumGeneration(objectGenerationContext);
+
+        return;
+
+        string GetIdentifier(GraphQlEnumValue value) =>
+            useCSharpNaming ? NamingHelper.ToCSharpEnumName(value.Name) : CSharpHelper.EnsureCSharpQuoting(value.Name);
     }
 
     private static readonly HashSet<GraphQlDirectiveLocation> SupportedDirectiveLocations =

@@ -36,6 +36,7 @@ public static class GraphQlTypes
     public const string OtherWithName = "OtherWithName";
     public const string ValueAccessor = "ValueAccessor";
     public const string WithOnlyDeprecatedFields = "WithOnlyDeprecatedFields";
+    public const string WithUnderscoreNamedFieldEnumCollection = "WithUnderscoreNamedFieldEnumCollection";
     public const string WithValueAccessor = "WithValueAccessor";
     public const string WithValueAccessorObject = "WithValueAccessorObject";
 
@@ -59,6 +60,7 @@ public static class GraphQlTypes
 public enum UnderscoreNamedEnum
 {
     an_enum_value_1,
+    [Obsolete(@"do not use")]
     an_enum_value_2
 }
 #endregion
@@ -581,6 +583,26 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
     public QueryQueryBuilder Exceptcollisions() => ExceptField("collisions");
 }
 
+public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQlQueryBuilder<WithUnderscoreNamedFieldEnumCollectionQueryBuilder>
+{
+    private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+    {
+        new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", DefaultAlias = "UnderscoreNamedFieldEnumCollection", IsComplex = true }
+    };
+
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder() => WithTypeName("TypeName");
+
+    protected override string TypeName { get; } = "WithUnderscoreNamedFieldEnumCollection";
+
+    public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
+
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedFieldEnumCollection(string? alias = "UnderscoreNamedFieldEnumCollection", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("underscore_named_field_enum_collection", alias, new GraphQlDirective?[] { include, skip, customDirective });
+
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder ExceptUnderscoreNamedFieldEnumCollection() => ExceptField("underscore_named_field_enum_collection");
+
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder WithUnderscoreNamedClassFragment(UnderscoreNamedClassQueryBuilder underscoreNamedClassQueryBuilder, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithFragment(underscoreNamedClassQueryBuilder, new GraphQlDirective?[] { include, skip, customDirective });
+}
+
 public partial class UnderscoreNamedClassQueryBuilder : GraphQlQueryBuilder<UnderscoreNamedClassQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
@@ -1068,10 +1090,20 @@ public partial class Query
     public string? collisions { get; set; }
 }
 
-public partial class UnderscoreNamedClass
+#if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+#endif
+public partial interface IWithUnderscoreNamedFieldEnumCollection
+{
+    IEnumerable<UnderscoreNamedEnum?>? UnderscoreNamedFieldEnumCollection { get; set; }
+}
+
+[GraphQlObjectType("underscore_named_class")]
+public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollection
 {
     public UnderscoreNamedEnum? UnderscoreNamedFieldEnum { get; set; }
     public ICollection<UnderscoreNamedEnum>? UnderscoreNamedFieldEnumCollection { get; set; }
+    IEnumerable<UnderscoreNamedEnum?>? IWithUnderscoreNamedFieldEnumCollection.UnderscoreNamedFieldEnumCollection { get => UnderscoreNamedFieldEnumCollection?.Cast<UnderscoreNamedEnum?>(); set => throw new NotSupportedException("Use \"UnderscoreNamedClass.UnderscoreNamedFieldEnumCollection\" property setter"); }
 }
 
 public partial class CollisionDataRecord

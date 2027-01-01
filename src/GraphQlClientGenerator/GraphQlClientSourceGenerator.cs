@@ -33,11 +33,25 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
                 .Where(at => Path.GetFileName(at.Path).Equals(FileNameRegexScalarFieldTypeMappingProviderConfiguration, StringComparison.OrdinalIgnoreCase))
                 .Collect();
 
+        var compilationSettingsProvider =
+            context.CompilationProvider.Select(
+                (compilation, cancellationToken) =>
+                {
+                    var compilationUnitSyntax = compilation.SyntaxTrees.FirstOrDefault()?.GetRoot(cancellationToken) as CompilationUnitSyntax;
+                    var firstNamespace = compilationUnitSyntax?.Members.OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString();
+
+                    return new CompilationSettings(
+                        compilation.Language,
+                        (compilation as CSharpCompilation)?.LanguageVersion,
+                        compilation.Options.NullableContextOptions,
+                        firstNamespace);
+                });
+
         var sourceState =
             globalOptionsProvider
                 .Combine(schemaFilesProvider)
                 .Combine(regexConfigFileProvider)
-                .Combine(context.CompilationProvider);
+                .Combine(compilationSettingsProvider);
 
         context.RegisterSourceOutput(
             sourceState,
@@ -45,12 +59,12 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             {
                 try
                 {
-                    var (((options, schemaFiles), regexScalarFieldTypeMappingProviderFiles), compilation) = state;
+                    var (((options, schemaFiles), regexScalarFieldTypeMappingProviderFiles), compilationSettings) = state;
                     var setup = ResolveGenerationSetup(options, schemaFiles, sourceProductionContext.ReportDiagnostic);
                     if (setup is null)
                         return;
 
-                    var configuration = ResolveGeneratorConfiguration(options, compilation, regexScalarFieldTypeMappingProviderFiles.FirstOrDefault(), sourceProductionContext.ReportDiagnostic);
+                    var configuration = ResolveGeneratorConfiguration(options, compilationSettings, regexScalarFieldTypeMappingProviderFiles.FirstOrDefault(), sourceProductionContext.ReportDiagnostic);
                     if (configuration is null)
                         return;
 
@@ -127,28 +141,25 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
 
     private static GraphQlGeneratorConfiguration ResolveGeneratorConfiguration(
         AnalyzerConfigOptions globalOptions,
-        Compilation compilation,
+        CompilationSettings compilationSettings,
         AdditionalText regexScalarFieldTypeMappingProviderConfigurationFile,
         Action<Diagnostic> reportDiagnostic)
     {
-        if (compilation is not CSharpCompilation cSharpCompilation)
+        if (compilationSettings.LanguageVersion is null)
         {
-            reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, $"incompatible language: {compilation.Language}"));
+            reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, $"incompatible language: {compilationSettings.Language}"));
             return null;
         }
 
         globalOptions.TryGetValue(BuildPropertyKey("Namespace"), out var @namespace);
         if (String.IsNullOrWhiteSpace(@namespace))
         {
-            var root = (CompilationUnitSyntax)cSharpCompilation.SyntaxTrees.FirstOrDefault()?.GetRoot();
-            var namespaceName = root?.Members.OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name;
-            if (namespaceName is null)
+            @namespace = compilationSettings.FirstNamespace;
+            if (@namespace is null)
             {
                 reportDiagnostic(Diagnostic.Create(DescriptorParameterError, Location.None, "\"GraphQlClientGenerator_Namespace\" required"));
                 return null;
             }
-
-            @namespace = namespaceName.ToString();
 
             reportDiagnostic(Diagnostic.Create(DescriptorInfo, Location.None, $"\"GraphQlClientGenerator_Namespace\" not specified; using \"{@namespace}\""));
         }
@@ -166,9 +177,9 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.ClassSuffix)), out var classSuffix);
         configuration.ClassSuffix = classSuffix;
 
-        if (cSharpCompilation.LanguageVersion >= LanguageVersion.CSharp12)
+        if (compilationSettings.LanguageVersion >= LanguageVersion.CSharp12)
             configuration.CSharpVersion = CSharpVersion.CSharp12;
-        else if (cSharpCompilation.LanguageVersion >= LanguageVersion.CSharp6)
+        else if (compilationSettings.LanguageVersion >= LanguageVersion.CSharp6)
             configuration.CSharpVersion = CSharpVersion.CSharp6;
 
         globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.IncludeDeprecatedFields)), out var includeDeprecatedFieldsRaw);
@@ -177,7 +188,7 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
         globalOptions.TryGetValue(BuildPropertyKey(nameof(configuration.EnableNullableReferences)), out var enableNullableReferencesRaw);
         configuration.EnableNullableReferences = Boolean.TryParse(enableNullableReferencesRaw, out var enableNullableReferences) && enableNullableReferences;
 
-        if (configuration.EnableNullableReferences && cSharpCompilation.Options.NullableContextOptions is NullableContextOptions.Disable)
+        if (configuration.EnableNullableReferences && compilationSettings.NullableContextOptions is NullableContextOptions.Disable)
         {
             reportDiagnostic(Diagnostic.Create(DescriptorInfo, Location.None, "compilation nullable references disabled"));
             configuration.EnableNullableReferences = false;
@@ -333,6 +344,8 @@ public class GraphQlClientSourceGenerator : IIncrementalGenerator
             "GraphQlClientGenerator",
             severity,
             true);
+
+    private record struct CompilationSettings(string Language, LanguageVersion? LanguageVersion, NullableContextOptions NullableContextOptions, string FirstNamespace);
 
     private class GenerationSetup
     {
