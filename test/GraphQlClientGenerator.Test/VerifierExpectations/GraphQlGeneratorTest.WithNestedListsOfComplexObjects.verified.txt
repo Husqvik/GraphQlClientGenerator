@@ -10,6 +10,8 @@ public static class GraphQlTypes
     public const string @string = "string";
     public const string TypeWithOnlyDeprecatedFields = "TypeWithOnlyDeprecatedFields";
 
+    public const string WithString = "WithString";
+
     public static readonly IReadOnlyDictionary<global::System.Type, string> ReverseMapping =
         new Dictionary<global::System.Type, string>
         {
@@ -120,6 +122,7 @@ public class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherComplexQuer
         {
             new GraphQlFieldMetadata { Name = "parent", IsComplex = true, QueryBuilderType = typeof(ObjectWithNestedListsFieldQueryBuilder) },
             new GraphQlFieldMetadata { Name = "justAString" },
+            new GraphQlFieldMetadata { Name = "just_a_string" },
             new GraphQlFieldMetadata { Name = "event" },
             new GraphQlFieldMetadata { Name = "Event", IsComplex = true, QueryBuilderType = typeof(stringQueryBuilder) }
         };
@@ -138,14 +141,24 @@ public class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherComplexQuer
         return ExceptField("parent");
     }
 
-    public AnotherComplexQueryBuilder WithJustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    public AnotherComplexQueryBuilder WithjustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
         return WithScalarField("justAString", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
-    public AnotherComplexQueryBuilder ExceptJustAString()
+    public AnotherComplexQueryBuilder ExceptjustAString()
     {
         return ExceptField("justAString");
+    }
+
+    public AnotherComplexQueryBuilder Withjust_a_string(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    {
+        return WithScalarField("just_a_string", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
+    }
+
+    public AnotherComplexQueryBuilder Exceptjust_a_string()
+    {
+        return ExceptField("just_a_string");
     }
 
     public AnotherComplexQueryBuilder Withevent(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
@@ -169,26 +182,81 @@ public class AnotherComplexQueryBuilder : GraphQlQueryBuilder<AnotherComplexQuer
     }
 }
 
+public class WithStringQueryBuilder : GraphQlQueryBuilder<WithStringQueryBuilder>
+{
+    private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
+        new []
+        {
+            new GraphQlFieldMetadata { Name = "just_a_string" },
+            new GraphQlFieldMetadata { Name = "event" },
+            new GraphQlFieldMetadata { Name = "Event", IsComplex = true, QueryBuilderType = typeof(stringQueryBuilder) }
+        };
+
+    public WithStringQueryBuilder()
+    {
+        WithTypeName();
+    }
+
+    protected override string TypeName { get { return "WithString"; } } 
+
+    public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
+
+    public WithStringQueryBuilder Withjust_a_string(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    {
+        return WithScalarField("just_a_string", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
+    }
+
+    public WithStringQueryBuilder Exceptjust_a_string()
+    {
+        return ExceptField("just_a_string");
+    }
+
+    public WithStringQueryBuilder Withevent(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    {
+        return WithScalarField("event", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
+    }
+
+    public WithStringQueryBuilder Exceptevent()
+    {
+        return ExceptField("event");
+    }
+
+    public WithStringQueryBuilder WithEvent(stringQueryBuilder stringQueryBuilder, string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    {
+        return WithObjectField("Event", alias, stringQueryBuilder, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
+    }
+
+    public WithStringQueryBuilder ExceptEvent()
+    {
+        return ExceptField("Event");
+    }
+
+    public WithStringQueryBuilder WithAnotherComplexFragment(AnotherComplexQueryBuilder anotherComplexQueryBuilder, IncludeDirective include = null, SkipDirective skip = null)
+    {
+        return WithFragment(anotherComplexQueryBuilder, new GraphQlDirective[] { include, skip });
+    }
+}
+
 public class stringQueryBuilder : GraphQlQueryBuilder<stringQueryBuilder>
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
-            new GraphQlFieldMetadata { Name = "justAString" }
+            new GraphQlFieldMetadata { Name = "event" }
         };
 
     protected override string TypeName { get { return "string"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
 
-    public stringQueryBuilder WithJustAString(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
+    public stringQueryBuilder WithEvent(string alias = null, IncludeDirective include = null, SkipDirective skip = null, AliasDirective aliasDirective = null, internalDirective @internal = null, _internalDirective _internal = null)
     {
-        return WithScalarField("justAString", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
+        return WithScalarField("event", alias, new GraphQlDirective[] { include, skip, aliasDirective, @internal, _internal });
     }
 
-    public stringQueryBuilder ExceptJustAString()
+    public stringQueryBuilder ExceptEvent()
     {
-        return ExceptField("justAString");
+        return ExceptField("event");
     }
 }
 #endregion
@@ -204,16 +272,28 @@ public class ObjectWithNestedListsField
     public ICollection<ICollection<AnotherComplex>> NestedListOfComplexObjects { get; set; }
 }
 
-public class AnotherComplex
+[GraphQlObjectType("AnotherComplex")]
+public class AnotherComplex : IWithString
 {
     public ObjectWithNestedListsField Parent { get; set; }
-    public string JustAString { get; set; }
+    public string justAString { get; set; }
+    public string just_a_string { get; set; }
     public string @event { get; set; }
     public @string Event { get; set; }
 }
 
+#if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+[global::System.Text.Json.Serialization.JsonConverter(typeof(GraphQlInterfaceSystemTextJsonConverter))]
+#endif
+public interface IWithString
+{
+    string just_a_string { get; set; }
+    string @event { get; set; }
+    @string Event { get; set; }
+}
+
 public class @string
 {
-    public string JustAString { get; set; }
+    public string Event { get; set; }
 }
 #endregion

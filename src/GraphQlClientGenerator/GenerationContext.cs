@@ -465,11 +465,10 @@ public abstract class GenerationContext
 
     private void ResolveFieldsToGenerate()
     {
-        FieldsToGenerate =
-            _complexTypes.Values
-                .Where(t => t.Kind is not GraphQlTypeKind.Union)
-                .SelectMany(ResolveFields)
-                .ToLookup(f => f.OwnerType.Name);
+        var allFields = _complexTypes.Values.Where(t => t.Kind is not GraphQlTypeKind.Union).SelectMany(ResolveFields).ToArray();
+        var fieldsByType = allFields.ToLookup(f => f.OwnerType.Name);
+        var rawNames = new HashSet<string>(allFields.Where(f => f.RequiresRawName && HasOtherNameInInterface(f)).Select(f => f.Field.Name));
+        FieldsToGenerate = allFields.Select(f => rawNames.Contains(f.Field.Name) ? UseRawName(f) : f).ToLookup(f => f.OwnerType.Name);
 
         return;
 
@@ -477,8 +476,13 @@ public abstract class GenerationContext
         {
             var fields = GetFieldsToGenerate(type).Select(f => new FieldGenerationInfo(f, type, NamingHelper.ToCSharpIdentifier(f.Name))).ToArray();
             var csharpNameLookup = fields.ToLookup(f => f.CSharpName);
-            return fields.Select(f => csharpNameLookup[f.CSharpName].Count() == 1 ? f : f with { CSharpName = f.Field.Name, RequiresRawName = true });
+            return fields.Select(f => csharpNameLookup[f.CSharpName].Count() == 1 ? f : UseRawName(f));
         }
+
+        bool HasOtherNameInInterface(FieldGenerationInfo field) =>
+            (field.OwnerType.Interfaces ?? []).SelectMany(i => fieldsByType[i.Name]).Any(f => f.Field.Name == field.Field.Name && !f.RequiresRawName);
+
+        static FieldGenerationInfo UseRawName(FieldGenerationInfo field) => field with { CSharpName = field.Field.Name, RequiresRawName = true };
     }
 
     private void ResolveNameCollisions()

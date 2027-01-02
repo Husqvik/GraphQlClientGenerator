@@ -1014,6 +1014,65 @@
               "deprecationReason": null
             },
             {
+              "name": "just_a_string",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "event",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "Event",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "OBJECT",
+                "name": "string",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            }
+          ],
+          "inputFields": null,
+          "interfaces": [ { "kind": "INTERFACE", "name": "WithString", "ofType": null } ],
+          "enumValues": null,
+          "possibleTypes": null
+        },
+        {
+          "kind": "INTERFACE",
+          "name": "WithString",
+          "description": null,
+          "fields": [
+            {
+              "name": "just_a_string",
+              "description": null,
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "String",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
               "name": "event",
               "description": null,
               "args": [],
@@ -1041,7 +1100,7 @@
           "inputFields": null,
           "interfaces": [],
           "enumValues": null,
-          "possibleTypes": null
+          "possibleTypes": [ { "kind": "OBJECT", "name": "AnotherComplex", "ofType": null } ]
         },
         {
           "kind": "OBJECT",
@@ -1049,7 +1108,7 @@
           "description": null,
           "fields": [
             {
-              "name": "justAString",
+              "name": "event",
               "description": null,
               "args": [],
               "type": {
