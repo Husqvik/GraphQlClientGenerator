@@ -496,7 +496,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         new GraphQlFieldMetadata { Name = "underscore_named_field", DefaultAlias = "UnderscoreNamedField", IsComplex = true, QueryBuilderType = typeof(UnderscoreNamedClassQueryBuilder) },
         new GraphQlFieldMetadata { Name = "nestedLists", DefaultAlias = "NestedLists", IsComplex = true },
         new GraphQlFieldMetadata { Name = "_" },
-        new GraphQlFieldMetadata { Name = "Collisions" },
+        new GraphQlFieldMetadata { Name = "_collisions" },
         new GraphQlFieldMetadata { Name = "collisions" }
     };
 
@@ -566,9 +566,9 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
 
     public QueryQueryBuilder Except_() => ExceptField("_");
 
-    public QueryQueryBuilder WithCollisions(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("Collisions", alias, new GraphQlDirective?[] { include, skip, customDirective });
+    public QueryQueryBuilder With_collisions(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("_collisions", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
-    public QueryQueryBuilder ExceptCollisions() => ExceptField("Collisions");
+    public QueryQueryBuilder Except_collisions() => ExceptField("_collisions");
 
     public QueryQueryBuilder Withcollisions(QueryBuilderParameter<IEnumerable<UnderscoreNamedEnum>>? args = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs = null, QueryBuilderParameter<COLLISION_DATA?>? inputArgs1 = null, QueryBuilderParameter<global::System.Numerics.BigInteger?>? alias = null, QueryBuilderParameter<bool?>? skip = null, QueryBuilderParameter<bool?>? skipDirective = null, QueryBuilderParameter<bool?>? skipDirectiveValue = null, QueryBuilderParameter<bool?>? include = null, QueryBuilderParameter<bool?>? includeDirective = null, QueryBuilderParameter<bool?>? includeDirectiveValue = null, string? fieldAlias = null, IncludeDirective? includeDirectiveValue1 = null, SkipDirective? skipDirectiveValue1 = null, CustomDirectiveDirective? customDirective = null)
     {
@@ -1165,7 +1165,7 @@ public partial class Query
     public UnderscoreNamedClass? UnderscoreNamedField { get; set; }
     public ICollection<ICollection<ICollection<decimal>>?>? NestedLists { get; set; }
     public string? _ { get; set; }
-    public string? Collisions { get; set; }
+    public string? _collisions { get; set; }
     public string? collisions { get; set; }
 }
 

@@ -877,7 +877,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
             new GraphQlFieldMetadata { Name = "underscore_named_field", IsComplex = true, QueryBuilderType = typeof(UnderscoreNamedClassQueryBuilder) },
             new GraphQlFieldMetadata { Name = "nestedLists", IsComplex = true },
             new GraphQlFieldMetadata { Name = "_" },
-            new GraphQlFieldMetadata { Name = "Collisions" },
+            new GraphQlFieldMetadata { Name = "_collisions" },
             new GraphQlFieldMetadata { Name = "collisions" }
         };
 
@@ -996,14 +996,14 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
         return ExceptField("_");
     }
 
-    public QueryQueryBuilder WithCollisions(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public QueryQueryBuilder With_collisions(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
-        return WithScalarField("Collisions", alias, new GraphQlDirective[] { include, skip, customDirective });
+        return WithScalarField("_collisions", alias, new GraphQlDirective[] { include, skip, customDirective });
     }
 
-    public QueryQueryBuilder ExceptCollisions()
+    public QueryQueryBuilder Except_collisions()
     {
-        return ExceptField("Collisions");
+        return ExceptField("_collisions");
     }
 
     public QueryQueryBuilder Withcollisions(QueryBuilderParameter<IEnumerable<UnderscoreNamedEnum>> args = null, QueryBuilderParameter<IEnumerable<string>> inputArgs = null, QueryBuilderParameter<COLLISION_DATA?> inputArgs1 = null, QueryBuilderParameter<global::System.Numerics.BigInteger?> alias = null, QueryBuilderParameter<bool?> skip = null, QueryBuilderParameter<bool?> skipDirective = null, QueryBuilderParameter<bool?> skipDirectiveValue = null, QueryBuilderParameter<bool?> include = null, QueryBuilderParameter<bool?> includeDirective = null, QueryBuilderParameter<bool?> includeDirectiveValue = null, string fieldAlias = null, IncludeDirective includeDirectiveValue1 = null, SkipDirective skipDirectiveValue1 = null, CustomDirectiveDirective customDirective = null)
@@ -1970,12 +1970,12 @@ public partial class Query
     #endif
     public string _ { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
-    [global::Newtonsoft.Json.JsonProperty("Collisions")]
+    [global::Newtonsoft.Json.JsonProperty("_collisions")]
     #endif
     #if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
-    [global::System.Text.Json.Serialization.JsonPropertyName("Collisions")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("_collisions")]
     #endif
-    public string Collisions { get; set; }
+    public string _collisions { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonProperty("collisions")]
     #endif

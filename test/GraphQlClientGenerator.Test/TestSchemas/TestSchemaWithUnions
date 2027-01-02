@@ -1185,7 +1185,7 @@
               "deprecationReason": null
             },
             {
-              "name": "Collisions",
+              "name": "_collisions",
               "description": null,
               "args": [],
               "type": {

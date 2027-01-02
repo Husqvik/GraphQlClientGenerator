@@ -302,7 +302,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         context.GetDataPropertyType(field.OwnerType, field.Field).NetTypeName;
 
     private static string GetBackingFieldName(string propertyName, bool requiresRawName) =>
-        $"_{(requiresRawName ? propertyName : NamingHelper.LowerFirst(propertyName))}";
+        requiresRawName ? $"__{propertyName}" : $"_{NamingHelper.LowerFirst(propertyName)}";
 
     private void GenerateDataClassBody(ObjectGenerationContext objectContext, IReadOnlyList<FieldGenerationInfo> fieldsToGenerate, GenerationContext context, bool isInterfaceMember)
     {
