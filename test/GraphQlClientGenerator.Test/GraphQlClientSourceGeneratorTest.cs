@@ -75,7 +75,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
         result.GeneratedSources.Length.ShouldBe(70);
         var fileSizes = result.GeneratedSources.Where(s => s.HintName != "BaseClasses.cs").Select(s => s.SourceText.ToString().ReplaceLineEndings().Length).ToArray();
         fileSizes.ShouldBe(
-            [3999, 821, 655, 868, 1481, 562, 697, 1003, 616, 634, 1366, 2797, 10597, 3295, 4417, 1298, 3720, 3460, 3578, 2540, 2426, 5481, 3979, 1517, 2396, 4504, 4304, 1547, 2375, 4060, 3457, 1536, 1075, 4137, 1712, 1499, 1784, 8645, 1585, 4812, 1654, 726, 2104, 7285, 2788, 4147, 1097, 3651, 2960, 1968, 2657, 1350, 4849, 786, 1083, 1345, 5109, 3661, 947, 1341, 4703, 2977, 945, 787, 1669, 1218, 991, 797, 10417]);
+            [4055, 877, 711, 924, 1537, 618, 753, 1059, 672, 690, 1422, 2853, 10653, 3351, 4473, 1354, 3776, 3516, 3634, 2596, 2482, 5537, 4035, 1573, 2452, 4560, 4360, 1603, 2431, 4116, 3513, 1592, 1131, 4193, 1768, 1555, 1840, 8701, 1641, 4868, 1710, 782, 2160, 7341, 2844, 4203, 1153, 3707, 3016, 2024, 2713, 1406, 4905, 842, 1139, 1401, 5165, 3717, 1003, 1397, 4759, 3033, 1001, 843, 1725, 1274, 1047, 853, 10473]);
 
         options["build_property.GraphQlClientGenerator_EnableNullableReferences"] = "true";
         result = RunGenerator(options, null, NullableContextOptions.Enable);
@@ -141,7 +141,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
 
         var sourceGenerator = new GraphQlClientSourceGenerator().AsSourceGenerator();
         var driver =
-            CSharpGeneratorDriver.Create([sourceGenerator], driverOptions: new(default, trackIncrementalGeneratorSteps: true))
+            CSharpGeneratorDriver.Create([sourceGenerator], parseOptions: new(documentationMode: DocumentationMode.Diagnose), driverOptions: new(default, trackIncrementalGeneratorSteps: true))
                 .WithUpdatedAnalyzerConfigOptions(compilerAnalyzerConfigOptionsProvider)
                 .AddAdditionalTexts([.. additionalFiles]);
 
