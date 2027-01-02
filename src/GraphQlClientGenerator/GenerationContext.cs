@@ -17,6 +17,7 @@ public abstract class GenerationContext
     private readonly Dictionary<string, string> _csharpDirectiveNames = [];
     private readonly Dictionary<string, string> _csharpTypeNames = [];
     private readonly Dictionary<string, string> _nameCollisionMapping = [];
+    private readonly Dictionary<string, string> _reverseMapping = [];
     private readonly HashSet<(string GraphQlTypeName, string FieldName)> _typeFieldCovarianceRequired = [];
 
     private GraphQlGeneratorConfiguration _configuration;
@@ -34,6 +35,8 @@ public abstract class GenerationContext
     internal ILookup<string, FieldGenerationInfo> FieldsToGenerate { get; private set; }
 
     internal IReadOnlyCollection<GraphQlDirective> Directives => _directives.Values;
+
+    internal IReadOnlyDictionary<string, string> ReverseMapping => _reverseMapping;
 
     internal ILookup<string, string> TypeUnionMembership => _typeUnionMembership ?? throw NotInitializedException();
 
@@ -61,6 +64,7 @@ public abstract class GenerationContext
         _csharpDirectiveNames.Clear();
         _csharpTypeNames.Clear();
         _nameCollisionMapping.Clear();
+        _reverseMapping.Clear();
         _typeFieldCovarianceRequired.Clear();
         Types = Schema.Types.Where(t => !t.IsBuiltIn()).ToArray();
         _complexTypes = Types.Where(t => t.Kind.IsComplex()).ToDictionary(t => t.Name);
@@ -76,6 +80,7 @@ public abstract class GenerationContext
         ResolveCSharpNames(Types, _csharpTypeNames);
         ResolveFieldsToGenerate();
         ResolveNameCollisions();
+        ResolveReverseMapping();
         ResolveCovarianceRequiredFields();
         Initialize();
     }
@@ -530,6 +535,56 @@ public abstract class GenerationContext
 
             if (finalClassName != candidateClassName)
                 _nameCollisionMapping.Add(graphQlType.Name, finalClassName);
+        }
+    }
+
+    private void ResolveReverseMapping()
+    {
+        foreach (var type in Types.OrderBy(t => t.Kind).ThenBy(t => t.Name, StringComparer.InvariantCulture))
+            switch (type.Kind)
+            {
+                case GraphQlTypeKind.Enum:
+                    AddMapping(GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(type.Name), type.Kind), type.Name);
+                    break;
+
+                case GraphQlTypeKind.InputObject:
+                    AddMapping(GetFullyQualifiedNetTypeName(GetCSharpClassName(type.Name), type.Kind), type.Name);
+                    break;
+
+                case GraphQlTypeKind.Object:
+                    foreach (var field in type.Fields)
+                        AddScalarMapping(type, field);
+
+                    break;
+            }
+
+        return;
+
+        void AddScalarMapping(GraphQlType type, GraphQlField field)
+        {
+            var fieldType = GraphQlGenerator.UnwrapIfNotNullOrList(field.Type);
+            if (fieldType?.Kind is not GraphQlTypeKind.Scalar)
+                return;
+
+            var scalarFieldContext =
+                new ScalarFieldTypeProviderContext
+                {
+                    Configuration = Configuration,
+                    ComponentType = ClientComponentType.QueryBuilderParameter,
+                    OwnerType = type,
+                    FieldType = fieldType,
+                    FieldName = field.Name
+                };
+
+            var netTypeName = ResolveScalarNetType(scalarFieldContext).NetTypeName.TrimEnd('?');
+            if (!netTypeName.EndsWith("object") && !netTypeName.EndsWith("System.Object"))
+                AddMapping(netTypeName, fieldType.Name);
+        }
+
+        void AddMapping(string netTypeName, string graphQlTypeName)
+        {
+            if (!_reverseMapping.ContainsKey(netTypeName))
+                _reverseMapping.Add(netTypeName, graphQlTypeName);
         }
     }
 

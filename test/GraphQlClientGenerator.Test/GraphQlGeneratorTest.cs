@@ -904,7 +904,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
     [Fact]
     public void SystemTextJsonSerialization()
     {
-        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, PropertyGeneration = PropertyGenerationOption.BackingField, ScalarFieldTypeMappingProvider = TestFormatMaskScalarFieldTypeMappingProvider.Instance };
+        var configuration = new GraphQlGeneratorConfiguration { JsonPropertyGeneration = JsonPropertyGenerationOption.Always, PropertyGeneration = PropertyGenerationOption.BackingField, IdTypeMapping = IdTypeMapping.String, ScalarFieldTypeMappingProvider = TestFormatMaskScalarFieldTypeMappingProvider.Instance };
 
         var schema = DeserializeTestSchema("TestSchemaWithUnions");
         var stringBuilder = new StringBuilder();
@@ -929,24 +929,46 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
 
             public class DerivedType : ConcreteType1;
 
-            public static class TestMutation
+            public static class TestOperations
             {
-                public static string Build()
+                public static string BuildMutation()
                 {
                     var time = new GraphQlQueryParameter<DateTimeOffset?>("time", "DateTimeOffset", DateTimeOffset.UnixEpoch);
                     var times = new GraphQlQueryParameter<ICollection<DateTimeOffset?>>("times", "[DateTimeOffset]", [DateTimeOffset.UnixEpoch]);
+                    var dynamic = new GraphQlQueryParameter<object>("dynamic");
 
                     var builder =
                         new MutationQueryBuilder("test")
                             .WithParameter(time)
                             .WithParameter(times)
+                            .WithParameter(dynamic)
                             .WithCreateMessage(new collision_dataQueryBuilder().WithId(customDirective: new CustomDirectiveDirective(time)))
                             .WithCreateMessage(new collision_dataQueryBuilder().WithId(), alias: "other")
                             .WithPassDynamic(new[] { new Collision4 { CollisionRecord = times } })
                             .WithPassDynamic(UnderscoreNamedEnum.AnEnumValue1, "enum")
-                            .WithPassDynamic(new Uri("https://localhost"), "uri");
+                            .WithPassDynamic(new Uri("https://localhost"), "uri")
+                            .WithPassDynamic(dynamic, "variable");
 
                     return $"{builder.Build()}\n{builder.Build(Formatting.Indented)}";
+                }
+
+                public static string BuildQuery()
+                {
+                    var text = new GraphQlQueryParameter<string>("text");
+                    var id = new GraphQlQueryParameter<string>("id", defaultValue: "1");
+                    var flag = new GraphQlQueryParameter<bool?>("flag", "Boolean!", true);
+                    var number = new GraphQlQueryParameter<global::System.Numerics.BigInteger?>("number", null, isNullable: false);
+
+                    return
+                        new QueryQueryBuilder()
+                            .WithParameter(text)
+                            .WithParameter(id)
+                            .WithParameter(flag)
+                            .WithParameter(number)
+                            .WithUnion(new UnionTypeQueryBuilder().WithConcreteType3Fragment(new ConcreteType3QueryBuilder().WithFunction(text)))
+                            .WithInterface(new NamedTypeQueryBuilder().WithName(), id)
+                            .Withcollisions(alias: number, skip: flag)
+                            .Build();
                 }
             }
             """);
@@ -1050,14 +1072,16 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
             clearMethod.Invoke(testQueryBuilderInstance, null);
         }
 
-        Type.GetType($"{assemblyName}.TestMutation, {assemblyName}").ShouldNotBeNull().GetMethod("Build").ShouldNotBeNull().Invoke(null, null).ShouldBeOfType<string>()
+        var testOperationsType = Type.GetType($"{assemblyName}.TestOperations, {assemblyName}").ShouldNotBeNull();
+        testOperationsType.GetMethod("BuildMutation").ShouldNotBeNull().Invoke(null, null).ShouldBeOfType<string>()
             .ShouldBe(
                 """
-                mutation test($time:DateTimeOffset="1970-01-01T00:00",$times:[DateTimeOffset]=["1970-01-01T00:00"]){createMessage{id@custom_directive(directive_parameter:$time)},other:createMessage{id},passDynamic(object:[{collisionRecord:$times}]),enum:passDynamic(object:an_enum_value_1),uri:passDynamic(object:"https:\/\/localhost\/")}
+                mutation test($time:DateTimeOffset="1970-01-01T00:00",$times:[DateTimeOffset]=["1970-01-01T00:00"],$dynamic:Dynamic){createMessage{id@custom_directive(directive_parameter:$time)},other:createMessage{id},passDynamic(object:[{collisionRecord:$times}]),enum:passDynamic(object:an_enum_value_1),uri:passDynamic(object:"https:\/\/localhost\/"),variable:passDynamic(object:$dynamic)}
                 mutation test (
                   $time: DateTimeOffset = "1970-01-01T00:00"
                   $times: [DateTimeOffset] = [
-                  "1970-01-01T00:00"]) {
+                  "1970-01-01T00:00"]
+                  $dynamic: Dynamic) {
                   createMessage {
                     id @custom_directive(directive_parameter: $time)
                   }
@@ -1070,9 +1094,13 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
                     }])
                   enum: passDynamic(object: an_enum_value_1)
                   uri: passDynamic(object: "https:\/\/localhost\/")
+                  variable: passDynamic(object: $dynamic)
                 }
                 """,
                 StringCompareShould.IgnoreLineEndings);
+
+        testOperationsType.GetMethod("BuildQuery").ShouldNotBeNull().Invoke(null, null)
+            .ShouldBe("""query($text:String!,$id:ID="1",$flag:Boolean!,$number:BigInt!){union{__typename,...on ConcreteType3{function(value:$text)}},interface(parameter:$id){__typename,name},collisions(alias:$number,skip:$flag)}""");
     }
 
     [Fact]

@@ -820,7 +820,7 @@ public partial class ConcreteType3QueryBuilder : GraphQlQueryBuilder<ConcreteTyp
     public ConcreteType3QueryBuilder WithFunction(QueryBuilderParameter<string> value, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "value", ArgumentValue = value} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "value", ArgumentValue = value, GraphQlTypeName = "String!"} );
         return WithScalarField("function", alias, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
 
@@ -931,7 +931,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
     public QueryQueryBuilder WithInterface(NamedTypeQueryBuilder namedTypeQueryBuilder, QueryBuilderParameter<Guid> parameter, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "parameter", ArgumentValue = parameter} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "parameter", ArgumentValue = parameter, GraphQlTypeName = "ID!"} );
         return WithObjectField("interface", alias, namedTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
 
@@ -943,7 +943,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
     public QueryQueryBuilder WithInterfaces(NamedTypeQueryBuilder namedTypeQueryBuilder, QueryBuilderParameter<Guid> parameter, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "parameter", ArgumentValue = parameter} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "parameter", ArgumentValue = parameter, GraphQlTypeName = "ID!"} );
         return WithObjectField("interfaces", alias, namedTypeQueryBuilder, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
 
@@ -1000,7 +1000,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
     {
         var inputArgs2 = new List<QueryBuilderArgumentInfo>();
         if (args != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "args", ArgumentValue = args} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "args", ArgumentValue = args, GraphQlTypeName = "[underscore_named_enum!]"} );
 
         if (inputArgs != null)
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs", ArgumentValue = inputArgs} );
@@ -1009,25 +1009,25 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs1", ArgumentValue = inputArgs1} );
 
         if (alias != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "alias", ArgumentValue = alias} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "alias", ArgumentValue = alias, GraphQlTypeName = "BigInt"} );
 
         if (skip != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skip", ArgumentValue = skip} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skip", ArgumentValue = skip, GraphQlTypeName = "Boolean"} );
 
         if (skipDirective != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skipDirective", ArgumentValue = skipDirective} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skipDirective", ArgumentValue = skipDirective, GraphQlTypeName = "Boolean"} );
 
         if (skipDirectiveValue != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skipDirectiveValue", ArgumentValue = skipDirectiveValue} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "skipDirectiveValue", ArgumentValue = skipDirectiveValue, GraphQlTypeName = "Boolean"} );
 
         if (include != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "include", ArgumentValue = include} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "include", ArgumentValue = include, GraphQlTypeName = "Boolean"} );
 
         if (includeDirective != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "includeDirective", ArgumentValue = includeDirective} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "includeDirective", ArgumentValue = includeDirective, GraphQlTypeName = "Boolean"} );
 
         if (includeDirectiveValue != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "includeDirectiveValue", ArgumentValue = includeDirectiveValue} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "includeDirectiveValue", ArgumentValue = includeDirectiveValue, GraphQlTypeName = "Boolean"} );
 
         return WithScalarField("collisions", fieldAlias, new GraphQlDirective[] { includeDirectiveValue1, skipDirectiveValue1, customDirective }, inputArgs2);
     }
@@ -1289,7 +1289,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (@object != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "object", ArgumentValue = @object} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "object", ArgumentValue = @object, GraphQlTypeName = "Dynamic"} );
 
         return WithScalarField("passDynamic", alias, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
@@ -1305,7 +1305,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         if (collision != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "collision", ArgumentValue = collision} );
 
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deprecated_argument", ArgumentValue = deprecatedArgument} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deprecated_argument", ArgumentValue = deprecatedArgument, GraphQlTypeName = "Boolean"} );
         return WithObjectField("collide", alias, collisionDataQueryBuilder, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
 

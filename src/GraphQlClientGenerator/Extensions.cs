@@ -5,6 +5,14 @@ public static class Extensions
     public static GraphQlFieldType UnwrapIfNonNull(this GraphQlFieldType graphQlType) =>
         graphQlType.Kind == GraphQlTypeKind.NonNull ? graphQlType.OfType : graphQlType;
 
+    internal static string ToGraphQlTypeName(this GraphQlFieldType graphQlType) =>
+        graphQlType.Kind switch
+        {
+            GraphQlTypeKind.NonNull => $"{graphQlType.OfType.ToGraphQlTypeName()}!",
+            GraphQlTypeKind.List => $"[{graphQlType.OfType.ToGraphQlTypeName()}]",
+            _ => graphQlType.Name
+        };
+
     internal static bool IsComplex(this GraphQlTypeKind graphQlTypeKind) =>
         graphQlTypeKind is GraphQlTypeKind.Object or GraphQlTypeKind.Interface or GraphQlTypeKind.Union;
 

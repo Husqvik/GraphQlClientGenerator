@@ -273,7 +273,7 @@ public partial class ViewerQueryBuilder : GraphQlQueryBuilder<ViewerQueryBuilder
     public ViewerQueryBuilder WithHome(HomeQueryBuilder homeQueryBuilder, QueryBuilderParameter<Guid> id, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "id", ArgumentValue = id, FormatMask = "N"} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "id", ArgumentValue = id, GraphQlTypeName = "ID!", FormatMask = "N"} );
         return WithObjectField("home", alias, homeQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
 
@@ -465,7 +465,7 @@ public partial class HomeQueryBuilder : GraphQlQueryBuilder<HomeQueryBuilder>
     public HomeQueryBuilder WithConsumption(HomeConsumptionConnectionQueryBuilder homeConsumptionConnectionQueryBuilder, QueryBuilderParameter<EnergyResolution> resolution, QueryBuilderParameter<int?> first = null, QueryBuilderParameter<int?> last = null, QueryBuilderParameter<DateTimeOffset?> before = null, QueryBuilderParameter<DateTimeOffset?> after = null, QueryBuilderParameter<bool?> filterEmptyNodes = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution, GraphQlTypeName = "EnergyResolution!"} );
         if (first != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "first", ArgumentValue = first} );
 
@@ -492,7 +492,7 @@ public partial class HomeQueryBuilder : GraphQlQueryBuilder<HomeQueryBuilder>
     public HomeQueryBuilder WithProduction(HomeProductionConnectionQueryBuilder homeProductionConnectionQueryBuilder, QueryBuilderParameter<EnergyResolution> resolution, QueryBuilderParameter<int?> first = null, QueryBuilderParameter<int?> last = null, QueryBuilderParameter<DateTimeOffset?> before = null, QueryBuilderParameter<DateTimeOffset?> after = null, QueryBuilderParameter<bool?> filterEmptyNodes = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution, GraphQlTypeName = "EnergyResolution!"} );
         if (first != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "first", ArgumentValue = first} );
 
@@ -1009,7 +1009,7 @@ public partial class PriceInfoQueryBuilder : GraphQlQueryBuilder<PriceInfoQueryB
     public PriceInfoQueryBuilder WithRange(SubscriptionPriceConnectionQueryBuilder subscriptionPriceConnectionQueryBuilder, QueryBuilderParameter<PriceResolution> resolution, QueryBuilderParameter<int?> first = null, QueryBuilderParameter<int?> last = null, QueryBuilderParameter<DateTimeOffset?> before = null, QueryBuilderParameter<DateTimeOffset?> after = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "resolution", ArgumentValue = resolution, GraphQlTypeName = "PriceResolution!"} );
         if (first != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "first", ArgumentValue = first} );
 
@@ -2048,7 +2048,7 @@ public partial class RootMutationQueryBuilder : GraphQlQueryBuilder<RootMutation
     public RootMutationQueryBuilder WithSendMeterReading(MeterReadingResponseQueryBuilder meterReadingResponseQueryBuilder, QueryBuilderParameter<MeterReadingInput> input, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input, GraphQlTypeName = "MeterReadingInput!"} );
         return WithObjectField("sendMeterReading", alias, meterReadingResponseQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
 
@@ -2060,7 +2060,7 @@ public partial class RootMutationQueryBuilder : GraphQlQueryBuilder<RootMutation
     public RootMutationQueryBuilder WithUpdateHome(HomeQueryBuilder homeQueryBuilder, QueryBuilderParameter<UpdateHomeInput> input, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input, GraphQlTypeName = "UpdateHomeInput!"} );
         return WithObjectField("updateHome", alias, homeQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
 
@@ -2072,14 +2072,14 @@ public partial class RootMutationQueryBuilder : GraphQlQueryBuilder<RootMutation
     public RootMutationQueryBuilder WithSendPushNotification(PushNotificationResponseQueryBuilder pushNotificationResponseQueryBuilder, QueryBuilderParameter<PushNotificationInput> input, QueryBuilderParameter<IEnumerable<bool>> flags, QueryBuilderParameter<IEnumerable<Guid?>> tags = null, QueryBuilderParameter<IEnumerable<int?>> references = null, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input, GraphQlTypeName = "PushNotificationInput!"} );
         if (tags != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "tags", ArgumentValue = tags, FormatMask = "N"} );
 
         if (references != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "references", ArgumentValue = references} );
 
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "flags", ArgumentValue = flags} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "flags", ArgumentValue = flags, GraphQlTypeName = "[Boolean!]!"} );
         return WithObjectField("sendPushNotification", alias, pushNotificationResponseQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
 
@@ -2192,7 +2192,7 @@ public partial class RootSubscriptionQueryBuilder : GraphQlQueryBuilder<RootSubs
     public RootSubscriptionQueryBuilder WithLiveMeasurement(LiveMeasurementQueryBuilder liveMeasurementQueryBuilder, QueryBuilderParameter<Guid> homeId, string alias = null, SkipDirective skip = null, IncludeDirective include = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "homeId", ArgumentValue = homeId, FormatMask = "N"} );
+        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "homeId", ArgumentValue = homeId, GraphQlTypeName = "ID!", FormatMask = "N"} );
         return WithObjectField("liveMeasurement", alias, liveMeasurementQueryBuilder, new GraphQlDirective[] { skip, include }, args);
     }
 

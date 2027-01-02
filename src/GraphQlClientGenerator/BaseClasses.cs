@@ -315,20 +315,20 @@ internal static class GraphQlQueryHelper
         return $"\"{argumentValue}\"";
     }
 
-    internal static IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments(object value, string formatMask)
+    internal static IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments(object value, string graphQlTypeName, string formatMask)
     {
         if (value is QueryBuilderParameter parameter)
             return
                 parameter.Name == null
-                    ? GetVariableArguments(parameter.Value, formatMask)
-                    : new[] { new QueryBuilderArgumentInfo { ArgumentValue = parameter, FormatMask = formatMask } };
+                    ? GetVariableArguments(parameter.Value, graphQlTypeName, formatMask)
+                    : new[] { new QueryBuilderArgumentInfo { ArgumentValue = parameter, GraphQlTypeName = graphQlTypeName, FormatMask = formatMask } };
 
         if (value is IGraphQlInputObject inputObject)
-            return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, p.FormatMask));
+            return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, null, p.FormatMask));
 
         return
             value is IEnumerable enumerable && !(value is string)
-                ? enumerable.Cast<object>().SelectMany(v => GetVariableArguments(v, formatMask))
+                ? enumerable.Cast<object>().SelectMany(v => GetVariableArguments(v, null, formatMask))
                 : Enumerable.Empty<QueryBuilderArgumentInfo>();
     }
 
@@ -571,6 +571,7 @@ public struct QueryBuilderArgumentInfo
 {
     public string ArgumentName { get; set; }
     public QueryBuilderParameter ArgumentValue { get; set; }
+    public string GraphQlTypeName { get; set; }
     public string FormatMask { get; set; }
 }
 
@@ -595,11 +596,11 @@ public abstract class QueryBuilderParameter
 
     protected QueryBuilderParameter(string name, string graphQlTypeName, object value)
     {
-        if (String.IsNullOrWhiteSpace(graphQlTypeName))
+        if (graphQlTypeName != null && String.IsNullOrWhiteSpace(graphQlTypeName))
             throw new ArgumentException("value required", nameof(graphQlTypeName));
 
         Name = name?.Trim();
-        GraphQlTypeName = graphQlTypeName.Replace(" ", null).Replace("\t", null).Replace("\n", null).Replace("\r", null);
+        GraphQlTypeName = graphQlTypeName?.Replace(" ", null).Replace("\t", null).Replace("\n", null).Replace("\r", null);
         Value = value;
     }
 
@@ -658,6 +659,7 @@ public class GraphQlQueryParameter<T> : QueryBuilderParameter<T>
     public GraphQlQueryParameter(string name, T defaultValue, bool isNullable = true)
         : base(name, GetGraphQlTypeName(typeof(T), isNullable), defaultValue)
     {
+        IsRequired = !isNullable;
     }
 
     private static bool IsFormattable(global::System.Type valueType)
@@ -886,17 +888,16 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
                 builder.Append(":");
                 builder.Append(indentationSpace);
 
-                builder.Append(parameter.GraphQlTypeName);
+                var hasDefaultValue = parameter.GraphQlTypeName?.EndsWith("!") != true && parameter.Value != null;
+                builder.Append(GetGraphQlTypeName(parameter, hasDefaultValue));
 
-                if (!parameter.GraphQlTypeName.EndsWith("!") && parameter.Value != null)
+                if (hasDefaultValue)
                 {
                     builder.Append(indentationSpace);
                     builder.Append("=");
                     builder.Append(indentationSpace);
                     builder.Append(GraphQlQueryHelper.BuildArgumentValue(parameter.Value, GetFormatMask(parameter), options, 0));
                 }
-                else if (parameter.IsRequired)
-                    builder.Append("!");
 
                 if (!isIndentedFormatting)
                     separator = ",";
@@ -1005,8 +1006,28 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         _queryParameters.Add(parameter);
     }
 
+    private string GetGraphQlTypeName(QueryBuilderParameter parameter, bool hasDefaultValue)
+    {
+        var graphQlTypeName = parameter.GraphQlTypeName;
+        foreach (var argument in GetArguments(parameter).Where(a => a.GraphQlTypeName != null))
+            if (!AreTypesCompatible(graphQlTypeName, argument.GraphQlTypeName))
+                graphQlTypeName = argument.GraphQlTypeName;
+
+        if (graphQlTypeName == null)
+            throw new InvalidOperationException($"GraphQL type name required for variable \"{parameter.Name}\"");
+
+        var isRequired = !hasDefaultValue && (parameter.IsRequired || graphQlTypeName.EndsWith("!"));
+        return graphQlTypeName.TrimEnd('!') + (isRequired ? "!" : null);
+    }
+
+    private static bool AreTypesCompatible(string variableTypeName, string argumentTypeName) =>
+        variableTypeName?.Length >= argumentTypeName.Length && variableTypeName.Replace("!", null) == argumentTypeName.Replace("!", null);
+
     private string GetFormatMask(QueryBuilderParameter parameter) =>
-        parameter.FormatMask ?? GetVariableArguments().FirstOrDefault(a => a.ArgumentValue.Name == parameter.Name && a.FormatMask != null).FormatMask;
+        parameter.FormatMask ?? GetArguments(parameter).FirstOrDefault(a => a.FormatMask != null).FormatMask;
+
+    private IEnumerable<QueryBuilderArgumentInfo> GetArguments(QueryBuilderParameter parameter) =>
+        GetVariableArguments().Where(a => a.ArgumentValue.Name == parameter.Name);
 
     private IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
         GetFieldCriteria().SelectMany(c => c.GetVariableArguments());
@@ -1052,7 +1073,7 @@ public abstract partial class GraphQlQueryBuilder : IGraphQlQueryBuilder
         public IEnumerable<QueryBuilderArgumentInfo> GetVariableArguments() =>
             (_args ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
             .Concat(_directives?.Where(d => d != null).SelectMany(d => d.Arguments) ?? Enumerable.Empty<QueryBuilderArgumentInfo>())
-            .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.FormatMask))
+            .SelectMany(a => GraphQlQueryHelper.GetVariableArguments(a.ArgumentValue, a.GraphQlTypeName, a.FormatMask))
             .Concat(_objectQueryBuilder?.GetVariableArguments() ?? Enumerable.Empty<QueryBuilderArgumentInfo>());
 
         protected virtual string BuildPrefix(string indentationSpace) =>

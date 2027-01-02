@@ -113,46 +113,20 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.Write(indentation);
         writer.WriteLine("        {");
 
-        var netTypeKeys = new HashSet<string>();
         string typeMappingSeparator = null;
-
-        foreach (var type in graphQlTypes.Where(t => t.Kind is GraphQlTypeKind.Enum or GraphQlTypeKind.Object or GraphQlTypeKind.InputObject))
+        foreach (var mapping in context.ReverseMapping)
         {
-            if (type.Kind is GraphQlTypeKind.Enum)
-            {
-                var netType = context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(type.Name), type.Kind);
-                WriteMappingEntry(netType, type.Name);
-            }
-            else if (type.Kind is GraphQlTypeKind.InputObject)
-            {
-                var netType = context.GetFullyQualifiedNetTypeName(context.GetCSharpClassName(type.Name), type.Kind);
-                WriteMappingEntry(netType, type.Name);
-            }
-            else
-            {
-                foreach (var member in type.Kind is GraphQlTypeKind.Object ? (IEnumerable<IGraphQlMember>)type.Fields : type.InputFields)
-                {
-                    var fieldType = UnwrapIfNotNullOrList(member.Type);
-                    if (fieldType?.Kind is not GraphQlTypeKind.Scalar)
-                        continue;
+            if (typeMappingSeparator is not null)
+                writer.WriteLine(typeMappingSeparator);
 
-                    var scalarFieldContext =
-                        new ScalarFieldTypeProviderContext
-                        {
-                            Configuration = _configuration,
-                            ComponentType = ClientComponentType.QueryBuilderParameter,
-                            OwnerType = type,
-                            FieldType = fieldType,
-                            FieldName = member.Name
-                        };
+            writer.Write(indentation);
+            writer.Write("            { typeof(");
+            writer.Write(mapping.Key);
+            writer.Write("), \"");
+            writer.Write(mapping.Value);
+            writer.Write("\" }");
 
-                    var netType = context.ResolveScalarNetType(scalarFieldContext).NetTypeName.TrimEnd('?');
-                    if (netType.EndsWith("object") || netType.EndsWith("System.Object"))
-                        continue;
-
-                    WriteMappingEntry(netType, fieldType.Name);
-                }
-            }
+            typeMappingSeparator = ",";
         }
 
         writer.WriteLine();
@@ -162,26 +136,6 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         writer.WriteLine("}");
 
         context.AfterGraphQlTypeNameGeneration();
-
-        return;
-
-        void WriteMappingEntry(string netType, string graphQlTypeName)
-        {
-            if (!netTypeKeys.Add(netType))
-                return;
-
-            if (typeMappingSeparator is not null)
-                writer.WriteLine(typeMappingSeparator);
-
-            writer.Write(indentation);
-            writer.Write("            { typeof(");
-            writer.Write(netType);
-            writer.Write("), \"");
-            writer.Write(graphQlTypeName);
-            writer.Write("\" }");
-
-            typeMappingSeparator = ",";
-        }
     }
 
     private void GenerateEnums(GenerationContext context)
@@ -1398,6 +1352,10 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 argumentNetType = AddQuestionMarkIfNullableReferencesEnabled(argumentNetType);
         }
 
+        var graphQlTypeName = (argument.DefaultValue is null ? argument.Type : argument.Type.UnwrapIfNonNull()).ToGraphQlTypeName();
+        if (context.ReverseMapping.TryGetValue(argumentNetType.TrimEnd('?'), out var mappedTypeName) && graphQlTypeName == (isCollection ? $"[{mappedTypeName}]" : mappedTypeName))
+            graphQlTypeName = null;
+
         argumentNetType = isCollection ? $"QueryBuilderParameter<IEnumerable<{argumentNetType}>>" : $"QueryBuilderParameter<{argumentNetType}>";
 
         if (!isArgumentNotNull)
@@ -1413,6 +1371,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 Argument = argument,
                 NetParameterName = netParameterName,
                 NetParameterDefinitionClause = argumentDefinition,
+                GraphQlTypeName = graphQlTypeName,
                 FormatMask = argumentTypeDescription.FormatMask
             };
     }
@@ -1466,6 +1425,13 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             writer.Write(argument.Name);
             writer.Write("\", ArgumentValue = ");
             writer.Write(argumentDefinition.NetParameterName);
+
+            if (argumentDefinition.GraphQlTypeName is not null)
+            {
+                writer.Write(", GraphQlTypeName = \"");
+                writer.Write(argumentDefinition.GraphQlTypeName);
+                writer.Write("\"");
+            }
 
             if (!String.IsNullOrEmpty(argumentDefinition.FormatMask))
             {
@@ -1721,6 +1687,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         GraphQlArgument Argument,
         string NetParameterName,
         string NetParameterDefinitionClause,
+        string GraphQlTypeName,
         string FormatMask);
 
     private record struct DataPropertyContext(
