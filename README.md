@@ -267,7 +267,7 @@ query MyQuery {
 Query parameters
 -------------
 ```csharp
-var homeIdParameter = new GraphQlQueryParameter<Guid>("homeId", "ID", homeId);
+var homeIdParameter = new GraphQlQueryParameter<Guid>("homeId", homeId);
 
 var builder =
   new TibberQueryBuilder()
@@ -300,7 +300,7 @@ query ($homeId: ID = "c70dcbe5-4485-4821-933d-a8a86452737b") {
 Directives
 -------------
 ```csharp
-var includeDirectParameter = new GraphQlQueryParameter<bool>("direct", "Boolean", true);
+var includeDirectParameter = new GraphQlQueryParameter<bool>("direct", true);
 var includeDirective = new IncludeDirective(includeDirectParameter);
 var skipDirective = new SkipDirective(true);
 
@@ -455,3 +455,18 @@ The file must be named `RegexScalarFieldTypeMappingProvider.gql.config.json` and
   <AdditionalFiles Include="RegexScalarFieldTypeMappingProvider.gql.config.json" CacheObjects="true" />
 </ItemGroup>
 ```
+
+JSON (de)serialization
+-------------
+Generated data classes support both `Newtonsoft.Json` and `System.Text.Json` (de)serialization.
+
+**Newtonsoft.Json** support is always included; generated classes are decorated with `JsonProperty` and `JsonConverter` attributes. It can be excluded using `GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON` compilation symbol; in that case `Newtonsoft.Json` package reference is not needed.
+
+**System.Text.Json** support is always included; generated classes are decorated with `System.Text.Json.Serialization.JsonPropertyName` and `System.Text.Json.Serialization.JsonConverter` attributes, and base classes include converters providing feature parity with `Newtonsoft.Json`:
+* `GraphQlInterfaceSystemTextJsonConverter` - deserializes GraphQL interfaces and unions into concrete data classes using the `__typename` discriminator; applied to generated interfaces automatically.
+* `StringEnumSystemTextJsonConverter` - (de)serializes enums as GraphQL enum value strings honoring `EnumMember` attributes; applied to generated enums automatically.
+* `QueryBuilderParameterSystemTextJsonConverter` - (de)serializes `QueryBuilderParameter<T>` input object properties.
+
+It can be excluded using `GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON` compilation symbol; in that case `System.Text.Json` package reference is not needed.
+
+Remark: `System.Text.Json` matches property names case sensitively by default (in contrast to `Newtonsoft.Json`). Use `JsonPropertyGeneration.Always` option to decorate all data class properties with exact GraphQL field names.

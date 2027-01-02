@@ -10,7 +10,16 @@
     <PackageTags>GraphQL Client Generator Tool Console</PackageTags>
     <PackageReleaseNotes>
       <![CDATA[
-	  added new directive location DIRECTIVE_DEFINITION
+	  System.Text.Json support
+	  .NET 11 support
+	  fixed compilation with C# 7.3, the default of .NET Framework projects
+	  fixed clients of large schemas such as GitHub and GitLab that did not compile
+	  fixed GraphQL types of query variables; they are taken from the arguments and input fields the variables are used for
+	  fixed source generator running again on every edit, including the schema download
+	  fixed exception when a response contains a deprecated enum value
+	  fixed union and interface types missing in WithAllFields() queries
+	  fixed schema download from services that only accept the operation name IntrospectionQuery
+	  fixed compiler warnings in generated code
       ]]>
     </PackageReleaseNotes>
     <PackAsTool>true</PackAsTool>
