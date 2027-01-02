@@ -9,6 +9,7 @@ public static class GraphQlTypes
     public const string Id = "ID";
     public const string String = "String";
 
+    public const string COLLISION_DATA = "COLLISION_DATA";
     public const string CollisionDataRecord = "CollisionDataRecord";
     public const string UnderscoreNamedEnum = "underscore_named_enum";
 
@@ -47,6 +48,7 @@ public static class GraphQlTypes
     public static readonly IReadOnlyDictionary<global::System.Type, string> ReverseMapping =
         new Dictionary<global::System.Type, string>
         {
+            { typeof(COLLISION_DATA), "COLLISION_DATA" },
             { typeof(CollisionDataRecord), "CollisionDataRecord" },
             { typeof(UnderscoreNamedEnum), "underscore_named_enum" },
             { typeof(string), "String" },
@@ -75,6 +77,14 @@ public enum UnderscoreNamedEnum
 [global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
 #endif
 public enum CollisionDataRecord
+{
+    a
+}
+
+#if !GRAPHQL_GENERATOR_DISABLE_SYSTEM_TEXT_JSON
+[global::System.Text.Json.Serialization.JsonConverter(typeof(StringEnumSystemTextJsonConverter))]
+#endif
+public enum COLLISION_DATA
 {
     a
 }
@@ -560,7 +570,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
 
     public QueryQueryBuilder ExceptCollisions() => ExceptField("Collisions");
 
-    public QueryQueryBuilder Withcollisions(QueryBuilderParameter<IEnumerable<UnderscoreNamedEnum>>? args = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs1 = null, QueryBuilderParameter<global::System.Numerics.BigInteger?>? alias = null, QueryBuilderParameter<bool?>? skip = null, QueryBuilderParameter<bool?>? skipDirective = null, QueryBuilderParameter<bool?>? skipDirectiveValue = null, QueryBuilderParameter<bool?>? include = null, QueryBuilderParameter<bool?>? includeDirective = null, QueryBuilderParameter<bool?>? includeDirectiveValue = null, string? fieldAlias = null, IncludeDirective? includeDirectiveValue1 = null, SkipDirective? skipDirectiveValue1 = null, CustomDirectiveDirective? customDirective = null)
+    public QueryQueryBuilder Withcollisions(QueryBuilderParameter<IEnumerable<UnderscoreNamedEnum>>? args = null, QueryBuilderParameter<IEnumerable<string?>>? inputArgs = null, QueryBuilderParameter<COLLISION_DATA?>? inputArgs1 = null, QueryBuilderParameter<global::System.Numerics.BigInteger?>? alias = null, QueryBuilderParameter<bool?>? skip = null, QueryBuilderParameter<bool?>? skipDirective = null, QueryBuilderParameter<bool?>? skipDirectiveValue = null, QueryBuilderParameter<bool?>? include = null, QueryBuilderParameter<bool?>? includeDirective = null, QueryBuilderParameter<bool?>? includeDirectiveValue = null, string? fieldAlias = null, IncludeDirective? includeDirectiveValue1 = null, SkipDirective? skipDirectiveValue1 = null, CustomDirectiveDirective? customDirective = null)
     {
         var inputArgs2 = new List<QueryBuilderArgumentInfo>();
         if (args != null)
@@ -570,7 +580,7 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs", ArgumentValue = inputArgs, GraphQlTypeName = "[String]"} );
 
         if (inputArgs1 != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs1", ArgumentValue = inputArgs1, GraphQlTypeName = "[String]"} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs1", ArgumentValue = inputArgs1} );
 
         if (alias != null)
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "alias", ArgumentValue = alias, GraphQlTypeName = "BigInt"} );
@@ -1177,7 +1187,7 @@ public partial class UnderscoreNamedClass : IWithUnderscoreNamedFieldEnumCollect
 
 public partial class CollisionData_
 {
-    public string? CollisionData { get; set; }
+    public COLLISION_DATA? CollisionData { get; set; }
 }
 
 [GraphQlObjectType("CollisionData")]

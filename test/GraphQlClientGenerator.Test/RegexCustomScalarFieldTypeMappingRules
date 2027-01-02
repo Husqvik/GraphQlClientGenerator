@@ -12,5 +12,12 @@
     "patternValueName": ".+",
     "netTypeName": "object",
     "isReferenceType": true
+  },
+  {
+    "patternBaseType": "^Home$",
+    "patternValueType": "^HomeType$",
+    "patternValueName": ".+",
+    "netTypeName": "string",
+    "isReferenceType": true
   }
 ]

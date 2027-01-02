@@ -26,7 +26,7 @@ public sealed class DefaultScalarFieldTypeMappingProvider : IScalarFieldTypeMapp
     {
         var fieldType = context.FieldType.UnwrapIfNonNull();
         if (fieldType.Kind is GraphQlTypeKind.Enum)
-            return GenerationContext.GetDefaultEnumNetType(context);
+            return default;
 
         var (netType, isReference, formatMask) =
             fieldType.Name switch

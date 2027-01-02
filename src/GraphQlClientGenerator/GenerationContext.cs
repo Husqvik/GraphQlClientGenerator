@@ -375,23 +375,15 @@ public abstract class GenerationContext
             };
 
     internal string GetFullyQualifiedNetTypeName(string baseTypeName, GraphQlTypeKind kind) =>
-        GetFullyQualifiedNetTypeName(Configuration, baseTypeName, kind);
+        $"{(kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union ? "I" : null)}{Configuration.ClassPrefix}{baseTypeName}{Configuration.ClassSuffix}";
 
     internal string GetCSharpInterfaceName(string graphQlName) =>
         GetFullyQualifiedNetTypeName(GetCSharpClassName(graphQlName), GraphQlTypeKind.Interface);
 
-    private static string GetFullyQualifiedNetTypeName(GraphQlGeneratorConfiguration configuration, string baseTypeName, GraphQlTypeKind kind) =>
-        $"{(kind is GraphQlTypeKind.Interface or GraphQlTypeKind.Union ? "I" : null)}{configuration.ClassPrefix}{baseTypeName}{configuration.ClassSuffix}";
-
     private ScalarFieldTypeDescription GetEnumNetType(ScalarFieldTypeProviderContext context) =>
-        Configuration.ScalarFieldTypeMappingProvider is null
-            ? GetDefaultEnumNetType(context)
-            : ScalarFieldTypeProvider.GetCustomScalarFieldType(context);
-
-    internal static ScalarFieldTypeDescription GetDefaultEnumNetType(ScalarFieldTypeProviderContext context) =>
-        NullableNetTypeDescription(
-            context,
-            GetFullyQualifiedNetTypeName(context.Configuration, NamingHelper.ToCSharpIdentifier(context.FieldType.UnwrapIfNonNull().Name), GraphQlTypeKind.Enum));
+        Configuration.ScalarFieldTypeMappingProvider?.GetCustomScalarFieldType(context) is { NetTypeName: not null } customType
+            ? customType
+            : NullableNetTypeDescription(context, GetFullyQualifiedNetTypeName(GetCSharpTypeName(context.FieldType.UnwrapIfNonNull().Name), GraphQlTypeKind.Enum));
 
     private ScalarFieldTypeDescription GetStringNetType(ScalarFieldTypeProviderContext context) =>
         Configuration.ScalarFieldTypeMappingProvider is null
@@ -544,7 +536,7 @@ public abstract class GenerationContext
             switch (type.Kind)
             {
                 case GraphQlTypeKind.Enum:
-                    AddMapping(GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(type.Name), type.Kind), type.Name);
+                    AddMapping(GetFullyQualifiedNetTypeName(GetCSharpTypeName(type.Name), type.Kind), type.Name);
                     break;
 
                 case GraphQlTypeKind.InputObject:

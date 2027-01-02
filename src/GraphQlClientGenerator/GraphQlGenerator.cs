@@ -1332,7 +1332,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         var argumentTypeDescription =
             unwrappedType.Kind is GraphQlTypeKind.Enum
-                ? ScalarFieldTypeDescription.FromNetTypeName($"{context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(unwrappedType.Name), unwrappedType.Kind)}{(isTypeNotNull ? null : "?")}")
+                ? ScalarFieldTypeDescription.FromNetTypeName($"{context.GetFullyQualifiedNetTypeName(context.GetCSharpTypeName(unwrappedType.Name), unwrappedType.Kind)}{(isTypeNotNull ? null : "?")}")
                 : context.ResolveScalarNetType(scalarFieldContext);
 
         var argumentNetType = argumentTypeDescription.NetTypeName;
@@ -1445,7 +1445,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private void GenerateEnum(GenerationContext context, GraphQlType graphQlType)
     {
-        var enumName = context.GetFullyQualifiedNetTypeName(NamingHelper.ToCSharpIdentifier(graphQlType.Name), graphQlType.Kind);
+        var enumName = context.GetFullyQualifiedNetTypeName(context.GetCSharpTypeName(graphQlType.Name), graphQlType.Kind);
 
         var objectGenerationContext =
             new ObjectGenerationContext
