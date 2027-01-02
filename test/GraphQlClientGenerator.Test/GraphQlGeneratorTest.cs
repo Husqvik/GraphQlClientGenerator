@@ -657,10 +657,10 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var query = BuildQuery(rootQueryBuilderInstance);
         query.ShouldBe("query{scalarValue,simpleObject{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},objectWithOnlyDeprecatedFields{id},union{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on ConcreteType4{concreteType4Field{__typename,...on ConcreteType1{TypeName,name,concreteType1Field,value,deprecated_field,accessor{value},accessors{value},nestedAccessors{value}},...on ConcreteType2{name,concreteType2Field,value},...on ConcreteType3{name,concreteType3Field,VALUE},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue},...on TypeWithOnlyDeprecatedFields{id}}},...on SimpleObjectType{id,stringValueNullable,stringValue,stringArrayValue,to{id,stringValueNullable,stringValue,stringArrayValue}},...on TypeWithOnlyDeprecatedFields{id}},underscore_named_field{underscore_named_field_enum,underscore_named_field_enum_collection},nestedLists,_,_collisions,collisions}");
 
-        var unionQueryBuilder = Activator.CreateInstance(Type.GetType($"{assemblyName}.UnionTypeQueryBuilder, {assemblyName}").ShouldNotBeNull());
-        WithAllFields(unionQueryBuilder);
-        unionQueryBuilder.GetType().GetMethod("Clear").ShouldNotBeNull().Invoke(unionQueryBuilder, null);
-        BuildQuery(unionQueryBuilder).ShouldBe("{__typename}");
+        var interfaceQueryBuilder = Activator.CreateInstance(Type.GetType($"{assemblyName}.BaseTypeQueryBuilder, {assemblyName}").ShouldNotBeNull());
+        WithAllFields(interfaceQueryBuilder);
+        interfaceQueryBuilder.GetType().GetMethod("Clear").ShouldNotBeNull().Invoke(interfaceQueryBuilder, null);
+        BuildQuery(interfaceQueryBuilder).ShouldBe("{__typename}");
 
         var generatedSourceCode = StripBaseClasses(stringBuilder.ToString());
         return Verify(generatedSourceCode);

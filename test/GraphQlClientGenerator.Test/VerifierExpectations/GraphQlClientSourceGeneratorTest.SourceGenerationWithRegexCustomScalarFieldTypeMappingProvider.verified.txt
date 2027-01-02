@@ -2198,7 +2198,7 @@ namespace SourceGenerator.TestProject
             new() { Name = "startCursor" }
         };
 
-        public SourceGeneratedPageInfoQueryBuilderV2() => WithTypeName();
+        public SourceGeneratedPageInfoQueryBuilderV2() => base.WithTypeName();
 
         protected override string TypeName => "PageInfo";
 

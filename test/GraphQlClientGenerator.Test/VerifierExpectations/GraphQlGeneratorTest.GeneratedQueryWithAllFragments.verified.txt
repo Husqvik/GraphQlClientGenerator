@@ -266,7 +266,7 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
 
     public UnionTypeQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "_UnionType"; } } 
@@ -314,7 +314,7 @@ public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryB
 
     public NamedTypeQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "NamedType"; } } 
@@ -358,7 +358,7 @@ public partial class WithOnlyDeprecatedFieldsQueryBuilder : GraphQlQueryBuilder<
 
     public WithOnlyDeprecatedFieldsQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "WithOnlyDeprecatedFields"; } } 
@@ -402,7 +402,7 @@ public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNa
 
     public OtherWithNameQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "OtherWithName"; } } 
@@ -430,18 +430,29 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
         new []
         {
+            new GraphQlFieldMetadata { Name = "TypeName" },
             new GraphQlFieldMetadata { Name = "name" },
             new GraphQlFieldMetadata { Name = "accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
         };
 
     public BaseTypeQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "_BaseType"; } } 
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get { return AllFieldMetadata; } } 
+
+    public BaseTypeQueryBuilder WithTypeName(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    {
+        return WithScalarField("TypeName", alias, new GraphQlDirective[] { include, skip, customDirective });
+    }
+
+    public BaseTypeQueryBuilder ExceptTypeName()
+    {
+        return ExceptField("TypeName");
+    }
 
     public BaseTypeQueryBuilder WithName(string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
@@ -479,7 +490,7 @@ public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccess
 
     public ValueAccessorQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "ValueAccessor"; } } 
@@ -537,7 +548,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
 
     public WithValueAccessorQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "WithValueAccessor"; } } 
@@ -593,7 +604,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
 
     public WithValueAccessorObjectQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "WithValueAccessorObject"; } } 
@@ -1058,7 +1069,7 @@ public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQ
 
     public WithUnderscoreNamedFieldEnumCollectionQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "WithUnderscoreNamedFieldEnumCollection"; } } 
@@ -1172,7 +1183,7 @@ public partial class CollidableQueryBuilder : GraphQlQueryBuilder<CollidableQuer
 
     public CollidableQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "Collidable"; } } 
@@ -1699,6 +1710,7 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    string TypeName { get; set; }
     new string Name { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]

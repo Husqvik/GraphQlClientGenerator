@@ -2060,7 +2060,7 @@ public partial class SourceGeneratedPageInfoQueryBuilderV2 : GraphQlQueryBuilder
         new() { Name = "startCursor" }
     };
 
-    public SourceGeneratedPageInfoQueryBuilderV2() => WithTypeName();
+    public SourceGeneratedPageInfoQueryBuilderV2() => base.WithTypeName();
 
     protected override string TypeName => "PageInfo";
 

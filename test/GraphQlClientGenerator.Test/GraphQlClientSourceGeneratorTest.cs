@@ -75,7 +75,7 @@ public class GraphQlClientSourceGeneratorTest : IDisposable
         result.GeneratedSources.Length.ShouldBe(70);
         var fileSizes = result.GeneratedSources.Where(s => s.HintName != "BaseClasses.cs").Select(s => s.SourceText.ToString().ReplaceLineEndings().Length).ToArray();
         fileSizes.ShouldBe(
-            [4055, 877, 711, 924, 1537, 618, 753, 1059, 672, 690, 1422, 2853, 10653, 3351, 4473, 1354, 3776, 3516, 3634, 2596, 2482, 5537, 4035, 1573, 2452, 4560, 4360, 1603, 2431, 4116, 3513, 1592, 1131, 4193, 1768, 1555, 1840, 8701, 1641, 4868, 1710, 782, 2160, 7341, 2844, 4203, 1153, 3707, 3016, 2024, 2713, 1406, 4905, 842, 1139, 1401, 5165, 3717, 1003, 1397, 4759, 3033, 1001, 843, 1725, 1274, 1047, 853, 10473]);
+            [4055, 877, 711, 924, 1537, 618, 753, 1059, 672, 690, 1422, 2853, 10653, 3351, 4473, 1354, 3776, 3516, 3634, 2596, 2482, 5537, 4040, 1573, 2452, 4560, 4360, 1603, 2431, 4116, 3513, 1592, 1131, 4193, 1768, 1555, 1840, 8701, 1641, 4868, 1710, 782, 2160, 7341, 2844, 4203, 1153, 3707, 3016, 2024, 2713, 1406, 4905, 842, 1139, 1401, 5165, 3717, 1003, 1397, 4759, 3033, 1001, 843, 1725, 1274, 1047, 853, 10473]);
 
         options["build_property.GraphQlClientGenerator_EnableNullableReferences"] = "true";
         result = RunGenerator(options, null, NullableContextOptions.Enable);

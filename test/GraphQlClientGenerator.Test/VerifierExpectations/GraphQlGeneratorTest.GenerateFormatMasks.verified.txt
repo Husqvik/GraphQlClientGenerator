@@ -1312,7 +1312,7 @@ public partial class PageInfoQueryBuilder : GraphQlQueryBuilder<PageInfoQueryBui
 
     public PageInfoQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "PageInfo"; } } 

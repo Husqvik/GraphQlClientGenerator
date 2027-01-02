@@ -850,7 +850,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 writer.Write(indentation);
                 writer.Write(memberIndentation);
                 writer.Write("    ");
-                writer.WriteLine("WithTypeName();");
+                writer.WriteLine("base.WithTypeName();");
                 writer.Write(indentation);
                 writer.Write(memberIndentation);
                 writer.WriteLine('}');
@@ -858,7 +858,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             else
             {
                 writer.Write(" => ");
-                writer.WriteLine("WithTypeName();");
+                writer.WriteLine("base.WithTypeName();");
             }
 
             writer.WriteLine();

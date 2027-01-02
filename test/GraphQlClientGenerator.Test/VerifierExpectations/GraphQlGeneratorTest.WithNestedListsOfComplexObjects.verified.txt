@@ -194,7 +194,7 @@ public class WithStringQueryBuilder : GraphQlQueryBuilder<WithStringQueryBuilder
 
     public WithStringQueryBuilder()
     {
-        WithTypeName();
+        base.WithTypeName();
     }
 
     protected override string TypeName { get { return "WithString"; } } 

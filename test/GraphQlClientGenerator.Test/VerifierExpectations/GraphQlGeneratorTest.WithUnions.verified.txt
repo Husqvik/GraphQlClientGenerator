@@ -183,7 +183,7 @@ public partial class UnionTypeQueryBuilder : GraphQlQueryBuilder<UnionTypeQueryB
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata = Array.Empty<GraphQlFieldMetadata>();
 
-    public UnionTypeQueryBuilder() => WithTypeName();
+    public UnionTypeQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "_UnionType";
 
@@ -207,7 +207,7 @@ public partial class NamedTypeQueryBuilder : GraphQlQueryBuilder<NamedTypeQueryB
         new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" }
     };
 
-    public NamedTypeQueryBuilder() => WithTypeName();
+    public NamedTypeQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "NamedType";
 
@@ -231,7 +231,7 @@ public partial class OtherWithNameQueryBuilder : GraphQlQueryBuilder<OtherWithNa
         new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" }
     };
 
-    public OtherWithNameQueryBuilder() => WithTypeName();
+    public OtherWithNameQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "OtherWithName";
 
@@ -248,15 +248,20 @@ public partial class BaseTypeQueryBuilder : GraphQlQueryBuilder<BaseTypeQueryBui
 {
     private static readonly GraphQlFieldMetadata[] AllFieldMetadata =
     {
+        new GraphQlFieldMetadata { Name = "TypeName" },
         new GraphQlFieldMetadata { Name = "name", DefaultAlias = "Name" },
         new GraphQlFieldMetadata { Name = "accessor", DefaultAlias = "Accessor", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
-    public BaseTypeQueryBuilder() => WithTypeName();
+    public BaseTypeQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "_BaseType";
 
     public override IReadOnlyList<GraphQlFieldMetadata> AllFields { get; } = AllFieldMetadata;
+
+    public BaseTypeQueryBuilder WithTypeName(string? alias = null, IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("TypeName", alias, new GraphQlDirective?[] { include, skip, customDirective });
+
+    public BaseTypeQueryBuilder ExceptTypeName() => ExceptField("TypeName");
 
     public BaseTypeQueryBuilder WithName(string? alias = "Name", IncludeDirective? include = null, SkipDirective? skip = null, CustomDirectiveDirective? customDirective = null) => WithScalarField("name", alias, new GraphQlDirective?[] { include, skip, customDirective });
 
@@ -276,7 +281,7 @@ public partial class ValueAccessorQueryBuilder : GraphQlQueryBuilder<ValueAccess
         new GraphQlFieldMetadata { Name = "value", DefaultAlias = "Value" }
     };
 
-    public ValueAccessorQueryBuilder() => WithTypeName();
+    public ValueAccessorQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "ValueAccessor";
 
@@ -313,7 +318,7 @@ public partial class WithValueAccessorQueryBuilder : GraphQlQueryBuilder<WithVal
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
-    public WithValueAccessorQueryBuilder() => WithTypeName();
+    public WithValueAccessorQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "WithValueAccessor";
 
@@ -339,7 +344,7 @@ public partial class WithValueAccessorObjectQueryBuilder : GraphQlQueryBuilder<W
         new GraphQlFieldMetadata { Name = "nestedAccessors", DefaultAlias = "NestedAccessors", IsComplex = true, QueryBuilderType = typeof(ValueAccessorQueryBuilder) }
     };
 
-    public WithValueAccessorObjectQueryBuilder() => WithTypeName();
+    public WithValueAccessorObjectQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "WithValueAccessorObject";
 
@@ -616,7 +621,7 @@ public partial class WithUnderscoreNamedFieldEnumCollectionQueryBuilder : GraphQ
         new GraphQlFieldMetadata { Name = "underscore_named_field_enum_collection", DefaultAlias = "UnderscoreNamedFieldEnumCollection", IsComplex = true }
     };
 
-    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder() => WithTypeName();
+    public WithUnderscoreNamedFieldEnumCollectionQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "WithUnderscoreNamedFieldEnumCollection";
 
@@ -684,7 +689,7 @@ public partial class CollidableQueryBuilder : GraphQlQueryBuilder<CollidableQuer
         new GraphQlFieldMetadata { Name = "collisionData", DefaultAlias = "CollisionData" }
     };
 
-    public CollidableQueryBuilder() => WithTypeName();
+    public CollidableQueryBuilder() => base.WithTypeName();
 
     protected override string TypeName { get; } = "Collidable";
 
@@ -1054,6 +1059,7 @@ public partial interface IOtherWithName
 #endif
 public partial interface IBaseType : INamedType, IOtherWithName
 {
+    string? TypeName { get; set; }
     new string? Name { get; set; }
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
     [global::Newtonsoft.Json.JsonConverter(typeof(GraphQlInterfaceJsonConverter))]
