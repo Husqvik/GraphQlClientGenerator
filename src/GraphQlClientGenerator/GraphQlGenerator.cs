@@ -474,12 +474,14 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         string BuildNewInputPropertyInfo(DataPropertyContext propertyContext, ScalarFieldTypeDescription fieldTypeDescription, string value)
         {
             var newExpression = _configuration.CSharpVersion.BuildNewExpression("InputPropertyInfo");
+            var graphQlTypeName = isRichMode ? GetGraphQlTypeName(context, (GraphQlArgument)propertyContext.Member, fieldTypeDescription.NetTypeName) : null;
+            var typeName = graphQlTypeName is null ? null : $", GraphQlTypeName = \"{graphQlTypeName}\"";
             var formatMask =
                 String.IsNullOrEmpty(fieldTypeDescription.FormatMask)
                     ? null
                     : $", FormatMask = \"{CSharpHelper.EscapeStringLiteral(fieldTypeDescription.FormatMask)}\"";
 
-            return $$"""{{newExpression}} { Name = "{{propertyContext.Member.Name}}", Value = {{value}}{{formatMask}} }""";
+            return $$"""{{newExpression}} { Name = "{{propertyContext.Member.Name}}", Value = {{value}}{{typeName}}{{formatMask}} }""";
         }
     }
 
@@ -1352,9 +1354,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 argumentNetType = AddQuestionMarkIfNullableReferencesEnabled(argumentNetType);
         }
 
-        var graphQlTypeName = (argument.DefaultValue is null ? argument.Type : argument.Type.UnwrapIfNonNull()).ToGraphQlTypeName();
-        if (context.ReverseMapping.TryGetValue(argumentNetType.TrimEnd('?'), out var mappedTypeName) && graphQlTypeName == (isCollection ? $"[{mappedTypeName}]" : mappedTypeName))
-            graphQlTypeName = null;
+        var graphQlTypeName = GetGraphQlTypeName(context, argument, argumentNetType);
 
         argumentNetType = isCollection ? $"QueryBuilderParameter<IEnumerable<{argumentNetType}>>" : $"QueryBuilderParameter<{argumentNetType}>";
 
@@ -1374,6 +1374,12 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 GraphQlTypeName = graphQlTypeName,
                 FormatMask = argumentTypeDescription.FormatMask
             };
+    }
+
+    private static string GetGraphQlTypeName(GenerationContext context, GraphQlArgument argument, string netTypeName)
+    {
+        var graphQlTypeName = (argument.DefaultValue is null ? argument.Type : argument.Type.UnwrapIfNonNull()).ToGraphQlTypeName();
+        return context.ReverseMapping.TryGetValue(netTypeName.TrimEnd('?'), out var mappedTypeName) && mappedTypeName == graphQlTypeName ? null : graphQlTypeName;
     }
 
     private void AppendArgumentDictionary(

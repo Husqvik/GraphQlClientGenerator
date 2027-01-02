@@ -2784,7 +2784,7 @@ public partial class HomeMutationQueryBuilder : GraphQlQueryBuilder<HomeMutation
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (answers != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "answers", ArgumentValue = answers} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "answers", ArgumentValue = answers, GraphQlTypeName = "[HomeProfileQuestionAnswer]"} );
 
         return WithObjectField("answerProfileQuestions", alias, homeProfileQuestionQueryBuilder, new GraphQlDirective?[] { include, skip }, args);
     }
@@ -2959,7 +2959,7 @@ public partial class HomeProfileQuestionAnswer : IGraphQlInputObject
     public QueryBuilderParameter<object?>? Value
     {
         get => (QueryBuilderParameter<object?>?)_value.Value;
-        set => _value = new InputPropertyInfo { Name = "value", Value = value };
+        set => _value = new InputPropertyInfo { Name = "value", Value = value, GraphQlTypeName = "ProfileQuestionInput" };
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -2995,7 +2995,7 @@ public partial class AppStateMutation : IGraphQlInputObject
     public QueryBuilderParameter<ICollection<AppStateFronScreenMutation?>?>? FrontScreens
     {
         get => (QueryBuilderParameter<ICollection<AppStateFronScreenMutation?>?>?)_frontScreens.Value;
-        set => _frontScreens = new InputPropertyInfo { Name = "frontScreens", Value = value };
+        set => _frontScreens = new InputPropertyInfo { Name = "frontScreens", Value = value, GraphQlTypeName = "[AppStateFronScreenMutation]" };
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -3041,7 +3041,7 @@ public partial class AppStateFronScreenMutation : IGraphQlInputObject
     public QueryBuilderParameter<ICollection<string?>?>? Bubbles
     {
         get => (QueryBuilderParameter<ICollection<string?>?>?)_bubbles.Value;
-        set => _bubbles = new InputPropertyInfo { Name = "bubbles", Value = value };
+        set => _bubbles = new InputPropertyInfo { Name = "bubbles", Value = value, GraphQlTypeName = "[String]" };
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -3053,7 +3053,7 @@ public partial class AppStateFronScreenMutation : IGraphQlInputObject
     public QueryBuilderParameter<ICollection<string?>?>? BubblesSortOrder
     {
         get => (QueryBuilderParameter<ICollection<string?>?>?)_bubblesSortOrder.Value;
-        set => _bubblesSortOrder = new InputPropertyInfo { Name = "bubblesSortOrder", Value = value };
+        set => _bubblesSortOrder = new InputPropertyInfo { Name = "bubblesSortOrder", Value = value, GraphQlTypeName = "[String]" };
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()

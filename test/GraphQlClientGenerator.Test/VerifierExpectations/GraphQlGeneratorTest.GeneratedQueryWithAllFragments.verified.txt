@@ -1003,10 +1003,10 @@ public partial class QueryQueryBuilder : GraphQlQueryBuilder<QueryQueryBuilder>
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "args", ArgumentValue = args, GraphQlTypeName = "[underscore_named_enum!]"} );
 
         if (inputArgs != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs", ArgumentValue = inputArgs} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs", ArgumentValue = inputArgs, GraphQlTypeName = "[String]"} );
 
         if (inputArgs1 != null)
-            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs1", ArgumentValue = inputArgs1} );
+            inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "inputArgs1", ArgumentValue = inputArgs1, GraphQlTypeName = "[String]"} );
 
         if (alias != null)
             inputArgs2.Add(new QueryBuilderArgumentInfo { ArgumentName = "alias", ArgumentValue = alias, GraphQlTypeName = "BigInt"} );
@@ -1366,7 +1366,7 @@ public partial class UnderscoreNamedInput : IGraphQlInputObject
     public QueryBuilderParameter<UnderscoreNamedEnum?> UnderscoreNamedFieldEnum
     {
         get { return (QueryBuilderParameter<UnderscoreNamedEnum?>)_underscoreNamedFieldEnum.Value; }
-        set { _underscoreNamedFieldEnum = new InputPropertyInfo { Name = "underscore_named_field_enum", Value = value }; }
+        set { _underscoreNamedFieldEnum = new InputPropertyInfo { Name = "underscore_named_field_enum", Value = value, GraphQlTypeName = "underscore_named_enum!" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -1380,7 +1380,7 @@ public partial class UnderscoreNamedInput : IGraphQlInputObject
     public QueryBuilderParameter<ICollection<UnderscoreNamedEnum>> UnderscoreNamedFieldEnumCollection
     {
         get { return (QueryBuilderParameter<ICollection<UnderscoreNamedEnum>>)_underscoreNamedFieldEnumCollection.Value; }
-        set { _underscoreNamedFieldEnumCollection = new InputPropertyInfo { Name = "underscore_named_field_enum_collection", Value = value }; }
+        set { _underscoreNamedFieldEnumCollection = new InputPropertyInfo { Name = "underscore_named_field_enum_collection", Value = value, GraphQlTypeName = "[underscore_named_enum!]" }; }
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -1408,7 +1408,7 @@ public partial class TextValueInput : IGraphQlInputObject
     public QueryBuilderParameter<string> TextValue
     {
         get { return (QueryBuilderParameter<string>)_textValue.Value; }
-        set { _textValue = new InputPropertyInfo { Name = "text_value", Value = value }; }
+        set { _textValue = new InputPropertyInfo { Name = "text_value", Value = value, GraphQlTypeName = "String!" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -1422,7 +1422,7 @@ public partial class TextValueInput : IGraphQlInputObject
     public QueryBuilderParameter<UnderscoreNamedEnum?> EnumValue
     {
         get { return (QueryBuilderParameter<UnderscoreNamedEnum?>)_enumValue.Value; }
-        set { _enumValue = new InputPropertyInfo { Name = "enum_value", Value = value }; }
+        set { _enumValue = new InputPropertyInfo { Name = "enum_value", Value = value, GraphQlTypeName = "underscore_named_enum!" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -1553,7 +1553,7 @@ public partial class Collision4 : IGraphQlInputObject
     public QueryBuilderParameter<ICollection<DateTimeOffset?>> CollisionRecord
     {
         get { return (QueryBuilderParameter<ICollection<DateTimeOffset?>>)_collisionRecord.Value; }
-        set { _collisionRecord = new InputPropertyInfo { Name = "collisionRecord", Value = value }; }
+        set { _collisionRecord = new InputPropertyInfo { Name = "collisionRecord", Value = value, GraphQlTypeName = "[DateTimeOffset]" }; }
     }
 
     [Obsolete(@"input field deprecation test")]

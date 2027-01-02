@@ -2074,10 +2074,10 @@ public partial class RootMutationQueryBuilder : GraphQlQueryBuilder<RootMutation
         var args = new List<QueryBuilderArgumentInfo>();
         args.Add(new QueryBuilderArgumentInfo { ArgumentName = "input", ArgumentValue = input, GraphQlTypeName = "PushNotificationInput!"} );
         if (tags != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "tags", ArgumentValue = tags, FormatMask = "N"} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "tags", ArgumentValue = tags, GraphQlTypeName = "[ID]", FormatMask = "N"} );
 
         if (references != null)
-            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "references", ArgumentValue = references} );
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "references", ArgumentValue = references, GraphQlTypeName = "[Int]"} );
 
         args.Add(new QueryBuilderArgumentInfo { ArgumentName = "flags", ArgumentValue = flags, GraphQlTypeName = "[Boolean!]!"} );
         return WithObjectField("sendPushNotification", alias, pushNotificationResponseQueryBuilder, new GraphQlDirective[] { skip, include }, args);
@@ -2462,7 +2462,7 @@ public partial class MeterReadingInput : IGraphQlInputObject
     public QueryBuilderParameter<Guid?> HomeId
     {
         get { return (QueryBuilderParameter<Guid?>)_homeId.Value; }
-        set { _homeId = new InputPropertyInfo { Name = "homeId", Value = value, FormatMask = "N" }; }
+        set { _homeId = new InputPropertyInfo { Name = "homeId", Value = value, GraphQlTypeName = "ID!", FormatMask = "N" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -2486,7 +2486,7 @@ public partial class MeterReadingInput : IGraphQlInputObject
     public QueryBuilderParameter<int?> Reading
     {
         get { return (QueryBuilderParameter<int?>)_reading.Value; }
-        set { _reading = new InputPropertyInfo { Name = "reading", Value = value }; }
+        set { _reading = new InputPropertyInfo { Name = "reading", Value = value, GraphQlTypeName = "Int!" }; }
     }
 
     IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -2518,7 +2518,7 @@ public partial class UpdateHomeInput : IGraphQlInputObject
     public QueryBuilderParameter<Guid?> HomeId
     {
         get { return (QueryBuilderParameter<Guid?>)_homeId.Value; }
-        set { _homeId = new InputPropertyInfo { Name = "homeId", Value = value, FormatMask = "N" }; }
+        set { _homeId = new InputPropertyInfo { Name = "homeId", Value = value, GraphQlTypeName = "ID!", FormatMask = "N" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -2658,7 +2658,7 @@ public partial class PushNotificationInput : IGraphQlInputObject
     public QueryBuilderParameter<string> Message
     {
         get { return (QueryBuilderParameter<string>)_message.Value; }
-        set { _message = new InputPropertyInfo { Name = "message", Value = value }; }
+        set { _message = new InputPropertyInfo { Name = "message", Value = value, GraphQlTypeName = "String!" }; }
     }
 
     #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON

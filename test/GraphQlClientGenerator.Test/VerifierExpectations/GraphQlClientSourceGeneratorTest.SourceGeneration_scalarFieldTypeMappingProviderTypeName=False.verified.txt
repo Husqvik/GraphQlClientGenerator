@@ -340,7 +340,7 @@ namespace SourceGenerator.TestProject
                         : new[] { new QueryBuilderArgumentInfo { ArgumentValue = parameter, GraphQlTypeName = graphQlTypeName, FormatMask = formatMask } };
     
             if (value is IGraphQlInputObject inputObject)
-                return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, null, p.FormatMask));
+                return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, p.GraphQlTypeName, p.FormatMask));
     
             return
                 value is IEnumerable enumerable && !(value is string)
@@ -568,6 +568,7 @@ namespace SourceGenerator.TestProject
     {
         public string Name { get; set; }
         public object Value { get; set; }
+        public string GraphQlTypeName { get; set; }
         public string FormatMask { get; set; }
     }
     
@@ -2504,7 +2505,7 @@ namespace SourceGenerator.TestProject
                 args.Add(new() { ArgumentName = "tags", ArgumentValue = tags, GraphQlTypeName = "[ID]"} );
 
             if (references != null)
-                args.Add(new() { ArgumentName = "references", ArgumentValue = references} );
+                args.Add(new() { ArgumentName = "references", ArgumentValue = references, GraphQlTypeName = "[Int]"} );
 
             args.Add(new() { ArgumentName = "flags", ArgumentValue = flags, GraphQlTypeName = "[Boolean!]!"} );
             return WithObjectField("sendPushNotification", alias, pushNotificationResponseQueryBuilder, [skip, include], args);
@@ -2722,7 +2723,7 @@ namespace SourceGenerator.TestProject
         public QueryBuilderParameter<string> HomeId
         {
             get => (QueryBuilderParameter<string>)_homeId.Value;
-            set => _homeId = new() { Name = "homeId", Value = value };
+            set => _homeId = new() { Name = "homeId", Value = value, GraphQlTypeName = "ID!" };
         }
 
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -2750,7 +2751,7 @@ namespace SourceGenerator.TestProject
         public QueryBuilderParameter<int?> Reading
         {
             get => (QueryBuilderParameter<int?>)_reading.Value;
-            set => _reading = new() { Name = "reading", Value = value };
+            set => _reading = new() { Name = "reading", Value = value, GraphQlTypeName = "Int!" };
         }
 
         IEnumerable<InputPropertyInfo> IGraphQlInputObject.GetPropertyValues()
@@ -2784,7 +2785,7 @@ namespace SourceGenerator.TestProject
         public QueryBuilderParameter<string> HomeId
         {
             get => (QueryBuilderParameter<string>)_homeId.Value;
-            set => _homeId = new() { Name = "homeId", Value = value };
+            set => _homeId = new() { Name = "homeId", Value = value, GraphQlTypeName = "ID!" };
         }
 
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON
@@ -2965,7 +2966,7 @@ namespace SourceGenerator.TestProject
         public QueryBuilderParameter<string> Message
         {
             get => (QueryBuilderParameter<string>)_message.Value;
-            set => _message = new() { Name = "message", Value = value };
+            set => _message = new() { Name = "message", Value = value, GraphQlTypeName = "String!" };
         }
 
         #if !GRAPHQL_GENERATOR_DISABLE_NEWTONSOFT_JSON

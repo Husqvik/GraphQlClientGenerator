@@ -324,7 +324,7 @@ internal static class GraphQlQueryHelper
                     : new[] { new QueryBuilderArgumentInfo { ArgumentValue = parameter, GraphQlTypeName = graphQlTypeName, FormatMask = formatMask } };
 
         if (value is IGraphQlInputObject inputObject)
-            return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, null, p.FormatMask));
+            return inputObject.GetPropertyValues().SelectMany(p => GetVariableArguments(p.Value, p.GraphQlTypeName, p.FormatMask));
 
         return
             value is IEnumerable enumerable && !(value is string)
@@ -552,6 +552,7 @@ internal struct InputPropertyInfo
 {
     public string Name { get; set; }
     public object Value { get; set; }
+    public string GraphQlTypeName { get; set; }
     public string FormatMask { get; set; }
 }
 
