@@ -1190,6 +1190,7 @@ public class GraphQlGeneratorTest(ITestOutputHelper outputHelper)
         var stringBuilder = new StringBuilder();
         var generator = new GraphQlGenerator(configuration);
         generator.Generate(CreateGenerationContext(stringBuilder, schema));
+        CompileIntoAssembly(stringBuilder.ToString(), "NestedListsTestAssembly");
 
         var generatedSourceCode = StripBaseClasses(stringBuilder.ToString());
         return Verify(generatedSourceCode);

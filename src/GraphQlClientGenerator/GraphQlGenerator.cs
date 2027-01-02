@@ -99,7 +99,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
             writer.Write(indentation);
             writer.Write("    public const string ");
-            writer.Write(context.GetCSharpTypeName(inputObjectType.Name));
+            writer.Write(CSharpHelper.EnsureCSharpQuoting(context.GetCSharpTypeName(inputObjectType.Name)));
             writer.Write(" = \"");
             writer.Write(inputObjectType.Name);
             writer.WriteLine("\";");
@@ -584,7 +584,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 objectContext,
                 member,
                 propertyTypeName,
-                propertyContext.PropertyName,
+                CSharpHelper.EnsureCSharpQuoting(propertyContext.PropertyName),
                 propertyContext.BackingFieldName);
 
         context.BeforeDataPropertyGeneration(propertyGenerationContext);
@@ -690,7 +690,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
             writer.Write(context.GetCSharpInterfaceName(propertyContext.OwnerType.Name));
             writer.Write('.');
-            writer.Write(propertyContext.PropertyName);
+            writer.Write(propertyGenerationContext.PropertyName);
 
             string itemCast = null;
             if (fieldType.Kind is GraphQlTypeKind.List && fieldType.OfType.Kind is GraphQlTypeKind.Scalar or GraphQlTypeKind.Enum)
@@ -700,7 +700,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             }
 
             writer.Write(" { ");
-            writer.Write(_configuration.CSharpVersion.BuildGetter($"{propertyContext.PropertyName}{itemCast}"));
+            writer.Write(_configuration.CSharpVersion.BuildGetter($"{propertyGenerationContext.PropertyName}{itemCast}"));
             writer.Write(' ');
             writer.Write(_configuration.CSharpVersion.BuildSetter($"""throw new NotSupportedException("Use \"{objectContext.CSharpTypeName}.{propertyContext.PropertyName}\" property setter")"""));
             writer.WriteLine(" }");

@@ -135,7 +135,7 @@ public static class CSharpHelper
 
     public static void ValidateClassName(string className)
     {
-        if (!IsValidIdentifier(className))
+        if (!IsValidIdentifier(className.TrimStart('@')))
             throw new InvalidOperationException($"Resulting class name \"{className}\" is not valid. ");
     }
 
