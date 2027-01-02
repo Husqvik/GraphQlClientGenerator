@@ -1248,7 +1248,7 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         {
             new GraphQlFieldMetadata { Name = "createMessage", IsComplex = true, QueryBuilderType = typeof(collision_dataQueryBuilder) },
             new GraphQlFieldMetadata { Name = "passDynamic" },
-            new GraphQlFieldMetadata { Name = "collide", RequiresParameters = true, IsComplex = true, QueryBuilderType = typeof(CollisionDataQueryBuilder) },
+            new GraphQlFieldMetadata { Name = "collide", IsComplex = true, QueryBuilderType = typeof(CollisionDataQueryBuilder) },
             new GraphQlFieldMetadata { Name = "interfaceWithOnlyDeprecatedFields", IsComplex = true, QueryBuilderType = typeof(WithOnlyDeprecatedFieldsQueryBuilder) }
         };
 
@@ -1299,13 +1299,15 @@ public partial class MutationQueryBuilder : GraphQlQueryBuilder<MutationQueryBui
         return ExceptField("passDynamic");
     }
 
-    public MutationQueryBuilder WithCollide(CollisionDataQueryBuilder collisionDataQueryBuilder, QueryBuilderParameter<bool> deprecatedArgument, QueryBuilderParameter<Collision4> collision = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
+    public MutationQueryBuilder WithCollide(CollisionDataQueryBuilder collisionDataQueryBuilder, QueryBuilderParameter<bool> deprecatedArgument = null, QueryBuilderParameter<Collision4> collision = null, string alias = null, IncludeDirective include = null, SkipDirective skip = null, CustomDirectiveDirective customDirective = null)
     {
         var args = new List<QueryBuilderArgumentInfo>();
         if (collision != null)
             args.Add(new QueryBuilderArgumentInfo { ArgumentName = "collision", ArgumentValue = collision} );
 
-        args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deprecated_argument", ArgumentValue = deprecatedArgument, GraphQlTypeName = "Boolean"} );
+        if (deprecatedArgument != null)
+            args.Add(new QueryBuilderArgumentInfo { ArgumentName = "deprecated_argument", ArgumentValue = deprecatedArgument, GraphQlTypeName = "Boolean"} );
+
         return WithObjectField("collide", alias, collisionDataQueryBuilder, new GraphQlDirective[] { include, skip, customDirective }, args);
     }
 

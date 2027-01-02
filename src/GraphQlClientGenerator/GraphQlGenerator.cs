@@ -801,7 +801,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
                 if (field.IsDeprecated)
                     writer.Write(", IsDeprecated = true");
 
-                var requiresParameters = GetArgumentsToGenerate(context, field.Args).Any(a => a.Type.Kind is GraphQlTypeKind.NonNull);
+                var requiresParameters = GetArgumentsToGenerate(context, field.Args).Any(a => a.IsRequired());
                 if (requiresParameters)
                     writer.Write(", RequiresParameters = true");
 
@@ -911,28 +911,16 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
             var parameterCollectionVariableName = "args";
             var counter = 0;
             while (parameterDefinitions.Any(a => a.NetParameterName == parameterCollectionVariableName))
-                switch (parameterCollectionVariableName)
-                {
-                    case "args":
-                        parameterCollectionVariableName = "inputArgs";
-                        break;
-
-                    default:
-                        parameterCollectionVariableName = $"inputArgs{(counter is 0 ? null : counter)}";
-                        counter++;
-                        break;
-                }
+            {
+                parameterCollectionVariableName = $"inputArgs{(counter is 0 ? null : counter)}";
+                counter++;
+            }
 
             var aliasParameterName = "alias";
             while (parameterDefinitions.Any(d => d.NetParameterName == aliasParameterName))
                 aliasParameterName = $"field{NamingHelper.ToCSharpIdentifier(aliasParameterName)}";
 
-            var methodParameters =
-                String.Join(
-                    ", ",
-                    parameterDefinitions
-                        .OrderByDescending(d => d.Argument.Type.Kind == GraphQlTypeKind.NonNull)
-                        .Select(d => d.NetParameterDefinitionClause));
+            var methodParameters = String.Join(", ", OrderRequiredFirst(parameterDefinitions).Select(d => d.NetParameterDefinitionClause));
 
             var requiresFullBody = useCompatibleSyntax || parameterDefinitions.Any();
             var returnPrefix = ReturnPrefix(requiresFullBody);
@@ -1162,6 +1150,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         return parameterDefinitions;
     }
 
+    private static IEnumerable<QueryBuilderParameterDefinition> OrderRequiredFirst(IEnumerable<QueryBuilderParameterDefinition> parameterDefinitions) =>
+        parameterDefinitions
+            .OrderByDescending(d => d.Argument.IsRequired())
+            .ThenByDescending(d => d.Argument.Type.Kind is GraphQlTypeKind.NonNull);
+
     private static IEnumerable<GraphQlArgument> GetArgumentsToGenerate(GenerationContext context, IEnumerable<GraphQlArgument> arguments)
     {
         return arguments?.Where(a => context.FilterIfDeprecated(a) && IsCompatibleArgument(a.Type)) ?? [];
@@ -1203,9 +1196,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         nullableSymbols.Reverse();
 
         netCollectionOpenType =
-            levels == 1
-                ? isCovarianceRequired ? "IEnumerable<{0}>" : "ICollection<{0}>"
-                : String.Concat(Enumerable.Repeat(isCovarianceRequired ? "IEnumerable<" : "ICollection<", levels).Append("{0}").Concat(nullableSymbols.Select(s => $">{s}")));
+            String.Concat(Enumerable.Repeat(isCovarianceRequired ? "IEnumerable<" : "ICollection<", levels).Append("{0}").Concat(nullableSymbols.Select(s => $">{s}")));
 
         return type;
     }
@@ -1316,8 +1307,8 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
     private QueryBuilderParameterDefinition BuildMethodParameterDefinition(GenerationContext context, GraphQlTypeBase ownerType, GraphQlArgument argument, string netParameterName)
     {
         var argumentType = argument.Type;
-        var isArgumentNotNull = argumentType.Kind is GraphQlTypeKind.NonNull;
-        var isTypeNotNull = isArgumentNotNull;
+        var isRequired = argument.IsRequired();
+        var isTypeNotNull = argumentType.Kind is GraphQlTypeKind.NonNull;
         var unwrappedType = argumentType.UnwrapIfNonNull();
         var isCollection = unwrappedType.Kind is GraphQlTypeKind.List;
         if (isCollection)
@@ -1358,11 +1349,11 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         argumentNetType = isCollection ? $"QueryBuilderParameter<IEnumerable<{argumentNetType}>>" : $"QueryBuilderParameter<{argumentNetType}>";
 
-        if (!isArgumentNotNull)
+        if (!isRequired)
             argumentNetType = AddQuestionMarkIfNullableReferencesEnabled(argumentNetType);
 
         var argumentDefinition = $"{argumentNetType} {netParameterName}";
-        if (!isArgumentNotNull)
+        if (!isRequired)
             argumentDefinition = $"{argumentDefinition} = null";
 
         return
@@ -1378,7 +1369,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
     private static string GetGraphQlTypeName(GenerationContext context, GraphQlArgument argument, string netTypeName)
     {
-        var graphQlTypeName = (argument.DefaultValue is null ? argument.Type : argument.Type.UnwrapIfNonNull()).ToGraphQlTypeName();
+        var graphQlTypeName = (argument.IsRequired() ? argument.Type : argument.Type.UnwrapIfNonNull()).ToGraphQlTypeName();
         return context.ReverseMapping.TryGetValue(netTypeName.TrimEnd('?'), out var mappedTypeName) && mappedTypeName == graphQlTypeName ? null : graphQlTypeName;
     }
 
@@ -1402,7 +1393,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
         {
             writer.Write(indentation);
 
-            if (argumentDefinition.Argument.Type.Kind == GraphQlTypeKind.NonNull)
+            if (argumentDefinition.Argument.IsRequired())
             {
                 writer.Write("        ");
                 WriteAddKeyValuePair(writer, argumentDefinition, parameterCollectionVariableName, newExpression);
@@ -1576,11 +1567,7 @@ public class GraphQlGenerator(GraphQlGeneratorConfiguration configuration = null
 
         GenerateCodeComments(writer, directive.Description, context.IndentationSize);
 
-        var orderedParameterDefinitions =
-            ResolveParameterDefinitions(
-                context,
-                directive,
-                directive.Args.OrderByDescending(a => a.Type.Kind is GraphQlTypeKind.NonNull));
+        var orderedParameterDefinitions = OrderRequiredFirst(ResolveParameterDefinitions(context, directive, directive.Args)).ToArray();
 
         var argumentList = String.Join(", ", orderedParameterDefinitions.Select(d => d.NetParameterDefinitionClause));
 

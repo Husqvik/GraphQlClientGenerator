@@ -2987,7 +2987,7 @@
           "name": "fragment_directive",
           "locations": [ "INLINE_FRAGMENT" ],
           "args": [
-            { "name": "label", "type": { "kind": "SCALAR", "name": "String", "ofType": null } },
+            { "name": "label", "type": { "kind": "NON_NULL", "name": null, "ofType": { "kind": "SCALAR", "name": "String", "ofType": null } }, "defaultValue": "\"none\"" },
             { "name": "if", "type": { "kind": "NON_NULL", "name": null, "ofType": { "kind": "SCALAR", "name": "Boolean", "ofType": null } } }
           ]
         },

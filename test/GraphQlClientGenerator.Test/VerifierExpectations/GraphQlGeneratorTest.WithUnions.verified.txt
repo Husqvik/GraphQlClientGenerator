@@ -100,7 +100,7 @@ public class SkipDirective : GraphQlDirective
 
 public class FragmentDirectiveDirective : GraphQlDirective
 {
-    public FragmentDirectiveDirective(QueryBuilderParameter<bool> @if, QueryBuilderParameter<string?>? label = null) : base("fragment_directive")
+    public FragmentDirectiveDirective(QueryBuilderParameter<bool> @if, QueryBuilderParameter<string>? label = null) : base("fragment_directive")
     {
         AddArgument("if", @if);
         AddArgument("label", label);
